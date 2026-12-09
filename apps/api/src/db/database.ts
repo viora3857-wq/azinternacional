@@ -5,11 +5,16 @@ export type DbClient = pg.PoolClient;
 export function createPool(opts: {
   connectionString: string;
   ssl: 'disable' | 'require';
+  ca?: string | undefined;
   max: number;
 }) {
   return new pg.Pool({
     connectionString: opts.connectionString,
-    ssl: opts.ssl === 'require' ? { rejectUnauthorized: true } : false,
+    // Sempre verifica o certificado. Com `ca`, confia na CA do Supabase além das do sistema.
+    ssl:
+      opts.ssl === 'require'
+        ? { rejectUnauthorized: true, ...(opts.ca ? { ca: opts.ca } : {}) }
+        : false,
     max: opts.max,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,

@@ -12,6 +12,7 @@ const logger = createLogger(config.LOG_LEVEL);
 const pool = createPool({
   connectionString: config.DATABASE_URL,
   ssl: config.DATABASE_SSL,
+  ca: config.DATABASE_SSL_CA,
   max: config.DATABASE_POOL_MAX,
 });
 pool.on('error', (err) => logger.error({ err }, 'erro em conexão ociosa do pool'));

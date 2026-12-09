@@ -28,6 +28,20 @@ const envSchema = z
         }
       }, 'endereço inválido: confira a senha (só letras e números) e se não sobraram colchetes ou espaços'),
     DATABASE_SSL: z.enum(['disable', 'require']).default('disable'),
+    /**
+     * Certificado raiz do Supabase (PEM). O Supabase assina com CA própria, que o Node não conhece.
+     * Supabase > Project Settings > Database > SSL Configuration > Download certificate.
+     * Pode ser colado com quebras de linha reais ou com \n literais.
+     */
+    DATABASE_SSL_CA: z
+      .string()
+      .transform((v) => v.replace(/\\n/g, '\n').trim())
+      .refine(
+        (v) =>
+          v.startsWith('-----BEGIN CERTIFICATE-----') && v.includes('-----END CERTIFICATE-----'),
+        'deve ser um certificado PEM (-----BEGIN CERTIFICATE----- ...)',
+      )
+      .optional(),
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
 
     /** Pedidos às rotas públicas de auth/consentimento por IP a cada 15 min. */

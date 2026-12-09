@@ -40,6 +40,16 @@ describe('loadConfig', () => {
     );
   });
 
+  it('aceita o certificado do banco com quebras reais ou \\n literais', () => {
+    const pem = '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----';
+    expect(loadConfig({ ...valid, DATABASE_SSL_CA: pem }).DATABASE_SSL_CA).toBe(pem);
+    const escaped = pem.replace(/\n/g, '\\n');
+    expect(loadConfig({ ...valid, DATABASE_SSL_CA: escaped }).DATABASE_SSL_CA).toBe(pem);
+    expect(() => loadConfig({ ...valid, DATABASE_SSL_CA: 'qualquer coisa' })).toThrow(
+      /DATABASE_SSL_CA/,
+    );
+  });
+
   it('recusa chave de criptografia com tamanho errado', () => {
     expect(() => loadConfig({ ...valid, DATA_ENCRYPTION_KEY: 'abc' })).toThrow(ConfigError);
   });

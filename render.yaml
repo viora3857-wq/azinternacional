@@ -34,6 +34,9 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
+      # Certificado do Supabase (Project Settings > Database > SSL Configuration > Download certificate).
+      - key: DATABASE_SSL_CA
+        sync: false
       - key: DATA_ENCRYPTION_KEY
         sync: false
       - key: HASH_PEPPER
