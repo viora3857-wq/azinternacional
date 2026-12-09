@@ -16,7 +16,17 @@ const envSchema = z
     /** Saltos de proxy confiáveis (Cloudflare + plataforma). Define de onde vem o IP real. */
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
 
-    DATABASE_URL: z.string().min(1),
+    DATABASE_URL: z
+      .string()
+      .min(1)
+      // Falha na inicialização com mensagem clara (senha com caractere especial quebra a URL).
+      .refine((v) => {
+        try {
+          return ['postgres:', 'postgresql:'].includes(new URL(v).protocol);
+        } catch {
+          return false;
+        }
+      }, 'endereço inválido: confira a senha (só letras e números) e se não sobraram colchetes ou espaços'),
     DATABASE_SSL: z.enum(['disable', 'require']).default('disable'),
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
 

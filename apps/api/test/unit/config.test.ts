@@ -26,6 +26,20 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...valid, HASH_PEPPER: '' })).toThrow(/HASH_PEPPER/);
   });
 
+  it('recusa DATABASE_URL malformado sem mostrar o valor', () => {
+    const bad = 'postgresql://postgres.x:[se#nha]@host:6543/postgres';
+    try {
+      loadConfig({ ...valid, DATABASE_URL: bad });
+      expect.unreachable();
+    } catch (e) {
+      expect(String(e)).toContain('DATABASE_URL');
+      expect(String(e)).not.toContain('se#nha');
+    }
+    expect(() => loadConfig({ ...valid, DATABASE_URL: 'mysql://u:p@h/db' })).toThrow(
+      /DATABASE_URL/,
+    );
+  });
+
   it('recusa chave de criptografia com tamanho errado', () => {
     expect(() => loadConfig({ ...valid, DATA_ENCRYPTION_KEY: 'abc' })).toThrow(ConfigError);
   });
