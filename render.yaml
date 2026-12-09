@@ -8,7 +8,9 @@ services:
     # Render não tem região no Brasil. Mantenha o Supabase na mesma região (us-east-1) para
     # evitar ~120 ms por consulta; isso é transferência internacional, já declarada na política.
     region: virginia
-    plan: starter
+    # Free: dorme após 15 min sem uso (primeiro acesso leva até ~1 min). Para produção com
+    # alunos de verdade, troque para "starter" (~US$ 7/mês).
+    plan: free
     autoDeploy: false
     buildCommand: npm ci --include=dev && npm run build -w @az/api
     startCommand: node apps/api/dist/server.js
