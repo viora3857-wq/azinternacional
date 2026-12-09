@@ -30,6 +30,13 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...valid, DATA_ENCRYPTION_KEY: 'abc' })).toThrow(ConfigError);
   });
 
+  it('exige RESEND_API_KEY com provedor resend', () => {
+    expect(() => loadConfig({ ...valid, EMAIL_PROVIDER: 'resend' })).toThrow(/RESEND_API_KEY/);
+    expect(
+      loadConfig({ ...valid, EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 're_x' }).RESEND_API_KEY,
+    ).toBe('re_x');
+  });
+
   it('exige BREVO_API_KEY com provedor brevo', () => {
     expect(() => loadConfig({ ...valid, EMAIL_PROVIDER: 'brevo' })).toThrow(/BREVO_API_KEY/);
   });

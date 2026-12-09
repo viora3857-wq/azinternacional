@@ -262,7 +262,7 @@
         {
           "title": "4. Who we share it with",
           "body": [
-            "Only with processors needed to run the service: Supabase (database), Brevo (email delivery), Render (API server), Vercel (website) and Cloudflare (network protection). Once artificial intelligence features are enabled, content sent for analysis will go through OpenRouter and the AI models used.",
+            "Only with processors needed to run the service: Supabase (database), Resend (email delivery), Render (API server), Vercel (website) and Cloudflare (network protection). Once artificial intelligence features are enabled, content sent for analysis will go through OpenRouter and the AI models used.",
             "Some of these processors handle data outside Brazil (international transfer, LGPD art. 33), under contractual protection clauses.",
             "We do not sell data or use it for advertising."
           ]

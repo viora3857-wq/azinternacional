@@ -3,6 +3,7 @@ import { createApp } from './app';
 import { createPool, Database } from './db/database';
 import { createLogger } from './lib/logger';
 import { BrevoProvider } from './modules/email/brevo.provider';
+import { ResendProvider } from './modules/email/resend.provider';
 import { DevOutboxProvider } from './modules/email/dev.provider';
 import type { EmailProvider } from './modules/email/email.types';
 
@@ -16,13 +17,19 @@ const pool = createPool({
 pool.on('error', (err) => logger.error({ err }, 'erro em conexão ociosa do pool'));
 
 const email: EmailProvider =
-  config.EMAIL_PROVIDER === 'brevo'
-    ? new BrevoProvider({
-        apiKey: config.BREVO_API_KEY!,
+  config.EMAIL_PROVIDER === 'resend'
+    ? new ResendProvider({
+        apiKey: config.RESEND_API_KEY!,
         fromAddress: config.EMAIL_FROM_ADDRESS,
         fromName: config.EMAIL_FROM_NAME,
       })
-    : new DevOutboxProvider(logger);
+    : config.EMAIL_PROVIDER === 'brevo'
+      ? new BrevoProvider({
+          apiKey: config.BREVO_API_KEY!,
+          fromAddress: config.EMAIL_FROM_ADDRESS,
+          fromName: config.EMAIL_FROM_NAME,
+        })
+      : new DevOutboxProvider(logger);
 
 if (email instanceof DevOutboxProvider) {
   logger.warn(

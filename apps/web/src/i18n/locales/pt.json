@@ -262,7 +262,7 @@
         {
           "title": "4. Com quem compartilhamos",
           "body": [
-            "Somente com operadores necessários para o serviço funcionar: Supabase (banco de dados), Brevo (envio de e-mails), Render (servidor da API), Vercel (site) e Cloudflare (proteção de rede). Quando os recursos de inteligência artificial forem ativados, o conteúdo enviado para análise passará pela OpenRouter e pelos modelos de IA usados.",
+            "Somente com operadores necessários para o serviço funcionar: Supabase (banco de dados), Resend (envio de e-mails), Render (servidor da API), Vercel (site) e Cloudflare (proteção de rede). Quando os recursos de inteligência artificial forem ativados, o conteúdo enviado para análise passará pela OpenRouter e pelos modelos de IA usados.",
             "Alguns desses operadores processam dados fora do Brasil (transferência internacional, art. 33 da LGPD), com cláusulas contratuais de proteção.",
             "Não vendemos dados e não os usamos para publicidade."
           ]

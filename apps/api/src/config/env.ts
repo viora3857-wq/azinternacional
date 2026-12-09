@@ -32,12 +32,20 @@ const envSchema = z
     DATA_ENCRYPTION_KEY: base64Key32,
     HASH_PEPPER: z.string().min(32),
 
-    EMAIL_PROVIDER: z.enum(['brevo', 'dev']),
+    EMAIL_PROVIDER: z.enum(['resend', 'brevo', 'dev']),
+    RESEND_API_KEY: z.string().min(1).optional(),
     BREVO_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM_ADDRESS: z.email(),
     EMAIL_FROM_NAME: z.string().min(1).default('AZ Internacional'),
   })
   .superRefine((env, ctx) => {
+    if (env.EMAIL_PROVIDER === 'resend' && !env.RESEND_API_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['RESEND_API_KEY'],
+        message: 'obrigatória com EMAIL_PROVIDER=resend',
+      });
+    }
     if (env.EMAIL_PROVIDER === 'brevo' && !env.BREVO_API_KEY) {
       ctx.addIssue({
         code: 'custom',

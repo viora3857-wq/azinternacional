@@ -12,7 +12,7 @@ Boletim, faculdades, IA, provas e painéis de admin/owner ainda **não** existem
 | Front-end | React 19 + Vite 8 + TypeScript, Tailwind 4, React Query 5, React Router 7, i18next (PT/EN/ES) |
 | Back-end  | Node 22 + Express 5 + TypeScript, Zod 4, pino                                                 |
 | Banco     | Supabase (Postgres) com Row Level Security                                                    |
-| E-mail    | Brevo (API transacional v3)                                                                   |
+| E-mail    | Resend (Brevo também suportado)                                                               |
 | Testes    | Vitest (unitários e integração), Supertest, Playwright + axe-core (E2E e WCAG)                |
 | CI        | GitHub Actions: lint, formato, tipos, unitários, integração com Postgres real, build, E2E     |
 
@@ -152,7 +152,7 @@ Assim o cookie de sessão é first-party e não há CORS.
 3. **Vercel:** importe o repositório com Root Directory `apps/web`. Troque
    `az-internacional-api.onrender.com` em `apps/web/vercel.json` pelo domínio real do Render.
    Desligue o deploy automático do Git (o deploy é feito pelo Actions).
-4. **Brevo:** verifique o domínio remetente (SPF/DKIM) e crie a API key.
+4. **Resend:** adicione e verifique o domínio (registros DNS na Cloudflare) e crie uma API key com permissão de envio. Ela vai em `RESEND_API_KEY` no Render.
 5. **GitHub** → Settings → Environments → `production`:
    - Secrets: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF`,
      `RENDER_DEPLOY_HOOK_URL`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
@@ -177,4 +177,4 @@ Ver também `docs/mapa-de-dados.md`.
   Correção possível: middleware no Vercel que injete um segredo e a API recusar sem ele.
 - O deploy (Render, Vercel, Supabase CLI) não foi executado: depende das contas e segredos.
 - Textos legais são rascunho com campos `[A PREENCHER]`; precisam de revisão jurídica.
-- Integração com Brevo coberta por teste com `fetch` simulado; envio real não foi testado (sem chave).
+- Integração com Resend (e Brevo) coberta por teste com `fetch` simulado; envio real não foi testado (sem chave).

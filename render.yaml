@@ -24,7 +24,7 @@ services:
       - key: DATABASE_SSL
         value: require
       - key: EMAIL_PROVIDER
-        value: brevo
+        value: resend
       - key: EMAIL_FROM_NAME
         value: AZ Internacional
       # Segredos e valores do ambiente: preencha no painel do Render (não versionar).
@@ -36,7 +36,7 @@ services:
         sync: false
       - key: HASH_PEPPER
         sync: false
-      - key: BREVO_API_KEY
+      - key: RESEND_API_KEY
         sync: false
       - key: EMAIL_FROM_ADDRESS
         sync: false

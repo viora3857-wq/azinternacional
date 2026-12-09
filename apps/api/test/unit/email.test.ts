@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AppError } from '../../src/lib/errors';
 import { BrevoProvider } from '../../src/modules/email/brevo.provider';
+import { ResendProvider } from '../../src/modules/email/resend.provider';
 import {
   escapeHtml,
   layoutForTest,
@@ -66,6 +67,42 @@ describe('BrevoProvider', () => {
   it('transforma falha de rede em EMAIL_DELIVERY_FAILED', async () => {
     const fetchImpl = vi.fn().mockRejectedValue(new TypeError('fetch failed'));
     await expect(new BrevoProvider({ ...opts, fetchImpl }).send(msg)).rejects.toBeInstanceOf(
+      AppError,
+    );
+  });
+});
+
+describe('ResendProvider', () => {
+  const msg = magicLinkEmail('a@escola.example', 'pt', 'https://app/x');
+  const opts = {
+    apiKey: 're_test',
+    fromAddress: 'nao-responda@az.example',
+    fromName: 'AZ Internacional',
+  };
+
+  it('envia para a API do Resend com Bearer, remetente formatado e categoria', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{"id":"1"}', { status: 200 }));
+    await new ResendProvider({ ...opts, fetchImpl }).send(msg);
+    const [url, init] = fetchImpl.mock.calls[0]!;
+    expect(url).toBe('https://api.resend.com/emails');
+    expect(init.headers.authorization).toBe('Bearer re_test');
+    const body = JSON.parse(init.body);
+    expect(body).toMatchObject({
+      from: 'AZ Internacional <nao-responda@az.example>',
+      to: ['a@escola.example'],
+      subject: msg.subject,
+      tags: [{ name: 'category', value: 'magic_link' }],
+    });
+    expect(body.text).toContain('https://app/x');
+  });
+
+  it('HTTP de erro e falha de rede viram EMAIL_DELIVERY_FAILED', async () => {
+    const bad = vi.fn().mockResolvedValue(new Response('{}', { status: 422 }));
+    await expect(new ResendProvider({ ...opts, fetchImpl: bad }).send(msg)).rejects.toMatchObject({
+      code: 'EMAIL_DELIVERY_FAILED',
+    });
+    const down = vi.fn().mockRejectedValue(new TypeError('fetch failed'));
+    await expect(new ResendProvider({ ...opts, fetchImpl: down }).send(msg)).rejects.toBeInstanceOf(
       AppError,
     );
   });

@@ -262,7 +262,7 @@
         {
           "title": "4. Con quién los compartimos",
           "body": [
-            "Solo con encargados necesarios para que el servicio funcione: Supabase (base de datos), Brevo (envío de correos), Render (servidor de la API), Vercel (sitio web) y Cloudflare (protección de red). Cuando se activen las funciones de inteligencia artificial, el contenido enviado para análisis pasará por OpenRouter y los modelos de IA usados.",
+            "Solo con encargados necesarios para que el servicio funcione: Supabase (base de datos), Resend (envío de correos), Render (servidor de la API), Vercel (sitio web) y Cloudflare (protección de red). Cuando se activen las funciones de inteligencia artificial, el contenido enviado para análisis pasará por OpenRouter y los modelos de IA usados.",
             "Algunos de estos encargados procesan datos fuera de Brasil (transferencia internacional, art. 33 de la LGPD), con cláusulas contractuales de protección.",
             "No vendemos datos ni los usamos para publicidad."
           ]
