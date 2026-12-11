@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
-import { PublicLayout } from '../components/layout/PublicLayout';
+import { DocumentLayout, PublicLayout } from '../components/layout/PublicLayout';
 import { PageSkeleton } from '../components/ui/Skeleton';
 import { LoginPage } from '../features/auth/LoginPage';
 import { MfaPage } from '../features/auth/MfaPage';
@@ -29,6 +29,20 @@ export const router = createBrowserRouter([
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
       { path: '/login/mfa', element: <MfaPage /> },
+    ],
+  },
+  {
+    path: '/',
+    errorElement: <RouteError />,
+    HydrateFallback: PageSkeleton,
+    lazy: () =>
+      import('../features/landing/LandingPage').then((m) => ({ Component: m.LandingPage })),
+  },
+  {
+    element: <DocumentLayout />,
+    errorElement: <RouteError />,
+    HydrateFallback: PageSkeleton,
+    children: [
       {
         path: '/privacy',
         lazy: () =>
@@ -67,7 +81,7 @@ export const router = createBrowserRouter([
         element: <StatusGate need="active">{(me) => <AppShell me={me} />}</StatusGate>,
         children: [
           {
-            index: true,
+            path: '/dashboard',
             lazy: () =>
               import('../features/dashboard/DashboardPage').then((m) => ({
                 Component: m.DashboardPage,

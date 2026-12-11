@@ -39,7 +39,8 @@ export function DeleteAccountSection({ email, bare = false }: { email: string; b
       <Link to="/privacy" className="w-fit font-semibold text-primary underline underline-offset-4">
         {t('settings.privacy.policy')}
       </Link>
-      <div className="flex flex-col gap-2 border-t border-line pt-4">
+      <div className="flex flex-col gap-2 rounded-[var(--radius-panel)] border border-danger/50 p-5">
+        <p className="az-label text-danger">{t('settings.dangerZone')}</p>
         <h3 className="font-sans text-base font-semibold">{t('settings.privacy.deleteTitle')}</h3>
         <p className="text-[0.95rem] text-ink-muted">{t('settings.privacy.deleteBody')}</p>
         <Button

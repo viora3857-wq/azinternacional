@@ -4,7 +4,7 @@ export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`rounded-md bg-skeleton bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.35),transparent)] bg-[length:200%_100%] [animation:az-shimmer_1.6s_linear_infinite] ${className}`}
+      className={`rounded-[2px] bg-skeleton bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.35),transparent)] bg-[length:200%_100%] [animation:az-shimmer_1.6s_linear_infinite] ${className}`}
     />
   );
 }

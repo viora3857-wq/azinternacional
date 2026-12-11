@@ -63,7 +63,7 @@ export async function onboard(page: Page, name: string) {
   await page.getByRole('checkbox', { name: /Termos de uso/ }).check();
   await page.getByRole('checkbox', { name: /Política de privacidade/ }).check();
   await page.getByRole('button', { name: 'Concluir cadastro' }).click();
-  await expect(page.getByRole('heading', { name: `Olá, ${name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 }
 
 export async function loginWithPassword(page: Page, email: string, password: string) {

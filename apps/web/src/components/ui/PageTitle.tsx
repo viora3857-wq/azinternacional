@@ -9,10 +9,13 @@ export function PageTitle({
   children,
   text,
   subtitle,
+  label,
 }: {
   children?: ReactNode;
   text: string;
   subtitle?: ReactNode;
+  /** Rótulo de dado acima do título (ex.: "Registro do aluno"). */
+  label?: ReactNode;
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLHeadingElement>(null);
@@ -21,15 +24,16 @@ export function PageTitle({
     ref.current?.focus({ preventScroll: true });
   }, [text, t]);
   return (
-    <header className="mb-6 flex flex-col gap-2">
+    <header className="mb-8 flex flex-col gap-2">
+      {label && <p className="az-label">{label}</p>}
       <h1
         ref={ref}
         tabIndex={-1}
-        className="text-3xl font-semibold text-ink outline-none sm:text-[2.25rem] sm:leading-tight"
+        className="text-[2rem] leading-[1.08] text-ink outline-none sm:text-[2.5rem]"
       >
         {children ?? text}
       </h1>
-      {subtitle && <p className="max-w-2xl text-[1.05rem] text-ink-muted">{subtitle}</p>}
+      {subtitle && <p className="max-w-[62ch] text-[1.05rem] text-ink-muted">{subtitle}</p>}
     </header>
   );
 }

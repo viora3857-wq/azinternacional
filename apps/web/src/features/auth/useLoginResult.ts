@@ -13,6 +13,6 @@ export function useLoginResult() {
       return;
     }
     await qc.invalidateQueries({ queryKey: meKey });
-    navigate('/', { replace: true });
+    navigate('/dashboard', { replace: true });
   };
 }

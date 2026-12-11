@@ -30,32 +30,53 @@ export function SettingsPage() {
     if (location.hash === '#security') document.getElementById('security')?.scrollIntoView();
   }, [location.hash]);
 
+  const sections = [
+    { id: 'profile', label: t('settings.profile.title') },
+    { id: 'appearance', label: t('settings.appearance.title') },
+    { id: 'security', label: t('settings.security.title') },
+    { id: 'privacy', label: t('settings.privacy.title') },
+  ];
+
   return (
     <>
-      <PageTitle text={t('settings.title')} />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ProfileCard />
-        <Card title={t('settings.appearance.title')}>
-          <div className="flex flex-col gap-5">
-            <ThemeSwitcher showLegend />
-            <div className="flex flex-col gap-2">
-              <span className="text-sm font-semibold">{t('common.language')}</span>
-              <LanguageSwitcher onPersist={usePersistLocale()} />
+      <PageTitle text={t('settings.title')} label={me.email} />
+      <div className="grid gap-10 lg:grid-cols-[11rem_minmax(0,1fr)]">
+        <nav aria-label={t('nav.onThisPage')} className="hidden lg:block">
+          <ol className="sticky top-8 flex flex-col gap-1 text-sm">
+            {sections.map((s, i) => (
+              <li key={s.id}>
+                <a href={`#${s.id}`} className="flex gap-2 py-1 text-ink-muted hover:text-ink">
+                  <span className="az-num text-xs text-accent">{`§ ${i + 1}`}</span>
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="flex flex-col gap-12">
+          <ProfileCard />
+          <Card id="appearance" title={t('settings.appearance.title')} className="scroll-mt-24">
+            <div className="flex flex-col gap-5">
+              <ThemeSwitcher showLegend />
+              <div className="flex flex-col gap-2">
+                <span className="text-sm font-semibold">{t('common.language')}</span>
+                <LanguageSwitcher onPersist={usePersistLocale()} />
+              </div>
             </div>
-          </div>
-        </Card>
-        <Card id="security" title={t('settings.security.title')} className="scroll-mt-24">
-          <div className="flex flex-col gap-6">
-            <PasswordSection hasPassword={me.hasPassword} />
-            <div className="border-t border-line pt-5">
-              <MfaSection enabled={me.mfaEnabled} />
+          </Card>
+          <Card id="security" title={t('settings.security.title')} className="scroll-mt-24">
+            <div className="flex flex-col gap-8">
+              <PasswordSection hasPassword={me.hasPassword} />
+              <div className="border-t border-line pt-6">
+                <MfaSection enabled={me.mfaEnabled} />
+              </div>
+              <LogoutAll />
             </div>
-            <LogoutAll />
-          </div>
-        </Card>
-        <Card title={t('settings.privacy.title')}>
-          <DeleteAccountSection email={me.email} bare />
-        </Card>
+          </Card>
+          <Card id="privacy" title={t('settings.privacy.title')} className="scroll-mt-24">
+            <DeleteAccountSection email={me.email} bare />
+          </Card>
+        </div>
       </div>
     </>
   );
@@ -84,17 +105,17 @@ function ProfileCard() {
   }
 
   return (
-    <Card title={t('settings.profile.title')}>
-      <dl className="mb-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[0.95rem]">
-        <dt className="text-ink-muted">{t('settings.profile.email')}</dt>
+    <Card id="profile" title={t('settings.profile.title')} className="scroll-mt-24">
+      <dl className="mb-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-[0.95rem]">
+        <dt className="az-label pt-0.5">{t('settings.profile.email')}</dt>
         <dd className="break-all">{me.email}</dd>
         {me.school && (
           <>
-            <dt className="text-ink-muted">{t('settings.profile.school')}</dt>
+            <dt className="az-label pt-0.5">{t('settings.profile.school')}</dt>
             <dd>{me.school.name}</dd>
           </>
         )}
-        <dt className="text-ink-muted">{t('settings.profile.role')}</dt>
+        <dt className="az-label pt-0.5">{t('settings.profile.role')}</dt>
         <dd>{t(`settings.roles.${me.role}`)}</dd>
       </dl>
       <form ref={formRef} noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -135,7 +156,7 @@ function LogoutAll() {
     },
   });
   return (
-    <div className="flex flex-col gap-2 border-t border-line pt-5">
+    <div className="flex flex-col gap-2 border-t border-line pt-6">
       {logoutAll.error && (
         <Alert tone="danger">
           <ErrorMessage error={logoutAll.error} />

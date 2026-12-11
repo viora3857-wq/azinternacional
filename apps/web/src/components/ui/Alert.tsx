@@ -3,21 +3,22 @@ import type { ReactNode } from 'react';
 
 type Tone = 'info' | 'success' | 'warning' | 'danger';
 
-const STYLES: Record<Tone, { box: string; icon: ReactNode }> = {
+/** Aviso: barra lateral na cor do tom + ícone. Cada tom tem forma reconhecível, não só cor. */
+const STYLES: Record<Tone, { bar: string; icon: ReactNode }> = {
   info: {
-    box: 'bg-info-soft border-line',
-    icon: <Info className="size-5 text-primary" aria-hidden />,
+    bar: 'border-l-info bg-info-soft',
+    icon: <Info className="size-5 text-info" aria-hidden />,
   },
   success: {
-    box: 'bg-success-soft border-line',
+    bar: 'border-l-success bg-success-soft',
     icon: <CircleCheck className="size-5 text-success" aria-hidden />,
   },
   warning: {
-    box: 'bg-warning-soft border-line',
+    bar: 'border-l-warning bg-warning-soft',
     icon: <TriangleAlert className="size-5 text-warning" aria-hidden />,
   },
   danger: {
-    box: 'bg-danger-soft border-line',
+    bar: 'border-l-danger bg-danger-soft',
     icon: <CircleAlert className="size-5 text-danger" aria-hidden />,
   },
 };
@@ -35,7 +36,7 @@ export function Alert({
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={`flex gap-3 rounded-lg border p-4 text-ink ${s.box}`}
+      className={`flex gap-3 border-l-[3px] px-4 py-3 text-ink ${s.bar}`}
     >
       <span className="mt-0.5 shrink-0">{s.icon}</span>
       <div className="flex flex-col gap-1 text-[0.95rem]">

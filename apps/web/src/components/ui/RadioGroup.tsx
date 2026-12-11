@@ -41,7 +41,7 @@ export function RadioGroup<T extends string>({
       <div
         className={
           segmented
-            ? 'inline-flex w-fit rounded-lg border border-line-strong bg-surface p-1'
+            ? 'inline-flex w-fit rounded-[var(--radius-ctl)] border border-line-strong bg-surface p-0.5'
             : 'flex flex-col gap-2'
         }
       >
@@ -54,8 +54,8 @@ export function RadioGroup<T extends string>({
               htmlFor={optId}
               className={
                 segmented
-                  ? `cursor-pointer rounded-md px-3 py-1.5 text-sm font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-[var(--az-focus)] ${checked ? 'bg-primary text-on-primary' : 'text-ink hover:bg-surface-2'}`
-                  : `flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-[0.95rem] ${checked ? 'border-primary bg-info-soft' : 'border-line-strong bg-surface'} ${error ? 'border-danger' : ''}`
+                  ? `cursor-pointer rounded-[2px] px-3 py-1.5 text-sm font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-[var(--az-focus)] ${checked ? 'bg-primary text-on-primary' : 'text-ink hover:bg-surface-2'}`
+                  : `flex min-h-11 cursor-pointer items-center gap-3 rounded-[var(--radius-ctl)] border px-3 py-2 text-[0.95rem] ${checked ? 'border-primary bg-info-soft' : 'border-line-strong bg-surface'} ${error ? 'border-danger' : ''}`
               }
             >
               <input

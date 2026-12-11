@@ -5,6 +5,7 @@ import { ApiError } from '../../lib/api';
 import { Alert } from './Alert';
 import { Button } from './Button';
 
+/** Estado vazio: régua tracejada e texto honesto sobre o que ainda não existe. */
 export function EmptyState({
   icon,
   title,
@@ -17,13 +18,15 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line-strong px-6 py-10 text-center">
-      <span className="rounded-full bg-surface-2 p-3 text-ink-muted" aria-hidden="true">
+    <div className="flex items-start gap-4 border-y border-dashed border-line-strong py-6">
+      <span className="mt-1 text-ink-muted" aria-hidden="true">
         {icon}
       </span>
-      <p className="font-display text-lg font-semibold text-ink">{title}</p>
-      {body && <p className="max-w-md text-[0.95rem] text-ink-muted">{body}</p>}
-      {action}
+      <div className="flex flex-col gap-1">
+        <p className="font-display text-lg text-ink">{title}</p>
+        {body && <p className="max-w-[56ch] text-[0.95rem] text-ink-muted">{body}</p>}
+        {action}
+      </div>
     </div>
   );
 }
@@ -37,7 +40,9 @@ export function ErrorMessage({ error }: { error: unknown }) {
     <>
       <span>{t(`errors.${code}`)}</span>
       {requestId && (
-        <span className="text-sm text-ink-muted">{t('errors.requestId', { id: requestId })}</span>
+        <span className="font-mono text-xs text-ink-muted">
+          {t('errors.requestId', { id: requestId })}
+        </span>
       )}
     </>
   );

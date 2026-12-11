@@ -16,7 +16,7 @@ export function Checkbox({ label, error, ...input }: CheckboxProps) {
           type="checkbox"
           aria-invalid={error ? true : undefined}
           aria-describedby={errorId}
-          className="mt-0.5 size-5 shrink-0 accent-[var(--az-primary)]"
+          className="mt-0.5 size-5 shrink-0 accent-[var(--az-primary)] rounded-[2px]"
           {...input}
         />
         <label htmlFor={id} className="text-[0.95rem] text-ink">

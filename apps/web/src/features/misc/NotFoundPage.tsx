@@ -7,7 +7,7 @@ export function NotFoundPage() {
   return (
     <section className="flex flex-col gap-4">
       <PageTitle text={t('notFound.title')} subtitle={t('notFound.body')} />
-      <Link to="/" className="w-fit font-semibold text-primary underline underline-offset-4">
+      <Link to="/" className="az-link w-fit">
         {t('notFound.home')}
       </Link>
     </section>

@@ -20,7 +20,8 @@
     "themeSystem": "System",
     "home": "Home",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "monogram": "AZ"
   },
   "languages": {
     "pt": "Português",
@@ -33,7 +34,12 @@
     "settings": "Settings",
     "privacy": "Privacy",
     "terms": "Terms of use",
-    "footer": "Legal links"
+    "footer": "Legal links",
+    "account": "Account",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "goToDashboard": "Go to dashboard",
+    "onThisPage": "On this page"
   },
   "errors": {
     "title": "Something went wrong",
@@ -158,17 +164,28 @@
     "submit": "Finish"
   },
   "dashboard": {
-    "greeting": "Hello, {{name}}",
-    "subtitle": "This is your dashboard. Your progress will show up here.",
+    "recordLabel": "Student record",
+    "school": "School",
+    "role": "Role",
+    "email": "Email",
+    "mfa": "Two-step",
+    "confirmed": "Confirmed",
+    "mfaOn": "On",
+    "mfaOff": "Off",
+    "done": "Done",
+    "pending": "Pending",
     "stepsTitle": "First steps",
-    "stepAccount": "Account created and profile complete",
+    "stepEmail": "Account created and email confirmed",
+    "stepTerms": "Terms and privacy policy accepted",
     "stepMfa": "Protect your account with two-step verification",
-    "stepMfaDone": "Two-step verification is on",
     "stepMfaAction": "Set up",
-    "progressTitle": "Your progress",
-    "progressEmptyTitle": "No progress data yet",
-    "progressEmptyBody": "Grade trends, completed exams and your study plan will show up here once those modules are released.",
-    "modulesNotice": "Report card, universities, study plans, exams and career guidance are not available in this version yet."
+    "progressTitle": "Grade trends",
+    "colSubject": "Subject",
+    "colT1": "Term 1",
+    "colT2": "Term 2",
+    "colT3": "Term 3",
+    "colAverage": "Average",
+    "progressEmpty": "No report card uploaded yet. Report card analysis arrives with the module in development."
   },
   "settings": {
     "title": "Settings",
@@ -211,7 +228,8 @@
       "new": "New password",
       "submit": "Save password",
       "done": "Password saved. Other sessions were signed out."
-    }
+    },
+    "dangerZone": "Danger zone"
   },
   "mfa": {
     "title": "Two-step verification",
@@ -348,7 +366,8 @@
           ]
         }
       ]
-    }
+    },
+    "contents": "Contents"
   },
   "notFound": {
     "title": "Page not found",
@@ -358,5 +377,66 @@
   "password": {
     "show": "Show password",
     "hide": "Hide password"
+  },
+  "modules": {
+    "title": "Modules",
+    "available": "Available",
+    "inDevelopment": "In development",
+    "items": [
+      {
+        "title": "Accounts, security and privacy",
+        "body": "Sign-up with the school email, password with email confirmation, two-step verification and data deletion by the student."
+      },
+      {
+        "title": "Report card analysis",
+        "body": "Upload a photo of the report card, read grades, average, strengths and weaknesses. The photo is deleted after analysis."
+      },
+      {
+        "title": "Universities and admission odds",
+        "body": "Programs, cut-off scores, tuition and an admission probability calculated by a transparent rule."
+      },
+      {
+        "title": "Study plans",
+        "body": "A plan per semester, with review material and short explanations of each topic."
+      },
+      {
+        "title": "Exams and grading",
+        "body": "Exams by difficulty level and grading of written answers with a score and feedback."
+      },
+      {
+        "title": "External tests and career guidance",
+        "body": "Search for tests such as TOEFL and SAT, and a guided conversation to discover programs and careers."
+      }
+    ]
+  },
+  "brand": {
+    "statement": "Your path to university, in Brazil and abroad, recorded with precision."
+  },
+  "landing": {
+    "title": "Academic guidance for high school",
+    "label": "A school platform for its students",
+    "headline": "From high school to university, with method.",
+    "lead": "AZ Internacional brings together in one record what a student needs to get into university, in Brazil or abroad: grades, goals, exams and decisions.",
+    "ctaRegister": "Create an account with your school email",
+    "ctaLogin": "I already have an account",
+    "statusTitle": "What exists today",
+    "statusBody": "The platform is being built module by module. Here you see exactly what already works and what is still in development.",
+    "principlesTitle": "How we work",
+    "principles": [
+      {
+        "title": "Only the data we need",
+        "body": "We do not ask for national ID numbers, address, phone or date of birth. Students delete their account and data whenever they want."
+      },
+      {
+        "title": "An estimate is an estimate",
+        "body": "All AI-generated content is labelled. Cut-off scores and prices appear as estimates, with a reminder to confirm with the official source."
+      },
+      {
+        "title": "Rules you can check",
+        "body": "Admission probability will use only verifiable credentials (ENEM, TOEFL, IELTS, Cambridge, SAT), with the calculation explained on screen."
+      }
+    ],
+    "closingTitle": "Is your school registered?",
+    "closingBody": "Access uses the school email. If your school domain is registered, you can create your account in a minute."
   }
 }

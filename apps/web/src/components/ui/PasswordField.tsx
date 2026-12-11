@@ -40,7 +40,7 @@ export function PasswordField({
           spellCheck={false}
           aria-invalid={error ? true : undefined}
           aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
-          className={`min-h-11 w-full rounded-lg border bg-surface py-2 pr-12 pl-3 text-base text-ink ${error ? 'border-danger' : 'border-line-strong'}`}
+          className={`min-h-11 w-full rounded-[var(--radius-ctl)] border bg-surface py-2 pr-12 pl-3 text-base text-ink ${error ? 'border-danger shadow-[inset_3px_0_0_var(--az-danger)]' : 'border-line-strong hover:border-ink-muted'} transition-colors duration-150`}
           {...input}
         />
         <button
@@ -48,7 +48,7 @@ export function PasswordField({
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
           aria-controls={id}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-ink-muted hover:text-ink"
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[var(--radius-ctl)] text-ink-muted hover:text-ink"
         >
           {visible ? (
             <EyeOff className="size-5" aria-hidden />

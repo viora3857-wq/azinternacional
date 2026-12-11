@@ -1,5 +1,7 @@
 import '@fontsource-variable/atkinson-hyperlegible-next';
-import '@fontsource-variable/fraunces';
+import '@fontsource-variable/newsreader';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';

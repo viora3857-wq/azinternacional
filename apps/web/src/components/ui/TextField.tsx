@@ -24,7 +24,7 @@ export function TextField({ label, hint, error, className = '', ...input }: Text
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
-        className={`min-h-11 rounded-lg border bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted ${error ? 'border-danger' : 'border-line-strong'}`}
+        className={`min-h-11 rounded-[var(--radius-ctl)] border bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted ${error ? 'border-danger shadow-[inset_3px_0_0_var(--az-danger)]' : 'border-line-strong hover:border-ink-muted'} transition-colors duration-150`}
         {...input}
       />
       {error && (

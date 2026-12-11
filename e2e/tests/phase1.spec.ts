@@ -65,7 +65,7 @@ test.describe('Fase 1: cadastro com senha, 2FA, recuperação e exclusão de con
     await expectAccessible(page);
     await page.getByLabel('Código').fill(totpCode(secret, 1));
     await page.getByRole('button', { name: 'Verificar' }).click();
-    await expect(page.getByRole('heading', { name: 'Olá, Bia Menezes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bia Menezes', level: 1 })).toBeVisible();
 
     // 5. Tema escuro passa na varredura de acessibilidade
     await page.getByRole('link', { name: 'Configurações' }).click();
@@ -104,7 +104,7 @@ test.describe('Fase 1: cadastro com senha, 2FA, recuperação e exclusão de con
     await waitForTotpStep(page, enabledAt + 1);
     await page.getByLabel('Código').fill(totpCode(secret, 1));
     await page.getByRole('button', { name: 'Verificar' }).click();
-    await expect(page.getByRole('heading', { name: 'Olá, Bia Menezes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bia Menezes', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Configurações' }).click();
     await page.getByRole('button', { name: 'Excluir minha conta' }).click();
     const dialog = page.getByRole('dialog', { name: 'Excluir conta definitivamente?' });
@@ -135,13 +135,38 @@ test.describe('Fase 1: cadastro com senha, 2FA, recuperação e exclusão de con
     await expectAccessible(page);
   });
 
+  test('landing pública: proposta, estado real dos módulos e acesso claro', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { name: 'Do ensino médio à universidade, com método.', level: 1 }),
+    ).toBeVisible();
+    await expect(page.getByText('Em desenvolvimento').first()).toBeVisible();
+    await expectAccessible(page);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expectAccessible(page);
+    await page.getByRole('link', { name: 'Criar conta com o e-mail da escola' }).first().click();
+    await expect(page).toHaveURL(/\/register$/);
+    await page.goto('/');
+    await page.getByLabel('Idioma').selectOption('en');
+    await expect(
+      page.getByRole('heading', { name: 'From high school to university, with method.', level: 1 }),
+    ).toBeVisible();
+    await page.getByLabel('Language').selectOption('es');
+    await expect(
+      page.getByRole('heading', {
+        name: 'De la secundaria a la universidad, con método.',
+        level: 1,
+      }),
+    ).toBeVisible();
+  });
+
   test('páginas legais e idioma', async ({ page }) => {
     const res = await page.goto('/privacy');
     expect(res?.headers()['content-security-policy']).toContain("script-src 'self'");
     await expect(
       page.getByRole('heading', { name: 'Política de privacidade', level: 1 }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { name: '7. Adolescentes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Adolescentes' })).toBeVisible();
     await expectAccessible(page);
     await page.getByLabel('Idioma').selectOption('en');
     await expect(page.getByRole('heading', { name: 'Privacy policy', level: 1 })).toBeVisible();
@@ -162,14 +187,14 @@ test.describe('Fase 1: cadastro com senha, 2FA, recuperação e exclusão de con
     );
     expect(overflow).toBeLessThanOrEqual(0);
 
-    await page.getByRole('button', { name: 'Abrir menu' }).click();
-    await expect(page.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
+    // Navegação por abas embaixo, ao alcance do polegar.
+    const tabs = page.getByRole('navigation', { name: 'Navegação principal' });
     await expectAccessible(page);
-    await page.locator('#mobile-menu').getByRole('link', { name: 'Configurações' }).click();
-    await expect(page.getByRole('heading', { name: 'Configurações' })).toBeVisible();
-    await expect(page.locator('#mobile-menu')).toHaveCount(0);
+    await tabs.getByRole('link', { name: 'Configurações' }).click();
+    await expect(page.getByRole('heading', { name: 'Configurações', level: 1 })).toBeVisible();
+    await expect(tabs.getByRole('link', { name: 'Configurações' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 });

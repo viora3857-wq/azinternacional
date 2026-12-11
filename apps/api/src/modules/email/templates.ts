@@ -71,14 +71,14 @@ function layout(paragraphs: string[], button: { label: string; href: string }, f
   const body = paragraphs
     .map(
       (p) =>
-        `<p style="margin:0 0 16px;font:16px/1.5 Arial,sans-serif;color:#14213d">${escapeHtml(p)}</p>`,
+        `<p style="margin:0 0 16px;font:16px/1.5 Arial,sans-serif;color:#16201c">${escapeHtml(p)}</p>`,
     )
     .join('');
-  return `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f3ec">
-<div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #ddd6c8;border-radius:8px;padding:32px">
+  return `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f4ee">
+<div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #d9d3c6;border-radius:8px;padding:32px">
 ${body}
-<p style="margin:24px 0"><a href="${escapeHtml(button.href)}" style="display:inline-block;background:#23408e;color:#ffffff;text-decoration:none;font:600 16px Arial,sans-serif;padding:12px 20px;border-radius:6px">${escapeHtml(button.label)}</a></p>
-<p style="margin:0;font:13px/1.5 Arial,sans-serif;color:#5b6475">${escapeHtml(footer)}</p>
+<p style="margin:24px 0"><a href="${escapeHtml(button.href)}" style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;font:600 16px Arial,sans-serif;padding:12px 20px;border-radius:4px">${escapeHtml(button.label)}</a></p>
+<p style="margin:0;font:13px/1.5 Arial,sans-serif;color:#55605a">${escapeHtml(footer)}</p>
 </div></body></html>`;
 }
 

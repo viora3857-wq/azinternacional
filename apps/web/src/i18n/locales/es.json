@@ -20,7 +20,8 @@
     "themeSystem": "Sistema",
     "home": "Inicio",
     "openMenu": "Abrir menú",
-    "closeMenu": "Cerrar menú"
+    "closeMenu": "Cerrar menú",
+    "monogram": "AZ"
   },
   "languages": {
     "pt": "Português",
@@ -33,7 +34,12 @@
     "settings": "Configuración",
     "privacy": "Privacidad",
     "terms": "Términos de uso",
-    "footer": "Enlaces legales"
+    "footer": "Enlaces legales",
+    "account": "Cuenta",
+    "signIn": "Entrar",
+    "register": "Crear cuenta",
+    "goToDashboard": "Ir al panel",
+    "onThisPage": "En esta página"
   },
   "errors": {
     "title": "Algo salió mal",
@@ -158,17 +164,28 @@
     "submit": "Completar registro"
   },
   "dashboard": {
-    "greeting": "Hola, {{name}}",
-    "subtitle": "Este es tu panel. Tu progreso aparecerá aquí.",
+    "recordLabel": "Registro del estudiante",
+    "school": "Escuela",
+    "role": "Función",
+    "email": "Correo",
+    "mfa": "Dos pasos",
+    "confirmed": "Confirmado",
+    "mfaOn": "Activa",
+    "mfaOff": "Desactivada",
+    "done": "Completado",
+    "pending": "Pendiente",
     "stepsTitle": "Primeros pasos",
-    "stepAccount": "Cuenta creada y registro completo",
+    "stepEmail": "Cuenta creada y correo confirmado",
+    "stepTerms": "Términos y política de privacidad aceptados",
     "stepMfa": "Protege tu cuenta con verificación en dos pasos",
-    "stepMfaDone": "Verificación en dos pasos activa",
     "stepMfaAction": "Configurar",
-    "progressTitle": "Tu progreso",
-    "progressEmptyTitle": "Aún no hay datos de progreso",
-    "progressEmptyBody": "La evolución de notas, los exámenes hechos y el plan de estudios aparecerán aquí cuando esos módulos se publiquen.",
-    "modulesNotice": "Boletín, universidades, planes de estudio, exámenes y orientación vocacional aún no están disponibles en esta versión."
+    "progressTitle": "Evolución de notas",
+    "colSubject": "Asignatura",
+    "colT1": "1.er trim.",
+    "colT2": "2.º trim.",
+    "colT3": "3.er trim.",
+    "colAverage": "Promedio",
+    "progressEmpty": "Aún no se ha enviado ningún boletín. El análisis del boletín llega con el módulo en desarrollo."
   },
   "settings": {
     "title": "Configuración",
@@ -211,7 +228,8 @@
       "new": "Nueva contraseña",
       "submit": "Guardar contraseña",
       "done": "Contraseña guardada. Se cerraron las demás sesiones."
-    }
+    },
+    "dangerZone": "Zona de peligro"
   },
   "mfa": {
     "title": "Verificación en dos pasos",
@@ -348,7 +366,8 @@
           ]
         }
       ]
-    }
+    },
+    "contents": "Índice"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -358,5 +377,66 @@
   "password": {
     "show": "Mostrar contraseña",
     "hide": "Ocultar contraseña"
+  },
+  "modules": {
+    "title": "Módulos",
+    "available": "Disponible",
+    "inDevelopment": "En desarrollo",
+    "items": [
+      {
+        "title": "Cuentas, seguridad y privacidad",
+        "body": "Registro con el correo de la escuela, contraseña con confirmación, verificación en dos pasos y eliminación de datos por el propio estudiante."
+      },
+      {
+        "title": "Análisis del boletín",
+        "body": "Envío de la foto del boletín, lectura de notas, promedio y puntos fuertes y débiles. La foto se borra tras el análisis."
+      },
+      {
+        "title": "Universidades y probabilidad",
+        "body": "Carreras, notas de corte, matrículas y una probabilidad de admisión calculada con una regla transparente."
+      },
+      {
+        "title": "Planes de estudio",
+        "body": "Un plan por semestre, con material de repaso y explicaciones breves de cada tema."
+      },
+      {
+        "title": "Exámenes y corrección",
+        "body": "Exámenes por nivel de dificultad y corrección de respuestas abiertas con nota y comentarios."
+      },
+      {
+        "title": "Exámenes externos y orientación vocacional",
+        "body": "Búsqueda de exámenes como TOEFL y SAT, y una conversación guiada para descubrir carreras y profesiones."
+      }
+    ]
+  },
+  "brand": {
+    "statement": "Tu camino a la universidad, en Brasil y en el exterior, registrado con precisión."
+  },
+  "landing": {
+    "title": "Orientación académica para la secundaria",
+    "label": "Plataforma de la escuela para sus estudiantes",
+    "headline": "De la secundaria a la universidad, con método.",
+    "lead": "AZ Internacional reúne en un solo registro lo que el estudiante necesita para llegar a la universidad, en Brasil o en el exterior: notas, metas, exámenes y decisiones.",
+    "ctaRegister": "Crear cuenta con el correo de la escuela",
+    "ctaLogin": "Ya tengo cuenta",
+    "statusTitle": "Lo que existe hoy",
+    "statusBody": "La plataforma se construye por módulos. Aquí mostramos exactamente lo que ya funciona y lo que aún está en desarrollo.",
+    "principlesTitle": "Cómo trabajamos",
+    "principles": [
+      {
+        "title": "Solo el dato necesario",
+        "body": "No pedimos documentos de identidad, dirección, teléfono ni fecha de nacimiento. El estudiante elimina su cuenta y sus datos cuando quiera."
+      },
+      {
+        "title": "Una estimación es una estimación",
+        "body": "Todo contenido generado por inteligencia artificial viene identificado. Notas de corte y precios aparecen como estimaciones, con aviso para confirmar en la fuente oficial."
+      },
+      {
+        "title": "Reglas que se pueden comprobar",
+        "body": "La probabilidad de admisión usará solo credenciales verificables (ENEM, TOEFL, IELTS, Cambridge, SAT), con el cálculo explicado en pantalla."
+      }
+    ],
+    "closingTitle": "¿Tu escuela ya está registrada?",
+    "closingBody": "El acceso es con el correo institucional. Si el dominio de tu escuela está registrado, creas la cuenta en un minuto."
   }
 }

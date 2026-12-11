@@ -34,7 +34,7 @@ export function MfaPage() {
       api<VerifyResult>('/auth/mfa/verify', { body }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: meKey });
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     },
   });
 
