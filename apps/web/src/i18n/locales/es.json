@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "AZ Internacional",
+    "appName": "LOFY",
     "tagline": "De la secundaria a la universidad, en Brasil y en el mundo",
     "loading": "Cargando",
     "retry": "Intentar de nuevo",
@@ -20,8 +20,7 @@
     "themeSystem": "Sistema",
     "home": "Inicio",
     "openMenu": "Abrir menú",
-    "closeMenu": "Cerrar menú",
-    "monogram": "AZ"
+    "closeMenu": "Cerrar menú"
   },
   "languages": {
     "pt": "Português",
@@ -102,7 +101,7 @@
     },
     "mfa": {
       "title": "Verificación en dos pasos",
-      "subtitle": "Abre tu app de autenticación y escribe el código de 6 números de AZ Internacional.",
+      "subtitle": "Abre tu app de autenticación y escribe el código de 6 números de LOFY.",
       "codeLabel": "Código",
       "submit": "Verificar",
       "missing": "La verificación no se inició. Abre de nuevo el enlace del correo."
@@ -257,7 +256,7 @@
         {
           "title": "1. Quién trata tus datos",
           "body": [
-            "AZ Internacional ([A COMPLETAR: razón social y número de empresa]) es la responsable de los datos tratados en esta plataforma.",
+            "LOFY ([A COMPLETAR: razón social y número de empresa]) es la responsable de los datos tratados en esta plataforma.",
             "Encargado(a) de protección de datos (DPO): [A COMPLETAR: nombre y correo de contacto]."
           ]
         },
@@ -326,7 +325,7 @@
         {
           "title": "1. El servicio",
           "body": [
-            "AZ Internacional es una plataforma de orientación educativa para estudiantes de secundaria. No garantiza la admisión en ningún proceso de selección."
+            "LOFY es una plataforma de orientación educativa para estudiantes de secundaria. No garantiza la admisión en ningún proceso de selección."
           ]
         },
         {
@@ -410,13 +409,14 @@
     ]
   },
   "brand": {
-    "statement": "Tu camino a la universidad, en Brasil y en el exterior, registrado con precisión."
+    "statement": "Tu camino a la universidad, en Brasil y en el exterior, registrado con precisión.",
+    "meaning": "Looking out for your future · cuidando de tu futuro"
   },
   "landing": {
     "title": "Orientación académica para la secundaria",
     "label": "Plataforma de la escuela para sus estudiantes",
     "headline": "De la secundaria a la universidad, con método.",
-    "lead": "AZ Internacional reúne en un solo registro lo que el estudiante necesita para llegar a la universidad, en Brasil o en el exterior: notas, metas, exámenes y decisiones.",
+    "lead": "LOFY reúne en un solo registro lo que el estudiante necesita para llegar a la universidad, en Brasil o en el exterior: notas, metas, exámenes y decisiones.",
     "ctaRegister": "Crear cuenta con el correo de la escuela",
     "ctaLogin": "Ya tengo cuenta",
     "statusTitle": "Lo que existe hoy",

@@ -3,58 +3,58 @@ import type { EmailMessage } from './email.types';
 
 const strings = {
   pt: {
-    magicSubject: 'Seu link de acesso à AZ Internacional',
+    magicSubject: 'Seu link de acesso à LOFY',
     magicIntro:
       'Use o botão abaixo para entrar. O link vale por 15 minutos e só pode ser usado uma vez.',
-    magicButton: 'Entrar na AZ Internacional',
+    magicButton: 'Entrar na LOFY',
     magicIgnore:
       'Se você não pediu este acesso, ignore este e-mail. Ninguém entra sem clicar no link.',
-    verifySubject: 'Confirme seu e-mail na AZ Internacional',
+    verifySubject: 'Confirme seu e-mail na LOFY',
     verifyIntro: 'Falta só confirmar que este e-mail é seu. O link vale por 24 horas.',
     verifyButton: 'Confirmar e-mail',
     verifyIgnore: 'Se você não criou uma conta, ignore este e-mail.',
-    resetSubject: 'Redefinir sua senha da AZ Internacional',
+    resetSubject: 'Redefinir sua senha da LOFY',
     resetIntro:
       'Recebemos um pedido para redefinir sua senha. O link vale por 30 minutos e só funciona uma vez.',
     resetButton: 'Criar nova senha',
     resetIgnore: 'Se não foi você, ignore este e-mail: sua senha atual continua valendo.',
-    footer: 'AZ Internacional — mensagem automática, não responda.',
+    footer: 'LOFY — mensagem automática, não responda.',
   },
   en: {
-    magicSubject: 'Your AZ Internacional sign-in link',
+    magicSubject: 'Your LOFY sign-in link',
     magicIntro:
       'Use the button below to sign in. The link is valid for 15 minutes and can only be used once.',
-    magicButton: 'Sign in to AZ Internacional',
+    magicButton: 'Sign in to LOFY',
     magicIgnore:
       'If you did not request this, ignore this email. Nobody gets in without clicking the link.',
-    verifySubject: 'Confirm your email for AZ Internacional',
+    verifySubject: 'Confirm your email for LOFY',
     verifyIntro: 'One last step: confirm this email is yours. The link is valid for 24 hours.',
     verifyButton: 'Confirm email',
     verifyIgnore: 'If you did not create an account, ignore this email.',
-    resetSubject: 'Reset your AZ Internacional password',
+    resetSubject: 'Reset your LOFY password',
     resetIntro:
       'We received a request to reset your password. The link is valid for 30 minutes and works only once.',
     resetButton: 'Create a new password',
     resetIgnore: 'If this was not you, ignore this email: your current password still works.',
-    footer: 'AZ Internacional — automated message, do not reply.',
+    footer: 'LOFY — automated message, do not reply.',
   },
   es: {
-    magicSubject: 'Tu enlace de acceso a AZ Internacional',
+    magicSubject: 'Tu enlace de acceso a LOFY',
     magicIntro:
       'Usa el botón de abajo para entrar. El enlace vale 15 minutos y solo se puede usar una vez.',
-    magicButton: 'Entrar en AZ Internacional',
+    magicButton: 'Entrar en LOFY',
     magicIgnore:
       'Si no pediste este acceso, ignora este correo. Nadie entra sin hacer clic en el enlace.',
-    verifySubject: 'Confirma tu correo en AZ Internacional',
+    verifySubject: 'Confirma tu correo en LOFY',
     verifyIntro: 'Solo falta confirmar que este correo es tuyo. El enlace vale 24 horas.',
     verifyButton: 'Confirmar correo',
     verifyIgnore: 'Si no creaste una cuenta, ignora este correo.',
-    resetSubject: 'Restablece tu contraseña de AZ Internacional',
+    resetSubject: 'Restablece tu contraseña de LOFY',
     resetIntro:
       'Recibimos una solicitud para restablecer tu contraseña. El enlace vale 30 minutos y funciona una sola vez.',
     resetButton: 'Crear nueva contraseña',
     resetIgnore: 'Si no fuiste tú, ignora este correo: tu contraseña actual sigue valiendo.',
-    footer: 'AZ Internacional — mensaje automático, no respondas.',
+    footer: 'LOFY — mensaje automático, no respondas.',
   },
 } satisfies Record<Locale, unknown>;
 

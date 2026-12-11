@@ -60,7 +60,7 @@ const envSchema = z
     RESEND_API_KEY: z.string().min(1).optional(),
     BREVO_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM_ADDRESS: z.email(),
-    EMAIL_FROM_NAME: z.string().min(1).default('AZ Internacional'),
+    EMAIL_FROM_NAME: z.string().min(1).default('LOFY'),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_PROVIDER === 'resend' && !env.RESEND_API_KEY) {

@@ -6,7 +6,7 @@ import { generateTotpSecret, otpauthUri, verifyTotp } from '../../lib/totp';
 import { audit } from '../audit/audit';
 import { revokeSessions } from './sessions';
 
-const ISSUER = 'AZ Internacional';
+const ISSUER = 'LOFY';
 
 export async function startMfaSetup(deps: AppDeps, userId: string): Promise<MfaSetupResponse> {
   const { db, config } = deps;

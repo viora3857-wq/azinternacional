@@ -1,4 +1,4 @@
-# Mapa de dados (LGPD) — AZ Internacional
+# Mapa de dados (LGPD) — LOFY
 
 Versão: 2026-11-18 · Cobre o que o código da **Fase 1** coleta. Cada fase nova atualiza este documento.
 

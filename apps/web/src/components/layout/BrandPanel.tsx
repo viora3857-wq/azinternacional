@@ -38,9 +38,12 @@ export function BrandPanel() {
   const { t } = useTranslation();
   return (
     <aside className="hidden bg-brand p-10 text-on-brand lg:flex lg:flex-col lg:justify-between lg:gap-10">
-      <Link to="/" className="w-fit">
-        <Logo inverted />
-      </Link>
+      <div className="flex flex-col gap-2">
+        <Link to="/" className="w-fit">
+          <Logo inverted />
+        </Link>
+        <p className="font-mono text-xs text-on-brand-muted">{t('brand.meaning')}</p>
+      </div>
       <p className="max-w-md font-display text-[2.25rem] leading-[1.1] tracking-[-0.015em]">
         {t('brand.statement')}
       </p>

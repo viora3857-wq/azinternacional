@@ -1,61 +1,49 @@
 import { useTranslation } from 'react-i18next';
 
-/** Lacre: círculo serrilhado com monograma. Gerado uma vez; a mesma forma serve de selo de "verificado". */
-const SEAL_PATH = (() => {
-  let d = '';
-  for (let i = 0; i < 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    const r = i % 2 ? 28 : 31;
-    d += `${i ? 'L' : 'M'}${(32 + r * Math.cos(a)).toFixed(2)} ${(32 + r * Math.sin(a)).toFixed(2)}`;
-  }
-  return `${d}Z`;
-})();
+/**
+ * Logo LOFY ("Looking out for your future"), redesenhado em vetor a partir do arquivo original.
+ * "LOF" usa a cor do texto; o "Y" usa o verde da marca. Assim o logo se adapta ao tema escuro.
+ */
+const VIEWBOX = '410 330 966 202';
 
-/** `inverted`: sobre o painel verde o lacre vira papel, para não perder contraste. */
-export function Seal({
-  className = 'size-8',
+function Glyphs({ ink, accent }: { ink: string; accent: string }) {
+  return (
+    <>
+      {/* L */}
+      <path d="M417 338h39v152h151v35H417z" fill={ink} />
+      {/* O */}
+      <path
+        fillRule="evenodd"
+        d="M759 333c69 0 124 44 124 98s-55 98-124 98-124-44-124-98 55-98 124-98zm0 33c-46 0-83 29-83 65s37 65 83 65 83-29 83-65-37-65-83-65z"
+        fill={ink}
+      />
+      {/* F */}
+      <path d="M928 338h182v34H967v45h134v34H967v74h-39z" fill={ink} />
+      {/* Y */}
+      <path d="M1135 338h48l68 79 69-79h49l-99 115v72h-39v-72z" fill={accent} />
+    </>
+  );
+}
+
+export function Wordmark({
+  className = 'h-5 w-auto',
   inverted = false,
 }: {
   className?: string;
+  /** Sobre o painel verde: letras em papel, "Y" em sálvia clara. */
   inverted?: boolean;
 }) {
   const { t } = useTranslation();
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <path d={SEAL_PATH} fill={inverted ? 'var(--az-on-brand)' : 'var(--az-seal)'} />
-      <circle
-        cx="32"
-        cy="32"
-        r="21"
-        fill="none"
-        stroke={inverted ? 'var(--az-brand)' : 'var(--az-bg)'}
-        strokeWidth="1.5"
+    <svg viewBox={VIEWBOX} className={className} role="img" aria-label={t('common.appName')}>
+      <Glyphs
+        ink={inverted ? 'var(--az-on-brand)' : 'var(--az-ink)'}
+        accent={inverted ? 'var(--az-on-brand-muted)' : 'var(--az-primary)'}
       />
-      <text
-        x="32"
-        y="38.5"
-        textAnchor="middle"
-        fontFamily="'Newsreader Variable', Georgia, serif"
-        fontSize="19"
-        fontWeight="600"
-        fill={inverted ? 'var(--az-brand)' : 'var(--az-bg)'}
-      >
-        {t('common.monogram')}
-      </text>
     </svg>
   );
 }
 
 export function Logo({ inverted = false }: { inverted?: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <span className="inline-flex items-center gap-2.5">
-      <Seal inverted={inverted} />
-      <span
-        className={`font-display text-lg font-semibold tracking-tight ${inverted ? 'text-on-brand' : 'text-ink'}`}
-      >
-        {t('common.appName')}
-      </span>
-    </span>
-  );
+  return <Wordmark inverted={inverted} className="h-5 w-auto sm:h-[1.375rem]" />;
 }

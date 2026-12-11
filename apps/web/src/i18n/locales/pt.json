@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "AZ Internacional",
+    "appName": "LOFY",
     "tagline": "Do ensino médio à universidade, no Brasil e no mundo",
     "loading": "Carregando",
     "retry": "Tentar de novo",
@@ -20,8 +20,7 @@
     "themeSystem": "Sistema",
     "home": "Início",
     "openMenu": "Abrir menu",
-    "closeMenu": "Fechar menu",
-    "monogram": "AZ"
+    "closeMenu": "Fechar menu"
   },
   "languages": {
     "pt": "Português",
@@ -102,7 +101,7 @@
     },
     "mfa": {
       "title": "Verificação em duas etapas",
-      "subtitle": "Abra seu app autenticador e digite o código de 6 números da AZ Internacional.",
+      "subtitle": "Abra seu app autenticador e digite o código de 6 números da LOFY.",
       "codeLabel": "Código",
       "submit": "Verificar",
       "missing": "A verificação não foi iniciada. Abra de novo o link do e-mail."
@@ -257,7 +256,7 @@
         {
           "title": "1. Quem trata seus dados",
           "body": [
-            "A AZ Internacional ([A PREENCHER: razão social e CNPJ]) é a controladora dos dados tratados nesta plataforma.",
+            "A LOFY ([A PREENCHER: razão social e CNPJ]) é a controladora dos dados tratados nesta plataforma.",
             "Encarregado(a) pelo tratamento de dados (DPO): [A PREENCHER: nome e e-mail de contato]."
           ]
         },
@@ -326,7 +325,7 @@
         {
           "title": "1. O serviço",
           "body": [
-            "A AZ Internacional é uma plataforma de orientação educacional para estudantes do ensino médio. Ela não garante aprovação em nenhum processo seletivo."
+            "A LOFY é uma plataforma de orientação educacional para estudantes do ensino médio. Ela não garante aprovação em nenhum processo seletivo."
           ]
         },
         {
@@ -410,13 +409,14 @@
     ]
   },
   "brand": {
-    "statement": "Seu percurso até a universidade, no Brasil e no exterior, registrado com precisão."
+    "statement": "Seu percurso até a universidade, no Brasil e no exterior, registrado com precisão.",
+    "meaning": "Looking out for your future · de olho no seu futuro"
   },
   "landing": {
     "title": "Orientação acadêmica para o ensino médio",
     "label": "Plataforma da escola para seus alunos",
     "headline": "Do ensino médio à universidade, com método.",
-    "lead": "A AZ Internacional reúne em um só registro o que o aluno precisa para chegar à faculdade, no Brasil ou no exterior: notas, metas, provas e decisões.",
+    "lead": "A LOFY reúne em um só registro o que o aluno precisa para chegar à faculdade, no Brasil ou no exterior: notas, metas, provas e decisões.",
     "ctaRegister": "Criar conta com o e-mail da escola",
     "ctaLogin": "Já tenho conta",
     "statusTitle": "O que existe hoje",

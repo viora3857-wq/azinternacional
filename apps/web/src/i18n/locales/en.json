@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "AZ Internacional",
+    "appName": "LOFY",
     "tagline": "From high school to university, in Brazil and worldwide",
     "loading": "Loading",
     "retry": "Try again",
@@ -20,8 +20,7 @@
     "themeSystem": "System",
     "home": "Home",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu",
-    "monogram": "AZ"
+    "closeMenu": "Close menu"
   },
   "languages": {
     "pt": "Português",
@@ -102,7 +101,7 @@
     },
     "mfa": {
       "title": "Two-step verification",
-      "subtitle": "Open your authenticator app and enter the 6-digit AZ Internacional code.",
+      "subtitle": "Open your authenticator app and enter the 6-digit LOFY code.",
       "codeLabel": "Code",
       "submit": "Verify",
       "missing": "Verification was not started. Open the email link again."
@@ -257,7 +256,7 @@
         {
           "title": "1. Who processes your data",
           "body": [
-            "AZ Internacional ([TO FILL IN: legal name and company number]) is the controller of the data processed on this platform.",
+            "LOFY ([TO FILL IN: legal name and company number]) is the controller of the data processed on this platform.",
             "Data protection officer (DPO): [TO FILL IN: name and contact email]."
           ]
         },
@@ -326,7 +325,7 @@
         {
           "title": "1. The service",
           "body": [
-            "AZ Internacional is an educational guidance platform for high school students. It does not guarantee admission to any program."
+            "LOFY is an educational guidance platform for high school students. It does not guarantee admission to any program."
           ]
         },
         {
@@ -410,13 +409,14 @@
     ]
   },
   "brand": {
-    "statement": "Your path to university, in Brazil and abroad, recorded with precision."
+    "statement": "Your path to university, in Brazil and abroad, recorded with precision.",
+    "meaning": "Looking out for your future"
   },
   "landing": {
     "title": "Academic guidance for high school",
     "label": "A school platform for its students",
     "headline": "From high school to university, with method.",
-    "lead": "AZ Internacional brings together in one record what a student needs to get into university, in Brazil or abroad: grades, goals, exams and decisions.",
+    "lead": "LOFY brings together in one record what a student needs to get into university, in Brazil or abroad: grades, goals, exams and decisions.",
     "ctaRegister": "Create an account with your school email",
     "ctaLogin": "I already have an account",
     "statusTitle": "What exists today",

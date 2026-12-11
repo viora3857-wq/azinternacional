@@ -1,4 +1,4 @@
-# AZ Internacional
+# LOFY
 
 Portal educacional para alunos do ensino médio que querem entrar em faculdades no Brasil e no exterior.
 

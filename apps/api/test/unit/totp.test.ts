@@ -59,8 +59,8 @@ describe('verifyTotp', () => {
   });
 
   it('gera URI otpauth com emissor e conta', () => {
-    const uri = otpauthUri('AZ Internacional', 'a@escola.example', 'ABC');
-    expect(uri).toMatch(/^otpauth:\/\/totp\/AZ%20Internacional%3Aa%40escola\.example\?/);
+    const uri = otpauthUri('LOFY', 'a@escola.example', 'ABC');
+    expect(uri).toMatch(/^otpauth:\/\/totp\/LOFY%3Aa%40escola\.example\?/);
     expect(uri).toContain('secret=ABC');
   });
 });

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { usePersistLocale, useSignOut } from '../../lib/session-hooks';
 import { LanguageSwitcher } from '../LanguageSwitcher';
-import { Logo, Seal } from '../Logo';
+import { Logo, Wordmark } from '../Logo';
 import { LegalFooter } from './LegalFooter';
 import { SkipLink } from './SkipLink';
 
@@ -72,8 +72,8 @@ export function AppShell({ me }: { me: Me }) {
 
       <div className="flex min-h-dvh flex-col pb-16 lg:pb-0">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-bg/95 px-4 py-2.5 backdrop-blur lg:hidden">
-          <Link to="/dashboard" aria-label={t('common.appName')}>
-            <Seal className="size-8" />
+          <Link to="/dashboard">
+            <Wordmark className="h-4 w-auto" />
           </Link>
           <div className="flex items-center gap-2">
             <LanguageSwitcher onPersist={persistLocale} />

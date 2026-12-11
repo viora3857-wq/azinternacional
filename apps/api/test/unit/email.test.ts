@@ -77,7 +77,7 @@ describe('ResendProvider', () => {
   const opts = {
     apiKey: 're_test',
     fromAddress: 'nao-responda@az.example',
-    fromName: 'AZ Internacional',
+    fromName: 'LOFY',
   };
 
   it('envia para a API do Resend com Bearer, remetente formatado e categoria', async () => {
@@ -88,7 +88,7 @@ describe('ResendProvider', () => {
     expect(init.headers.authorization).toBe('Bearer re_test');
     const body = JSON.parse(init.body);
     expect(body).toMatchObject({
-      from: 'AZ Internacional <nao-responda@az.example>',
+      from: 'LOFY <nao-responda@az.example>',
       to: ['a@escola.example'],
       subject: msg.subject,
       tags: [{ name: 'category', value: 'magic_link' }],

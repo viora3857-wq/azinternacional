@@ -28,7 +28,7 @@ services:
       - key: EMAIL_PROVIDER
         value: resend
       - key: EMAIL_FROM_NAME
-        value: AZ Internacional
+        value: LOFY
       # Segredos e valores do ambiente: preencha no painel do Render (não versionar).
       - key: APP_URL
         sync: false
