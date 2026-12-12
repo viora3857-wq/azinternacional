@@ -6,6 +6,13 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  # Execução manual (Actions > Deploy > Run workflow). Útil para aplicar só as migrações.
+  workflow_dispatch:
+    inputs:
+      only_migrations:
+        description: 'Rodar só as migrações do banco (sem API e sem front)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -17,7 +24,7 @@ concurrency:
 jobs:
   migrate:
     name: Migrações (Supabase)
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     environment: production
     env:
@@ -26,22 +33,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - run: npx --yes supabase@2.122.1 link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
       - run: npx --yes supabase@2.122.1 db push
 
   api:
     name: API (Render)
     needs: migrate
+    if: github.event_name != 'workflow_dispatch' || !inputs.only_migrations
     runs-on: ubuntu-24.04
     environment: production
     steps:
       - name: Dispara o deploy do commit testado
-        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}&ref=${{ github.event.workflow_run.head_sha }}" > /dev/null
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}&ref=${{ github.event.workflow_run.head_sha || github.sha }}" > /dev/null
       - name: Espera a nova versão responder (até 15 min)
         env:
           API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           for i in $(seq 1 90); do
             v=$(curl -fsS "$API_HEALTH_URL" | jq -r .version || true)
@@ -63,7 +71,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
