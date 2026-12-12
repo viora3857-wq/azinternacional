@@ -55,7 +55,7 @@ export function createApp(deps: AppDeps): express.Express {
     }),
   );
   api.use('/health', healthRouter(deps));
-  api.use(requireSameOrigin(config.appOrigin));
+  api.use(requireSameOrigin(config.appOrigin, logger));
   api.use(loadSession(deps));
   api.use('/auth', authRouter(deps));
   api.use('/admin', adminRouter(deps));
