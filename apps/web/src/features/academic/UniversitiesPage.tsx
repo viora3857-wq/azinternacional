@@ -78,27 +78,50 @@ function Facts({ u }: { u: University }) {
   ];
   return (
     <>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {rows.map(([k, v]) => (
-          <div key={k} className="border-l border-line pl-3">
+          <div key={k} className="rounded-[var(--radius-ctl)] bg-surface-2 px-3 py-2.5">
             <dt className="az-label">{k}</dt>
-            <dd className="mt-1 text-[0.95rem]">{v}</dd>
+            <dd className="mt-1 text-[0.95rem] font-semibold">{v}</dd>
           </div>
         ))}
       </dl>
       {u.subjects.length > 0 && (
-        <p className="text-sm">
-          <span className="az-label mr-2">{t('universities.subjects')}</span>
-          {u.subjects.join(' · ')}
-        </p>
+        <div className="flex flex-col gap-2">
+          <span className="az-label">{t('universities.subjects')}</span>
+          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+            {u.subjects.map((sub) => (
+              <li
+                key={sub}
+                className="rounded-full border border-line-strong px-2.5 py-0.5 text-sm"
+              >
+                {sub}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {u.studentProfile && (
-        <p className="text-sm text-ink-muted">
-          <span className="az-label mr-2">{t('universities.studentProfile')}</span>
-          {u.studentProfile}
-        </p>
+        <details className="group text-sm">
+          <summary className="az-link w-fit cursor-pointer list-none">
+            {t('universities.studentProfile')}
+          </summary>
+          <p className="mt-2 max-w-[65ch] text-ink-muted">{u.studentProfile}</p>
+        </details>
       )}
     </>
+  );
+}
+
+function UniHeader({ u }: { u: University }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-sm font-semibold text-primary">{u.name}</p>
+      <h3 className="mt-0.5 text-xl leading-snug">{u.course}</h3>
+      <p className="mt-0.5 text-sm text-ink-muted">
+        {[u.city, u.country].filter(Boolean).join(', ')}
+      </p>
+    </div>
   );
 }
 
@@ -236,20 +259,14 @@ export function UniversitiesPage() {
           />
         )}
         {saved.data && saved.data.items.length > 0 && (
-          <ol className="m-0 flex list-none flex-col p-0">
+          <ol className="m-0 flex list-none flex-col gap-4 p-0">
             {saved.data.items.map((s) => (
               <li
                 key={s.id}
-                className="flex flex-col gap-4 border-t border-line py-6 first:border-t-0 first:pt-0"
+                className="flex flex-col gap-5 rounded-[var(--radius-ctl)] border border-line bg-surface p-5 sm:p-6"
               >
                 <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
-                  <div>
-                    <h3 className="text-xl leading-snug">{s.university.course}</h3>
-                    <p className="text-ink-muted">
-                      {s.university.name} ·{' '}
-                      {[s.university.city, s.university.country].filter(Boolean).join(', ')}
-                    </p>
-                  </div>
+                  <UniHeader u={s.university} />
                   <div className="flex flex-col items-start gap-1 md:items-end">
                     <span className="az-label">{t('universities.probability')}</span>
                     <span
@@ -344,21 +361,16 @@ export function UniversitiesPage() {
               {search.data.results.length === 0 && (
                 <p className="text-ink-muted">{t('universities.noResults')}</p>
               )}
-              <ol className="m-0 flex list-none flex-col p-0">
+              <ol className="m-0 flex list-none flex-col gap-4 p-0">
                 {search.data.results.map((u) => {
                   const isFollowed = followedKeys.has(`${u.name}|${u.course}`);
                   return (
                     <li
                       key={`${u.name}|${u.course}`}
-                      className="flex flex-col gap-3 border-t border-line py-5"
+                      className="flex flex-col gap-4 rounded-[var(--radius-ctl)] border border-line bg-surface p-5 sm:p-6"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <h3 className="text-lg leading-snug">{u.course}</h3>
-                          <p className="text-ink-muted">
-                            {u.name} · {[u.city, u.country].filter(Boolean).join(', ')}
-                          </p>
-                        </div>
+                        <UniHeader u={u} />
                         <Button
                           variant={isFollowed ? 'ghost' : 'secondary'}
                           disabled={isFollowed}
