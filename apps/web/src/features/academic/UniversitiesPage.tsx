@@ -77,11 +77,11 @@ function Facts({ u }: { u: University }) {
           </div>
         ))}
       </dl>
-      {u.keyExams.length > 0 && (
+      {(u.keyExams ?? []).length > 0 && (
         <div className="flex flex-col gap-2">
           <span className="az-label">{t('universities.keyExams')}</span>
           <ol className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-            {u.keyExams.map((ex, i) => (
+            {(u.keyExams ?? []).map((ex, i) => (
               <li
                 key={ex}
                 className="flex items-center gap-1.5 rounded-[var(--radius-ctl)] border-l-2 border-primary bg-surface-2 px-2.5 py-1 text-sm font-semibold"
