@@ -6,7 +6,9 @@ export function Dialog({
   onClose,
   title,
   children,
+  wide = false,
 }: {
+  wide?: boolean;
   open: boolean;
   onClose: () => void;
   title: ReactNode;
@@ -27,7 +29,7 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-[var(--radius-panel)] border border-line bg-surface p-6 text-ink shadow-[var(--shadow-overlay)]"
+      className={`m-auto ${wide ? 'w-[min(48rem,calc(100vw-2rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[var(--radius-panel)] border border-line bg-surface p-6 text-ink shadow-[var(--shadow-overlay)]`}
     >
       <h2 id={titleId} className="text-xl font-semibold">
         {title}

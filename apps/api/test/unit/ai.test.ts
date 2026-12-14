@@ -71,3 +71,17 @@ describe('HttpAiProvider', () => {
     ).rejects.toMatchObject({ kind: 'retryable' });
   });
 });
+
+describe('parseSseLine', () => {
+  it('lê trechos, uso de tokens, fim e ignora o resto', async () => {
+    const { parseSseLine } = await import('../../src/modules/ai/http.provider');
+    expect(parseSseLine('data: {"choices":[{"delta":{"content":"oi"}}]}')).toEqual({ delta: 'oi' });
+    expect(parseSseLine('data: {"choices":[],"usage":{"total_tokens":42}}')).toEqual({
+      totalTokens: 42,
+    });
+    expect(parseSseLine('data: [DONE]')).toBe('done');
+    expect(parseSseLine(': OPENROUTER PROCESSING')).toBeNull();
+    expect(parseSseLine('data: {"choices":[{"delta":{}}]}')).toBeNull();
+    expect(() => parseSseLine('data: {"error":{"message":"x"}}')).toThrow();
+  });
+});

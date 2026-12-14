@@ -1,0 +1,160 @@
+import { z } from 'zod';
+
+const text = (max: number) => z.string().trim().min(1).max(max);
+
+/** O que o aluno pede ao gerar um plano. */
+export const studyPlanRequestSchema = z.object({
+  semester: text(60),
+  goal: z.string().trim().max(200).default(''),
+  weeklyHours: z.number().int().min(2).max(40),
+  weeks: z.number().int().min(4).max(20),
+  subjects: z.array(text(80)).min(1).max(12),
+  notes: z.string().trim().max(300).default(''),
+});
+export type StudyPlanRequest = z.infer<typeof studyPlanRequestSchema>;
+
+export const STUDY_TASK_KINDS = ['study', 'review', 'practice'] as const;
+
+export const studyTaskSchema = z.object({
+  subject: text(80),
+  topic: text(140),
+  hours: z.number().min(0.25).max(20),
+  kind: z.enum(STUDY_TASK_KINDS),
+});
+export type StudyTask = z.infer<typeof studyTaskSchema>;
+
+/** Formato que a IA deve devolver. Validado antes de qualquer uso ou gravação. */
+export const studyPlanSchema = z.object({
+  title: text(120),
+  summary: text(600),
+  weeks: z
+    .array(
+      z.object({
+        week: z.number().int().min(1).max(20),
+        focus: text(160),
+        tasks: z.array(studyTaskSchema).min(1).max(8),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+export type StudyPlan = z.infer<typeof studyPlanSchema>;
+
+/** Chave estável de uma tarefa dentro do plano, usada no progresso. */
+export const taskKey = (week: number, index: number) => `${week}-${index}`;
+
+export const studyProgressSchema = z.object({
+  done: z.array(z.string().regex(/^\d{1,2}-\d$/)).max(200),
+});
+
+/** Pedido de explicação ou de slides de um tópico. Sem dado pessoal: pode ir para cache. */
+export const topicRequestSchema = z.object({
+  subject: text(80),
+  topic: text(140),
+});
+export type TopicRequest = z.infer<typeof topicRequestSchema>;
+
+export const slidesSchema = z.object({
+  slides: z
+    .array(
+      z.object({
+        title: text(120),
+        bullets: z.array(text(240)).min(1).max(6),
+      }),
+    )
+    .min(3)
+    .max(10),
+});
+export type Slides = z.infer<typeof slidesSchema>;
+
+/** Limite de tamanho da explicação em texto corrido (caracteres). */
+export const EXPLANATION_MAX_CHARS = 8000;
+
+export interface StudyPlanRecord {
+  id: string;
+  request: StudyPlanRequest;
+  plan: StudyPlan;
+  done: string[];
+  createdAt: string;
+}
+
+/** Progresso: horas concluídas / horas totais. */
+export function planProgress(plan: StudyPlan, done: string[]) {
+  const set = new Set(done);
+  let total = 0;
+  let completed = 0;
+  let tasks = 0;
+  let doneTasks = 0;
+  for (const w of plan.weeks) {
+    w.tasks.forEach((t, i) => {
+      total += t.hours;
+      tasks += 1;
+      if (set.has(taskKey(w.week, i))) {
+        completed += t.hours;
+        doneTasks += 1;
+      }
+    });
+  }
+  return {
+    tasks,
+    doneTasks,
+    hours: Math.round(total * 10) / 10,
+    doneHours: Math.round(completed * 10) / 10,
+    percent: total ? Math.round((completed / total) * 100) : 0,
+  };
+}
+
+/**
+ * Formato seguro da explicação: só títulos (## ), listas (- ), parágrafos e **negrito**.
+ * Qualquer outra marcação vira texto puro na tela (nunca HTML).
+ */
+export type ExplanationBlock =
+  | { kind: 'heading'; text: string }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'paragraph'; text: string };
+
+export function parseExplanation(raw: string): ExplanationBlock[] {
+  const blocks: ExplanationBlock[] = [];
+  let para: string[] = [];
+  let list: string[] = [];
+  const flushPara = () => {
+    if (para.length) blocks.push({ kind: 'paragraph', text: para.join(' ') });
+    para = [];
+  };
+  const flushList = () => {
+    if (list.length) blocks.push({ kind: 'list', items: list });
+    list = [];
+  };
+  for (const line of raw.slice(0, EXPLANATION_MAX_CHARS).split(/\r?\n/)) {
+    const l = line.trim();
+    if (!l) {
+      flushPara();
+      flushList();
+    } else if (/^#{1,6}\s+/.test(l)) {
+      flushPara();
+      flushList();
+      blocks.push({ kind: 'heading', text: l.replace(/^#{1,6}\s+/, '') });
+    } else if (/^([-*•]|\d+[.)])\s+/.test(l)) {
+      flushPara();
+      list.push(l.replace(/^([-*•]|\d+[.)])\s+/, ''));
+    } else {
+      flushList();
+      para.push(l);
+    }
+  }
+  flushPara();
+  flushList();
+  return blocks;
+}
+
+/** Divide "texto **negrito** texto" em trechos; o resto é texto puro. */
+export function splitBold(s: string): { text: string; bold: boolean }[] {
+  return s
+    .split(/(\*\*[^*]+\*\*)/g)
+    .filter(Boolean)
+    .map((p) =>
+      p.startsWith('**') && p.endsWith('**') && p.length > 4
+        ? { text: p.slice(2, -2), bold: true }
+        : { text: p, bold: false },
+    );
+}

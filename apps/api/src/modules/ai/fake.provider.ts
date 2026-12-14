@@ -1,10 +1,52 @@
-import type { AiProvider, CompletionRequest, CompletionResult } from './ai.types';
+import type {
+  CompletionRequest,
+  CompletionResult,
+  StreamChunk,
+  StreamingAiProvider,
+} from './ai.types';
 
 /**
  * SOMENTE DESENVOLVIMENTO E TESTES. Respostas fixas, por tarefa, para exercitar o fluxo sem custo.
  * A configuração recusa AI_PROVIDER=fake em produção. Nada aqui é mostrado como resultado real.
  */
+const EXPLANATION = `## Ideia central
+Este é um texto **simulado** para testes: explica o tópico em poucas linhas.
+
+## Passo a passo
+- Primeiro, identifique o que o problema pede.
+- Depois, aplique a fórmula certa.
+- Por fim, confira as unidades.
+
+## Exemplo
+Se um carro anda 100 km em 2 h, a velocidade média é 50 km/h.`;
+
 const FIXTURES: Record<string, unknown> = {
+  study_plan: {
+    title: 'Plano do 1º semestre (simulado)',
+    summary: 'Plano fictício para testes: revisão de Física e prática de Matemática.',
+    weeks: [
+      {
+        week: 1,
+        focus: 'Base de cinemática',
+        tasks: [
+          { subject: 'Física', topic: 'Velocidade média', hours: 2, kind: 'study' },
+          { subject: 'Matemática', topic: 'Funções do 1º grau', hours: 1.5, kind: 'practice' },
+        ],
+      },
+      {
+        week: 2,
+        focus: 'Revisão e exercícios',
+        tasks: [{ subject: 'Física', topic: 'Movimento uniforme', hours: 2, kind: 'review' }],
+      },
+    ],
+  },
+  slides: {
+    slides: [
+      { title: 'O que é (simulado)', bullets: ['Definição curta do tópico.'] },
+      { title: 'Fórmula', bullets: ['v = Δs / Δt', 'Unidade: m/s ou km/h'] },
+      { title: 'Erros comuns', bullets: ['Esquecer de converter unidades.'] },
+    ],
+  },
   report_card: {
     readable: true,
     scaleMax: 10,
@@ -56,7 +98,7 @@ const FIXTURES: Record<string, unknown> = {
   },
 };
 
-export class FakeAiProvider implements AiProvider {
+export class FakeAiProvider implements StreamingAiProvider {
   readonly name = 'fake';
   calls: CompletionRequest[] = [];
   /** Permite simular respostas ruins nos testes (ex.: JSON inválido nas primeiras tentativas). */
@@ -69,5 +111,15 @@ export class FakeAiProvider implements AiProvider {
     const system = typeof req.messages[0]?.content === 'string' ? req.messages[0].content : '';
     const task = /\[task:(\w+)\]/.exec(system)?.[1] ?? '';
     return { content: JSON.stringify(FIXTURES[task] ?? {}), totalTokens: 500 };
+  }
+
+  /** Fila de respostas de streaming para os testes; vazia = texto padrão em pedaços. */
+  streamQueue: string[][] = [];
+
+  async *stream(req: CompletionRequest): AsyncIterable<StreamChunk> {
+    this.calls.push(req);
+    const parts = this.streamQueue.shift() ?? EXPLANATION.match(/[\s\S]{1,40}/g) ?? [];
+    for (const delta of parts) yield { delta };
+    yield { totalTokens: 400 };
   }
 }

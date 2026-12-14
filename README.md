@@ -165,6 +165,20 @@ Assim o cookie de sessão é first-party e não há CORS.
 
 Não rode `scripts/db-setup-local.sh` nem `supabase/test/supabase-shim.sql` no Supabase.
 
+## Módulos com IA
+
+Todas as chamadas passam pela API (`apps/api/src/modules/ai`): chave só no servidor, texto do aluno
+em `<dados>` separado da instrução, resposta JSON validada por Zod com até 3 tentativas, cache para
+pedidos genéricos e limite diário de tokens por aluno (`AI_DAILY_TOKEN_LIMIT`).
+
+- **Boletim** (`/report-cards`): foto lida pelo modelo forte e descartada; médias por regra fixa.
+- **Faculdades** (`/universities`): busca com o modelo rápido, cache de 7 dias.
+- **Plano de estudos** (`/study`, Fase 3): plano semanal pelo modelo forte, gravado em
+  `public.study_plans` com progresso por tarefa. Cada tópico tem **explicação em streaming**
+  (Server-Sent Events, `POST /api/study/explain`) e **slides de revisão** (JSON validado). As duas
+  ficam no cache por 30 dias. A explicação só é exibida com títulos, listas, parágrafos e negrito
+  (nunca HTML), e o texto parcial é descartado se a conexão ou a IA falhar no meio.
+
 ## Pendências conhecidas
 
 Ver também `docs/mapa-de-dados.md`.
@@ -175,6 +189,7 @@ Ver também `docs/mapa-de-dados.md`.
 - A URL `*.onrender.com` fica pública: quem chamar a API direto (sem passar pelo Vercel) consegue
   forjar o IP usado no rate limit por IP. Os limites por e-mail e por usuário continuam valendo.
   Correção possível: middleware no Vercel que injete um segredo e a API recusar sem ele.
-- O deploy (Render, Vercel, Supabase CLI) não foi executado: depende das contas e segredos.
+- Deploy automático depende dos secrets `RENDER_DEPLOY_HOOK_URL` e `VERCEL_*` no GitHub; sem eles, o deploy é manual.
+- Limite de gasto de IA é diário em tokens; falta o teto mensal em dólar por aluno.
 - Textos legais são rascunho com campos `[A PREENCHER]`; precisam de revisão jurídica.
 - Integração com Resend (e Brevo) coberta por teste com `fetch` simulado; envio real não foi testado (sem chave).

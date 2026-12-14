@@ -1,5 +1,13 @@
 import type { Me } from '@az/shared';
-import { Award, FileImage, GraduationCap, LayoutDashboard, LogOut, Settings } from 'lucide-react';
+import {
+  Award,
+  CalendarRange,
+  FileImage,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { usePersistLocale, useSignOut } from '../../lib/session-hooks';
@@ -25,12 +33,25 @@ export function AppShell({ me }: { me: Me }) {
         { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
         { to: '/report-card', label: t('nav.reportCard'), icon: FileImage },
         { to: '/universities', label: t('nav.universities'), icon: GraduationCap },
-        { to: '/profile', label: t('nav.profile'), icon: Award },
+        {
+          to: '/study',
+          label: t('nav.study'),
+          short: t('nav.studyShort'),
+          icon: CalendarRange,
+        },
+        { to: '/profile', label: t('nav.profile'), short: t('nav.profileShort'), icon: Award },
       ],
     },
     {
       label: t('nav.account'),
-      links: [{ to: '/settings', label: t('nav.settings'), icon: Settings }],
+      links: [
+        {
+          to: '/settings',
+          label: t('nav.settings'),
+          short: t('nav.settingsShort'),
+          icon: Settings,
+        },
+      ],
     },
   ];
   const links = groups.flatMap((g) => g.links);
@@ -115,8 +136,8 @@ export function AppShell({ me }: { me: Me }) {
         aria-label={t('nav.main')}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul className="grid grid-cols-5">
-          {links.map(({ to, label, icon: Icon }) => (
+        <ul className="grid grid-cols-6">
+          {links.map(({ to, label, short, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
@@ -129,7 +150,7 @@ export function AppShell({ me }: { me: Me }) {
                 }
               >
                 <Icon className="size-5" aria-hidden />
-                {label}
+                {short ?? label}
               </NavLink>
             </li>
           ))}

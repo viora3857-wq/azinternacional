@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Logo } from '../Logo';
 
 /** Quantos módulos já estão disponíveis (os primeiros da lista). Atualize quando uma fase entrar no ar. */
-export const AVAILABLE_MODULES = 3;
+export const AVAILABLE_MODULES = 4;
 
 /**
  * Índice de módulos com o estado real de cada um. É informação, não enfeite:

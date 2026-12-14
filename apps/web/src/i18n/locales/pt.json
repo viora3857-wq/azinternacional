@@ -42,7 +42,11 @@
     "journey": "Percurso",
     "reportCard": "Boletim",
     "universities": "Faculdades",
-    "profile": "Perfil acadêmico"
+    "profile": "Perfil acadêmico",
+    "study": "Plano de estudos",
+    "studyShort": "Estudos",
+    "profileShort": "Perfil",
+    "settingsShort": "Conta"
   },
   "errors": {
     "title": "Algo deu errado",
@@ -279,6 +283,7 @@
             "Sua senha, guardada apenas como hash irreversível (scrypt). Nem nossa equipe consegue lê-la.",
             "Dados técnicos de segurança: sessões de acesso, registros de auditoria (o que foi feito e quando, sem conteúdo) e o IP transformado em código irreversível sem nossa chave secreta.",
             "Dados acadêmicos que você informa: notas de boletins (a foto é usada só na análise e descartada, nunca guardada), credenciais de exames (ENEM, TOEFL, IELTS, Cambridge, SAT: nota e data) e as faculdades que você acompanha.",
+            "Planos de estudo que você gera (período, matérias, horas, objetivo e observações) e as tarefas que você marca como concluídas.",
             "Não coletamos CPF, RG, endereço, telefone nem data de nascimento."
           ]
         },
@@ -293,7 +298,7 @@
           "title": "4. Com quem compartilhamos",
           "body": [
             "Somente com operadores necessários para o serviço funcionar: Supabase (banco de dados), Resend (envio de e-mails), Render (servidor da API), Vercel (site) e Cloudflare (proteção de rede).",
-            "O conteúdo enviado para análise por inteligência artificial (foto do boletim, texto da busca de faculdades) passa pela OpenRouter e pelos modelos de IA usados, sem seu e-mail nem nome.",
+            "O conteúdo enviado para análise por inteligência artificial (foto do boletim, texto da busca de faculdades, pedido de plano de estudos e tópicos para explicação) passa pela OpenRouter e pelos modelos de IA usados, sem seu e-mail nem nome.",
             "Alguns desses operadores processam dados fora do Brasil (transferência internacional, art. 33 da LGPD), com cláusulas contratuais de proteção.",
             "Não vendemos dados e não os usamos para publicidade."
           ]
@@ -303,7 +308,7 @@
           "body": [
             "Links de acesso valem 15 minutos; links de confirmação de e-mail, 24 horas; links de nova senha, 30 minutos. Os registros desses links são apagados em até 30 dias. Sessões duram até 7 dias.",
             "Dados da conta e registros de consentimento: enquanto a conta existir. Ao excluir a conta, tudo é apagado imediatamente; registros de auditoria ficam por até 12 meses sem vínculo com você.",
-            "Fotos de boletim, quando esse recurso existir, serão apagadas logo após a análise; guardaremos apenas notas e classificações."
+            "Fotos de boletim são descartadas logo após a análise; guardamos só as notas que você confirma. Boletins, credenciais, faculdades acompanhadas e planos de estudo ficam até você apagá-los ou excluir a conta."
           ]
         },
         {
@@ -562,5 +567,62 @@
     "unknownDuration": "Duração desconhecida",
     "freeNote": "Instituição pública: sem mensalidade.",
     "notFoundNote": "Mensalidade não encontrada: não dá para calcular."
+  },
+  "study": {
+    "title": "Plano de estudos",
+    "subtitle": "A IA monta um plano semana a semana com as suas matérias. Cada tópico tem explicação curta e revisão em slides.",
+    "newTitle": "Novo plano",
+    "newBody": "Diga quanto tempo você tem e quais matérias quer estudar. Marque com a estrela as que precisam de mais atenção.",
+    "emptyTitle": "Nenhum plano ainda",
+    "emptyBody": "Gere o seu primeiro plano de estudos abaixo.",
+    "plans": "Seus planos",
+    "new": "Criar outro plano",
+    "meta": "{{hours}} h por semana · {{weeks}} semanas · criado em {{date}}",
+    "delete": "Excluir",
+    "confirmDelete": "Excluir este plano de estudos? Isso não pode ser desfeito.",
+    "progress": "Progresso",
+    "progressValue": "{{done}} de {{total}} h · {{percent}}%",
+    "week": "Semana {{n}}",
+    "hours": "{{n}} h",
+    "explain": "Explicação",
+    "slides": "Slides",
+    "explainAria": "Explicação de {{topic}}",
+    "slidesAria": "Slides de revisão de {{topic}}",
+    "material": "Material de estudo",
+    "writing": "Escrevendo a explicação…",
+    "ready": "Explicação pronta",
+    "slide": "slide",
+    "slideOf": "Slide {{n}} de {{total}}",
+    "prev": "Anterior",
+    "next": "Próximo",
+    "kind": {
+      "study": "Estudo",
+      "review": "Revisão",
+      "practice": "Exercícios"
+    },
+    "form": {
+      "semester": "Período",
+      "semesterHint": "Ex.: 1º semestre de 2027",
+      "goal": "Objetivo",
+      "goalHint": "Curso ou vestibular que você quer. Ex.: Engenharia na USP",
+      "weeklyHours": "Horas por semana",
+      "weeklyHoursHint": "De 2 a 40",
+      "weeks": "Semanas",
+      "weeksHint": "De 4 a 20",
+      "subjects": "Matérias",
+      "subjectsHint": "Vieram do seu último boletim, quando houver. A estrela marca prioridade.",
+      "priority": "Prioridade: {{name}}",
+      "removeSubject": "Remover {{name}}",
+      "addSubject": "Adicionar matéria",
+      "add": "Adicionar",
+      "subjectsRequired": "Adicione pelo menos uma matéria.",
+      "notes": "Observações",
+      "notesHint": "Não escreva dados pessoais. Ex.: tenho prova de Física em abril; prefiro estudar aos sábados",
+      "required": "Preencha este campo.",
+      "range": "Use um número de {{min}} a {{max}}.",
+      "submit": "Gerar plano com IA",
+      "generating": "Montando o plano",
+      "wait": "Isso pode levar até 1 minuto."
+    }
   }
 }

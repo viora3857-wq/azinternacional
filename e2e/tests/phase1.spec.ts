@@ -190,11 +190,8 @@ test.describe('Fase 1: cadastro com senha, 2FA, recuperação e exclusão de con
     // Navegação por abas embaixo, ao alcance do polegar.
     const tabs = page.getByRole('navigation', { name: 'Navegação principal' });
     await expectAccessible(page);
-    await tabs.getByRole('link', { name: 'Configurações' }).click();
+    await tabs.getByRole('link', { name: 'Conta' }).click();
     await expect(page.getByRole('heading', { name: 'Configurações', level: 1 })).toBeVisible();
-    await expect(tabs.getByRole('link', { name: 'Configurações' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    await expect(tabs.getByRole('link', { name: 'Conta' })).toHaveAttribute('aria-current', 'page');
   });
 });

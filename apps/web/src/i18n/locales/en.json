@@ -42,7 +42,11 @@
     "journey": "Journey",
     "reportCard": "Report card",
     "universities": "Universities",
-    "profile": "Academic profile"
+    "profile": "Academic profile",
+    "study": "Study plan",
+    "studyShort": "Study",
+    "profileShort": "Profile",
+    "settingsShort": "Account"
   },
   "errors": {
     "title": "Something went wrong",
@@ -279,6 +283,7 @@
             "Your password, stored only as an irreversible hash (scrypt). Not even our team can read it.",
             "Technical security data: sign-in sessions, audit records (what was done and when, with no content) and your IP address turned into a code that cannot be reversed without our secret key.",
             "Academic data you provide: report card grades (the photo is used only for the analysis and then discarded, never stored), exam credentials (ENEM, TOEFL, IELTS, Cambridge, SAT: score and date) and the universities you follow.",
+            "Study plans you generate (period, subjects, hours, goal and notes) and the tasks you mark as done.",
             "We do not collect national ID numbers (CPF, RG), address, phone or date of birth."
           ]
         },
@@ -293,7 +298,7 @@
           "title": "4. Who we share it with",
           "body": [
             "Only with processors needed to run the service: Supabase (database), Resend (email delivery), Render (API server), Vercel (website) and Cloudflare (network protection).",
-            "Content sent for artificial intelligence analysis (report card photo, university search text) goes through OpenRouter and the AI models used, without your email or name.",
+            "Content sent for artificial intelligence analysis (report card photo, university search text, study plan request and topics to explain) goes through OpenRouter and the AI models used, without your email or name.",
             "Some of these processors handle data outside Brazil (international transfer, LGPD art. 33), under contractual protection clauses.",
             "We do not sell data or use it for advertising."
           ]
@@ -303,7 +308,7 @@
           "body": [
             "Sign-in links are valid for 15 minutes; email confirmation links, 24 hours; password reset links, 30 minutes. Their records are deleted within 30 days. Sessions last up to 7 days.",
             "Account data and consent records: while the account exists. When you delete the account, everything is erased immediately; audit records stay for up to 12 months with no link to you.",
-            "Report card photos, once that feature exists, will be deleted right after analysis; we will keep only grades and classifications."
+            "Report card photos are discarded right after the analysis; we keep only the grades you confirm. Report cards, credentials, followed universities and study plans are kept until you delete them or your account."
           ]
         },
         {
@@ -562,5 +567,62 @@
     "unknownDuration": "Unknown duration",
     "freeNote": "Public institution: no tuition.",
     "notFoundNote": "Tuition not found: cannot calculate."
+  },
+  "study": {
+    "title": "Study plan",
+    "subtitle": "AI builds a week-by-week plan with your subjects. Each topic has a short explanation and review slides.",
+    "newTitle": "New plan",
+    "newBody": "Tell us how much time you have and which subjects to study. Star the ones that need more attention.",
+    "emptyTitle": "No plan yet",
+    "emptyBody": "Generate your first study plan below.",
+    "plans": "Your plans",
+    "new": "Create another plan",
+    "meta": "{{hours}} h per week · {{weeks}} weeks · created on {{date}}",
+    "delete": "Delete",
+    "confirmDelete": "Delete this study plan? This cannot be undone.",
+    "progress": "Progress",
+    "progressValue": "{{done}} of {{total}} h · {{percent}}%",
+    "week": "Week {{n}}",
+    "hours": "{{n}} h",
+    "explain": "Explanation",
+    "slides": "Slides",
+    "explainAria": "Explanation of {{topic}}",
+    "slidesAria": "Review slides for {{topic}}",
+    "material": "Study material",
+    "writing": "Writing the explanation…",
+    "ready": "Explanation ready",
+    "slide": "slide",
+    "slideOf": "Slide {{n}} of {{total}}",
+    "prev": "Previous",
+    "next": "Next",
+    "kind": {
+      "study": "Study",
+      "review": "Review",
+      "practice": "Practice"
+    },
+    "form": {
+      "semester": "Period",
+      "semesterHint": "E.g. 1st semester 2027",
+      "goal": "Goal",
+      "goalHint": "Course or exam you are aiming for. E.g. Engineering at MIT",
+      "weeklyHours": "Hours per week",
+      "weeklyHoursHint": "From 2 to 40",
+      "weeks": "Weeks",
+      "weeksHint": "From 4 to 20",
+      "subjects": "Subjects",
+      "subjectsHint": "Taken from your latest report card, when available. The star marks priority.",
+      "priority": "Priority: {{name}}",
+      "removeSubject": "Remove {{name}}",
+      "addSubject": "Add subject",
+      "add": "Add",
+      "subjectsRequired": "Add at least one subject.",
+      "notes": "Notes",
+      "notesHint": "Do not write personal data. E.g. physics test in April; I prefer to study on Saturdays",
+      "required": "Fill in this field.",
+      "range": "Use a number from {{min}} to {{max}}.",
+      "submit": "Generate plan with AI",
+      "generating": "Building the plan",
+      "wait": "This can take up to 1 minute."
+    }
   }
 }
