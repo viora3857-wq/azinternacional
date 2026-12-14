@@ -104,3 +104,42 @@ export interface ReportCardRecord {
   subjects: ReportCardSubject[];
   createdAt: string;
 }
+
+const nameKey = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+export type MergeResult =
+  | { ok: true; draft: { scaleMax: number; terms: number; subjects: ReportCardSubject[] } }
+  | { ok: false; reason: 'too_many_terms' | 'too_many_subjects' };
+
+/**
+ * Junta boletins (ex.: um por trimestre) num só, na ordem recebida.
+ * Disciplinas com o mesmo nome (sem acento/maiúscula) viram uma linha; período sem nota fica null.
+ * Escalas diferentes são convertidas para a escala do primeiro boletim.
+ */
+export function mergeReportCards(
+  cards: { scaleMax: number; terms: number; subjects: ReportCardSubject[] }[],
+): MergeResult {
+  const terms = cards.reduce((n, c) => n + c.terms, 0);
+  if (terms > 6) return { ok: false, reason: 'too_many_terms' };
+  const scaleMax = cards[0]?.scaleMax ?? 10;
+  const rows = new Map<string, ReportCardSubject>();
+  let offset = 0;
+  for (const c of cards) {
+    const factor = scaleMax / c.scaleMax;
+    for (const s of c.subjects) {
+      const key = nameKey(s.name);
+      let row = rows.get(key);
+      if (!row) {
+        row = { name: s.name, grades: Array<number | null>(terms).fill(null) };
+        rows.set(key, row);
+      }
+      s.grades.forEach((g, i) => {
+        row.grades[offset + i] = g === null ? null : Math.round(g * factor * 100) / 100;
+      });
+    }
+    offset += c.terms;
+  }
+  if (rows.size > 30) return { ok: false, reason: 'too_many_subjects' };
+  return { ok: true, draft: { scaleMax, terms, subjects: [...rows.values()] } };
+}

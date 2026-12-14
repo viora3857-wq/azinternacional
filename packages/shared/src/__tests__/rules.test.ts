@@ -207,3 +207,37 @@ describe('schema de faculdade (formato exigido da IA)', () => {
     expect(universitySchema.safeParse({ ...ok, difficulty: 11 }).success).toBe(false);
   });
 });
+
+describe('mergeReportCards', () => {
+  it('junta trimestres por disciplina, preenche lacunas e converte escala', async () => {
+    const { mergeReportCards } = await import('../reportCard');
+    const r = mergeReportCards([
+      { scaleMax: 10, terms: 1, subjects: [{ name: 'Matemática', grades: [8] }] },
+      {
+        scaleMax: 100,
+        terms: 1,
+        subjects: [
+          { name: 'matematica ', grades: [90] },
+          { name: 'História', grades: [70] },
+        ],
+      },
+      { scaleMax: 10, terms: 1, subjects: [{ name: 'MATEMÁTICA', grades: [null] }] },
+    ]);
+    expect(r).toEqual({
+      ok: true,
+      draft: {
+        scaleMax: 10,
+        terms: 3,
+        subjects: [
+          { name: 'Matemática', grades: [8, 9, null] },
+          { name: 'História', grades: [null, 7, null] },
+        ],
+      },
+    });
+  });
+  it('recusa mais de 6 períodos', async () => {
+    const { mergeReportCards } = await import('../reportCard');
+    const c = { scaleMax: 10, terms: 4, subjects: [{ name: 'A', grades: [1, 2, 3, 4] }] };
+    expect(mergeReportCards([c, c])).toEqual({ ok: false, reason: 'too_many_terms' });
+  });
+});

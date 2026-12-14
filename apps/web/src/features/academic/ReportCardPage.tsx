@@ -1,5 +1,6 @@
 import {
   analyzeReportCard,
+  mergeReportCards,
   reportCardSaveSchema,
   type ReportCardAnalysis,
   type ReportCardRecord,
@@ -7,7 +8,7 @@ import {
   type Strength,
 } from '@az/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { FileImage, Trash2, Upload } from 'lucide-react';
+import { Combine, FileImage, Trash2, Upload } from 'lucide-react';
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AiNotice } from '../../components/ui/AiNotice';
@@ -56,14 +57,32 @@ export function ReportCardPage() {
   const [label, setLabel] = useState('');
   const [labelInvalid, setLabelInvalid] = useState(false);
   const cards = useReportCards();
+  // Boletins marcados para juntar e, durante a revisão, a origem do rascunho.
+  const [selected, setSelected] = useState<string[]>([]);
+  const [mergedFrom, setMergedFrom] = useState<string[] | null>(null);
+  const [deleteOriginals, setDeleteOriginals] = useState(true);
+  const [mergeError, setMergeError] = useState<string | null>(null);
+  const [draftKey, setDraftKey] = useState(0);
 
   const analyze = useMutation({
     mutationFn: (file: File) => api<Analyzed>('/report-cards/analyze', { file }),
-    onSuccess: (res) => setDraft(res.readable ? res.extraction : null),
+    onSuccess: (res) => {
+      setMergedFrom(null);
+      setDraftKey((k) => k + 1);
+      setDraft(res.readable ? res.extraction : null);
+    },
   });
   const save = useMutation({
-    mutationFn: (body: object) => api<ReportCardRecord>('/report-cards', { body }),
+    mutationFn: async (body: object) => {
+      const rec = await api<ReportCardRecord>('/report-cards', { body });
+      if (mergedFrom && deleteOriginals) {
+        for (const id of mergedFrom) await api<void>(`/report-cards/${id}`, { method: 'DELETE' });
+      }
+      return rec;
+    },
     onSuccess: async () => {
+      setMergedFrom(null);
+      setSelected([]);
       setDraft(null);
       setLabel('');
       analyze.reset();
@@ -84,6 +103,30 @@ export function ReportCardPage() {
     setFileError(null);
     save.reset();
     analyze.mutate(file);
+  }
+
+  function onMerge() {
+    if (!cards.data) return;
+    // Ordem cronológica: o boletim mais antigo vira o 1º período.
+    const chosen = cards.data.items
+      .filter((c) => selected.includes(c.id))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const res = mergeReportCards(chosen);
+    if (!res.ok) return setMergeError(t(`reportCard.merge.${res.reason}`));
+    setMergeError(null);
+    save.reset();
+    analyze.reset();
+    setMergedFrom(chosen.map((c) => c.id));
+    setLabel('');
+    setDraftKey((k) => k + 1);
+    setDraft(res.draft);
+    requestAnimationFrame(() =>
+      document.getElementById('review-title')?.scrollIntoView({ behavior: 'smooth' }),
+    );
+  }
+
+  function toggle(id: string) {
+    setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   }
 
   function setGrade(si: number, gi: number, raw: string) {
@@ -160,15 +203,20 @@ export function ReportCardPage() {
 
       {draft && live && (
         <form
+          key={draftKey}
           onSubmit={onSave}
           noValidate
           className="mt-10 flex flex-col gap-5 border-t border-line pt-6"
         >
           <div>
-            <h2 className="text-[1.375rem]">{t('reportCard.reviewTitle')}</h2>
-            <p className="mt-1 text-ink-muted">{t('reportCard.reviewBody')}</p>
+            <h2 id="review-title" className="text-[1.375rem]">
+              {mergedFrom ? t('reportCard.merge.reviewTitle') : t('reportCard.reviewTitle')}
+            </h2>
+            <p className="mt-1 text-ink-muted">
+              {mergedFrom ? t('reportCard.merge.reviewBody') : t('reportCard.reviewBody')}
+            </p>
           </div>
-          <AiNotice />
+          {!mergedFrom && <AiNotice />}
           <p className="az-label">{t('reportCard.scale', { max: draft.scaleMax })}</p>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm">
@@ -232,6 +280,17 @@ export function ReportCardPage() {
             error={labelInvalid ? t('validation.accept') : undefined}
             className="max-w-sm"
           />
+          {mergedFrom && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={deleteOriginals}
+                onChange={(e) => setDeleteOriginals(e.target.checked)}
+                className="size-4 accent-[var(--az-primary)]"
+              />
+              {t('reportCard.merge.deleteOriginals', { n: mergedFrom.length })}
+            </label>
+          )}
           {save.error && (
             <Alert tone="danger">
               <ErrorMessage error={save.error} />
@@ -241,7 +300,13 @@ export function ReportCardPage() {
             <Button type="submit" loading={save.isPending}>
               {t('reportCard.save')}
             </Button>
-            <Button variant="ghost" onClick={() => setDraft(null)}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setDraft(null);
+                setMergedFrom(null);
+              }}
+            >
               {t('reportCard.discard')}
             </Button>
           </div>
@@ -266,12 +331,46 @@ export function ReportCardPage() {
             body={t('reportCard.emptyBody')}
           />
         )}
+        {cards.data && cards.data.items.length > 1 && (
+          <div className="mb-6 flex flex-col gap-3 rounded-[var(--radius-ctl)] bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm">
+              {selected.length < 2
+                ? t('reportCard.merge.hint')
+                : t('reportCard.merge.selected', { n: selected.length })}
+            </p>
+            <Button
+              variant="secondary"
+              className="w-fit"
+              disabled={selected.length < 2}
+              onClick={onMerge}
+              icon={<Combine className="size-4" aria-hidden />}
+            >
+              {t('reportCard.merge.action')}
+            </Button>
+          </div>
+        )}
+        {mergeError && (
+          <div className="mb-6">
+            <Alert tone="danger">{mergeError}</Alert>
+          </div>
+        )}
         {cards.data && cards.data.items.length > 0 && (
           <ol className="m-0 flex list-none flex-col gap-8 p-0">
             {cards.data.items.map((c) => (
               <li key={c.id}>
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
-                  <h3 className="text-lg">{c.label}</h3>
+                  <span className="flex items-center gap-3">
+                    {cards.data.items.length > 1 && (
+                      <input
+                        type="checkbox"
+                        aria-label={t('reportCard.merge.select', { label: c.label })}
+                        checked={selected.includes(c.id)}
+                        onChange={() => toggle(c.id)}
+                        className="size-5 accent-[var(--az-primary)]"
+                      />
+                    )}
+                    <h3 className="text-lg">{c.label}</h3>
+                  </span>
                   <span className="flex items-center gap-3">
                     <span className="az-num text-xs text-ink-muted">{formatDate(c.createdAt)}</span>
                     <Button

@@ -488,7 +488,18 @@
     "historyTitle": "Boletines guardados",
     "emptyTitle": "Ningún boletín guardado",
     "emptyBody": "Sube la foto de tu boletín para empezar a seguir tus notas.",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "merge": {
+      "hint": "¿Subiste un boletín por trimestre? Marca dos o más para unirlos en uno.",
+      "selected": "{{n}} boletines marcados.",
+      "action": "Unir boletines",
+      "select": "Marcar {{label}} para unir",
+      "reviewTitle": "Revisa el boletín unido",
+      "reviewBody": "Los periodos se ordenaron del boletín más antiguo al más nuevo. Las materias con el mismo nombre quedaron en una fila.",
+      "deleteOriginals": "Borrar los {{n}} boletines originales después de guardar",
+      "too_many_terms": "El total supera 6 periodos. Marca menos boletines.",
+      "too_many_subjects": "El total supera 30 materias. Marca menos boletines."
+    }
   },
   "profile": {
     "title": "Perfil académico",

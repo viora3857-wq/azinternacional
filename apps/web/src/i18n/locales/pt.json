@@ -488,7 +488,18 @@
     "historyTitle": "Boletins salvos",
     "emptyTitle": "Nenhum boletim salvo",
     "emptyBody": "Envie a foto do seu boletim para começar a acompanhar suas notas.",
-    "delete": "Excluir"
+    "delete": "Excluir",
+    "merge": {
+      "hint": "Enviou um boletim por trimestre? Marque dois ou mais para juntar num só.",
+      "selected": "{{n}} boletins marcados.",
+      "action": "Juntar boletins",
+      "select": "Marcar {{label}} para juntar",
+      "reviewTitle": "Confira o boletim unido",
+      "reviewBody": "Os períodos foram colocados em ordem, do boletim mais antigo ao mais novo. Disciplinas com o mesmo nome viraram uma linha.",
+      "deleteOriginals": "Apagar os {{n}} boletins originais depois de salvar",
+      "too_many_terms": "O total passa de 6 períodos. Marque menos boletins.",
+      "too_many_subjects": "O total passa de 30 disciplinas. Marque menos boletins."
+    }
   },
   "profile": {
     "title": "Perfil acadêmico",

@@ -488,7 +488,18 @@
     "historyTitle": "Saved report cards",
     "emptyTitle": "No report cards saved",
     "emptyBody": "Upload a photo of your report card to start tracking your grades.",
-    "delete": "Delete"
+    "delete": "Delete",
+    "merge": {
+      "hint": "Uploaded one report card per term? Select two or more to combine them.",
+      "selected": "{{n}} report cards selected.",
+      "action": "Combine report cards",
+      "select": "Select {{label}} to combine",
+      "reviewTitle": "Review the combined report card",
+      "reviewBody": "Terms are ordered from the oldest report card to the newest. Subjects with the same name became one row.",
+      "deleteOriginals": "Delete the {{n}} original report cards after saving",
+      "too_many_terms": "The total exceeds 6 terms. Select fewer report cards.",
+      "too_many_subjects": "The total exceeds 30 subjects. Select fewer report cards."
+    }
   },
   "profile": {
     "title": "Academic profile",
