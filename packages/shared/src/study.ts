@@ -97,13 +97,21 @@ export type Slides = z.infer<typeof slidesSchema>;
 /** Limite de tamanho da explicação em texto corrido (caracteres). */
 export const EXPLANATION_MAX_CHARS = 8000;
 
-export interface StudyPlanRecord {
+interface StudyPlanBase {
   id: string;
   request: StudyPlanRequest;
-  plan: StudyPlan;
-  done: string[];
   createdAt: string;
 }
+/** Plano pronto: tem conteúdo e progresso. */
+export type ReadyStudyPlan = StudyPlanBase & { status: 'ready'; plan: StudyPlan; done: string[] };
+/**
+ * A geração roda em segundo plano (pode levar minutos com modelos lentos);
+ * o site consulta até o status sair de "pending".
+ */
+export type StudyPlanRecord =
+  | ReadyStudyPlan
+  | (StudyPlanBase & { status: 'pending' })
+  | (StudyPlanBase & { status: 'failed'; errorCode: string });
 
 /** Progresso: horas concluídas / horas totais. */
 export function planProgress(plan: StudyPlan, done: string[]) {

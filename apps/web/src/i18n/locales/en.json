@@ -620,9 +620,7 @@
       "notesHint": "Do not write personal data. E.g. physics test in April; I prefer to study on Saturdays",
       "required": "Fill in this field.",
       "range": "Use a number from {{min}} to {{max}}.",
-      "submit": "Generate plan with AI",
-      "generating": "Building the plan",
-      "wait": "This can take up to 1 minute."
+      "submit": "Generate plan with AI"
     },
     "resources": "Suggested videos and courses",
     "resourcesNote": "Links open the platform's search, not a specific video. Pick a trustworthy result and check it fits you.",
@@ -632,6 +630,9 @@
       "khan_academy": "Khan Academy",
       "coursera": "Coursera",
       "edx": "edX"
-    }
+    },
+    "pendingTitle": "Building your plan",
+    "pendingBody": "AI is building the plan. With free models this can take a few minutes. You can leave this page: the plan shows up here when it is ready.",
+    "failedTitle": "This plan could not be generated"
   }
 }

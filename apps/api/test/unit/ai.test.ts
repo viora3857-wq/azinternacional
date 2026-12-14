@@ -46,6 +46,20 @@ describe('HttpAiProvider', () => {
     expect(init.headers.authorization).toBe('Bearer sk-test');
     expect(JSON.parse(init.body).response_format).toEqual({ type: 'json_object' });
     expect(res).toEqual({ content: '{"ok":true}', totalTokens: 42 });
+    // No OpenRouter, raciocínio curto para não esgotar o limite antes da resposta.
+    expect(JSON.parse(init.body).reasoning).toEqual({ effort: 'low', exclude: true });
+  });
+
+  it('não manda o parâmetro de raciocínio para outros provedores', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ choices: [{ message: { content: '{}' } }] })),
+      );
+    await new HttpAiProvider({ ...opts, baseUrl: 'https://outro.example/v1', fetchImpl }).complete(
+      req,
+    );
+    expect(JSON.parse(fetchImpl.mock.calls[0]![1].body)).not.toHaveProperty('reasoning');
   });
 
   it.each([

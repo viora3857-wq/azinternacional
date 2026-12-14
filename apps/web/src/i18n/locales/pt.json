@@ -620,9 +620,7 @@
       "notesHint": "Não escreva dados pessoais. Ex.: tenho prova de Física em abril; prefiro estudar aos sábados",
       "required": "Preencha este campo.",
       "range": "Use um número de {{min}} a {{max}}.",
-      "submit": "Gerar plano com IA",
-      "generating": "Montando o plano",
-      "wait": "Isso pode levar até 1 minuto."
+      "submit": "Gerar plano com IA"
     },
     "resources": "Vídeos e cursos sugeridos",
     "resourcesNote": "Os links abrem a busca na plataforma, não um vídeo específico. Escolha um conteúdo confiável e confira se serve para você.",
@@ -632,6 +630,9 @@
       "khan_academy": "Khan Academy",
       "coursera": "Coursera",
       "edx": "edX"
-    }
+    },
+    "pendingTitle": "Montando seu plano",
+    "pendingBody": "A IA está montando o plano. Com modelos gratuitos isso pode levar alguns minutos. Pode sair desta página: o plano aparece aqui quando ficar pronto.",
+    "failedTitle": "Não foi possível gerar este plano"
   }
 }

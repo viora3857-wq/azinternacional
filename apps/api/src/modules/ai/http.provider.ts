@@ -23,6 +23,10 @@ export class HttpAiProvider implements StreamingAiProvider {
     },
   ) {}
 
+  private get isOpenRouter(): boolean {
+    return this.opts.baseUrl.includes('openrouter.ai');
+  }
+
   async complete(req: CompletionRequest): Promise<CompletionResult> {
     const doFetch = this.opts.fetchImpl ?? fetch;
     let res: Response;
@@ -42,6 +46,9 @@ export class HttpAiProvider implements StreamingAiProvider {
           max_tokens: req.maxTokens,
           temperature: 0.2,
           response_format: { type: 'json_object' },
+          // Modelos que "pensam" podem gastar todo o limite no raciocínio e devolver
+          // resposta vazia. No OpenRouter, pede raciocínio curto e fora da resposta.
+          ...(this.isOpenRouter ? { reasoning: { effort: 'low', exclude: true } } : {}),
         }),
         signal: AbortSignal.timeout(this.opts.timeoutMs),
       });
@@ -88,6 +95,7 @@ export class HttpAiProvider implements StreamingAiProvider {
           temperature: 0.4,
           stream: true,
           usage: { include: true },
+          ...(this.isOpenRouter ? { reasoning: { effort: 'low', exclude: true } } : {}),
         }),
         signal: AbortSignal.any(signals),
       });

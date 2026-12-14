@@ -5,6 +5,7 @@ import {
   studyProgressSchema,
   topicRequestSchema,
   type StudyPlanRecord,
+  type StudyPlanRequest,
 } from '@az/shared';
 import type express from 'express';
 import { Router } from 'express';
@@ -45,25 +46,30 @@ Sobre o tópico em <dados>, devolva JSON {"slides":[{"title","bullets":[...]}]} 
 cada um com 2 a 5 frases curtas: definição, fórmulas ou regras, exemplo, erros comuns e um resumo final.
 Escreva no idioma indicado em "idioma".`;
 
+/** Geração presa além disso (ex.: servidor reiniciou no meio) é dada como falha. */
+const STALE_MINUTES = 10;
+
 interface PlanRow {
   id: string;
   request: unknown;
   plan: unknown;
   done: string[];
+  status: 'pending' | 'ready' | 'failed';
+  error_code: string | null;
   created_at: Date;
 }
+const PLAN_COLUMNS = 'id, request, plan, done, status, error_code, created_at';
 
 function toRecord(r: PlanRow): StudyPlanRecord | null {
   const request = studyPlanRequestSchema.safeParse(r.request);
+  if (!request.success) return null;
+  const base = { id: r.id, request: request.data, createdAt: r.created_at.toISOString() };
+  if (r.status === 'pending') return { ...base, status: 'pending' };
+  if (r.status === 'failed')
+    return { ...base, status: 'failed', errorCode: r.error_code ?? 'AI_FAILED' };
   const plan = studyPlanSchema.safeParse(r.plan);
-  if (!request.success || !plan.success) return null;
-  return {
-    id: r.id,
-    request: request.data,
-    plan: plan.data,
-    done: r.done,
-    createdAt: r.created_at.toISOString(),
-  };
+  if (!plan.success) return null;
+  return { ...base, status: 'ready', plan: plan.data, done: r.done };
 }
 
 const localeOf = (req: express.Request) =>
@@ -84,19 +90,39 @@ export function studyRouter(deps: AppDeps, ai: AiService, aiLimit: express.Reque
 
   r.get('/plans', async (req, res) => {
     const auth = authOf(req);
-    const rows = await deps.db.asUser(
-      auth.userId,
-      async (c) =>
-        (
-          await c.query<PlanRow>(
-            'select id, request, plan, done, created_at from public.study_plans where user_id = $1 order by created_at desc',
-            [auth.userId],
-          )
-        ).rows,
-    );
+    const rows = await deps.db.asUser(auth.userId, async (c) => {
+      // Usa a própria visão do aluno (RLS) para achar gerações presas e marcá-las como falha.
+      const stale = (
+        await c.query<{ id: string }>(
+          `select id from public.study_plans where user_id = $1 and status = 'pending'
+           and created_at < now() - make_interval(mins => $2)`,
+          [auth.userId, STALE_MINUTES],
+        )
+      ).rows.map((r) => r.id);
+      if (stale.length) {
+        await deps.db.system((s) =>
+          s.query(
+            `update public.study_plans set status = 'failed', error_code = 'AI_FAILED'
+             where id = any($1::uuid[]) and status = 'pending'`,
+            [stale],
+          ),
+        );
+      }
+      return (
+        await c.query<PlanRow>(
+          `select ${PLAN_COLUMNS} from public.study_plans where user_id = $1 order by created_at desc`,
+          [auth.userId],
+        )
+      ).rows;
+    });
     res.json({ items: rows.map(toRecord).filter(Boolean) });
   });
 
+  /**
+   * Cria o registro "pending" e responde na hora (202). A IA roda em segundo plano, porque
+   * planos longos com modelos lentos passam do tempo máximo do proxy (Vercel) e o aluno
+   * veria erro mesmo com o plano sendo criado.
+   */
   r.post('/plans', aiLimit, async (req, res) => {
     const auth = authOf(req);
     const input = parseInput(studyPlanRequestSchema, req.body);
@@ -105,59 +131,97 @@ export function studyRouter(deps: AppDeps, ai: AiService, aiLimit: express.Reque
       .max(12)
       .catch([])
       .parse((req.body as { priority?: unknown }).priority);
-    const count = await deps.db.asUser(
-      auth.userId,
-      async (c) =>
-        (await c.query('select 1 from public.study_plans where user_id = $1', [auth.userId]))
-          .rowCount ?? 0,
-    );
-    if (count >= MAX_PLANS) throw new AppError('VALIDATION_FAILED', { fields: ['limit'] });
-
-    const plan = await ai.runJson({
-      userId: auth.userId,
-      tier: 'strong',
-      task: 'study_plan',
-      instructions: PLAN_INSTRUCTIONS,
-      data: {
-        semestre: input.semester,
-        objetivo: input.goal,
-        horas_por_semana: input.weeklyHours,
-        semanas: input.weeks,
-        materias: input.subjects,
-        prioridade: priority,
-        observacoes: input.notes,
-        idioma: localeOf(req),
-      },
-      schema: studyPlanSchema,
-      maxTokens: 8000,
-    });
-    // Normaliza: semanas em ordem e numeração contínua, mesmo se a IA repetir números.
-    const weeks = [...plan.weeks]
-      .sort((a, b) => a.week - b.week)
-      .slice(0, input.weeks)
-      .map((w, i) => ({ ...w, week: i + 1 }));
+    const locale = localeOf(req);
+    if (!ai.available) throw new AppError('AI_UNAVAILABLE', { status: 503 });
 
     const row = await deps.db.asUser(auth.userId, async (c) => {
-      const inserted = (
-        await c.query<PlanRow>(
-          `insert into public.study_plans (user_id, request, plan) values ($1, $2, $3)
-           returning id, request, plan, done, created_at`,
-          [auth.userId, JSON.stringify(input), JSON.stringify({ ...plan, weeks })],
+      const counts = (
+        await c.query<{ total: string; pending: string }>(
+          `select count(*) as total, count(*) filter (where status = 'pending') as pending
+           from public.study_plans where user_id = $1`,
+          [auth.userId],
         )
       ).rows[0]!;
-      return inserted;
+      if (Number(counts.total) >= MAX_PLANS)
+        throw new AppError('VALIDATION_FAILED', { fields: ['limit'] });
+      if (Number(counts.pending) > 0)
+        throw new AppError('VALIDATION_FAILED', { status: 409, fields: ['pending'] });
+      return (
+        await c.query<PlanRow>(
+          `insert into public.study_plans (user_id, request, status) values ($1, $2, 'pending')
+           returning ${PLAN_COLUMNS}`,
+          [auth.userId, JSON.stringify(input)],
+        )
+      ).rows[0]!;
     });
-    await deps.db.system((c) =>
-      audit(c, {
-        actorId: auth.userId,
-        action: 'study_plan.created',
-        targetType: 'study_plan',
-        targetId: row.id,
-        ipHash: req.ipHash,
-      }),
-    );
-    res.status(201).json(toRecord(row));
+    res.status(202).json(toRecord(row));
+
+    void generatePlan(row.id, auth.userId, req.ipHash ?? null, input, priority, locale);
   });
+
+  async function generatePlan(
+    id: string,
+    userId: string,
+    ipHash: string | null,
+    input: StudyPlanRequest,
+    priority: string[],
+    locale: string,
+  ) {
+    try {
+      const plan = await ai.runJson({
+        userId,
+        tier: 'strong',
+        task: 'study_plan',
+        instructions: PLAN_INSTRUCTIONS,
+        data: {
+          semestre: input.semester,
+          objetivo: input.goal,
+          horas_por_semana: input.weeklyHours,
+          semanas: input.weeks,
+          materias: input.subjects,
+          prioridade: priority,
+          observacoes: input.notes,
+          idioma: locale,
+        },
+        schema: studyPlanSchema,
+        maxTokens: 8000,
+      });
+      // Normaliza: semanas em ordem e numeração contínua, mesmo se a IA repetir números.
+      const weeks = [...plan.weeks]
+        .sort((a, b) => a.week - b.week)
+        .slice(0, input.weeks)
+        .map((w, i) => ({ ...w, week: i + 1 }));
+      await deps.db.system(async (c) => {
+        await c.query(
+          `update public.study_plans set plan = $2, status = 'ready', error_code = null
+           where id = $1 and status = 'pending'`,
+          [id, JSON.stringify({ ...plan, weeks })],
+        );
+        await audit(c, {
+          actorId: userId,
+          action: 'study_plan.created',
+          targetType: 'study_plan',
+          targetId: id,
+          ipHash,
+        });
+      });
+    } catch (err) {
+      const code = err instanceof AppError ? err.code : 'INTERNAL';
+      if (!(err instanceof AppError))
+        deps.logger.error({ err }, 'plano de estudos: falha inesperada');
+      await deps.db
+        .system((c) =>
+          c.query(
+            `update public.study_plans set status = 'failed', error_code = $2
+             where id = $1 and status = 'pending'`,
+            [id, code],
+          ),
+        )
+        .catch((e: unknown) =>
+          deps.logger.error({ err: e }, 'plano de estudos: falha ao gravar erro'),
+        );
+    }
+  }
 
   r.patch('/plans/:id', async (req, res) => {
     const auth = authOf(req);
@@ -167,10 +231,10 @@ export function studyRouter(deps: AppDeps, ai: AiService, aiLimit: express.Reque
       auth.userId,
       async (c) =>
         (
-          await c.query('update public.study_plans set done = $2 where id = $1', [
-            id,
-            JSON.stringify([...new Set(done)]),
-          ])
+          await c.query(
+            "update public.study_plans set done = $2 where id = $1 and status = 'ready'",
+            [id, JSON.stringify([...new Set(done)])],
+          )
         ).rowCount,
     );
     if (!n) throw new AppError('NOT_FOUND');

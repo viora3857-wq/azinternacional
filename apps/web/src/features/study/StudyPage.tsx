@@ -3,12 +3,15 @@ import {
   resourceUrl,
   studyPlanRequestSchema,
   taskKey,
+  type ReadyStudyPlan,
   type StudyPlanRecord,
   type StudyTask,
 } from '@az/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BookOpen,
+  Loader2,
+  RotateCcw,
   ExternalLink,
   PlayCircle,
   GraduationCap,
@@ -263,17 +266,12 @@ function PlanForm({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
           loading={create.isPending}
           icon={<Sparkles className="size-4" aria-hidden />}
         >
-          {create.isPending ? t('study.form.generating') : t('study.form.submit')}
+          {t('study.form.submit')}
         </Button>
         {onCancel && (
           <Button variant="ghost" onClick={onCancel}>
             {t('common.cancel')}
           </Button>
-        )}
-        {create.isPending && (
-          <span role="status" className="text-sm text-ink-muted">
-            {t('study.form.wait')}
-          </span>
         )}
       </div>
     </form>
@@ -284,7 +282,7 @@ function PlanCard({
   record,
   onOpen,
 }: {
-  record: StudyPlanRecord;
+  record: ReadyStudyPlan;
   onOpen: (task: StudyTask, mode: 'explain' | 'slides') => void;
 }) {
   const { t } = useTranslation();
@@ -314,7 +312,13 @@ function PlanCard({
     const prev = qc.getQueryData<{ items: StudyPlanRecord[] }>(studyPlansKey);
     // Atualização otimista e imediata; o servidor confirma em seguida.
     qc.setQueryData<{ items: StudyPlanRecord[] }>(studyPlansKey, (d) =>
-      d ? { items: d.items.map((p) => (p.id === record.id ? { ...p, done: next } : p)) } : d,
+      d
+        ? {
+            items: d.items.map((p) =>
+              p.id === record.id && p.status === 'ready' ? { ...p, done: next } : p,
+            ),
+          }
+        : d,
     );
     setDone.mutate({ next, prev });
   }
@@ -490,6 +494,73 @@ function PlanCard({
   );
 }
 
+function PendingCard({ record }: { record: StudyPlanRecord }) {
+  const { t } = useTranslation();
+  return (
+    <article
+      aria-busy="true"
+      className="flex flex-col gap-3 rounded-[var(--radius-ctl)] border border-dashed border-line-strong bg-surface p-5 sm:p-6"
+    >
+      <p className="text-sm font-semibold text-primary">{record.request.semester}</p>
+      <h2 className="flex items-center gap-2 text-[1.375rem]">
+        <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
+        {t('study.pendingTitle')}
+      </h2>
+      <p role="status" className="max-w-[65ch] text-ink-muted">
+        {t('study.pendingBody')}
+      </p>
+    </article>
+  );
+}
+
+function FailedCard({ record }: { record: StudyPlanRecord & { status: 'failed' } }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const retry = useMutation({
+    mutationFn: async () => {
+      await api<void>(`/study/plans/${record.id}`, { method: 'DELETE' });
+      await api<StudyPlanRecord>('/study/plans', {
+        body: { ...record.request, locale: currentLocale() },
+      });
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: studyPlansKey }),
+  });
+  const remove = useMutation({
+    mutationFn: () => api<void>(`/study/plans/${record.id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: studyPlansKey }),
+  });
+  const known = t(`errors.${record.errorCode}`, { defaultValue: '' });
+  return (
+    <article className="flex flex-col gap-3 rounded-[var(--radius-ctl)] border border-line bg-surface p-5 sm:p-6">
+      <p className="text-sm font-semibold text-primary">{record.request.semester}</p>
+      <h2 className="text-[1.375rem]">{t('study.failedTitle')}</h2>
+      <Alert tone="danger">{known || t('errors.UNKNOWN')}</Alert>
+      {retry.error && (
+        <Alert tone="danger">
+          <ErrorMessage error={retry.error} />
+        </Alert>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <Button
+          loading={retry.isPending}
+          onClick={() => retry.mutate()}
+          icon={<RotateCcw className="size-4" aria-hidden />}
+        >
+          {t('common.retry')}
+        </Button>
+        <Button
+          variant="ghost"
+          loading={remove.isPending}
+          onClick={() => remove.mutate()}
+          icon={<Trash2 className="size-4" aria-hidden />}
+        >
+          {t('study.delete')}
+        </Button>
+      </div>
+    </article>
+  );
+}
+
 export function StudyPage() {
   const { t } = useTranslation();
   const plans = useStudyPlans();
@@ -497,6 +568,7 @@ export function StudyPage() {
   const [topic, setTopic] = useState<Topic | null>(null);
   const [mode, setMode] = useState<'explain' | 'slides'>('explain');
   const hasPlans = !!plans.data && plans.data.items.length > 0;
+  const generating = !!plans.data?.items.some((p) => p.status === 'pending');
 
   return (
     <>
@@ -534,7 +606,7 @@ export function StudyPage() {
 
       {hasPlans && (
         <section aria-label={t('study.plans')} className="mt-2 flex flex-col gap-6">
-          {!showForm && (
+          {!showForm && !generating && (
             <Button
               className="w-fit"
               variant="secondary"
@@ -545,16 +617,22 @@ export function StudyPage() {
             </Button>
           )}
           <AiNotice />
-          {plans.data.items.map((p) => (
-            <PlanCard
-              key={p.id}
-              record={p}
-              onOpen={(task, m) => {
-                setMode(m);
-                setTopic({ subject: task.subject, topic: task.topic });
-              }}
-            />
-          ))}
+          {plans.data.items.map((p) =>
+            p.status === 'pending' ? (
+              <PendingCard key={p.id} record={p} />
+            ) : p.status === 'failed' ? (
+              <FailedCard key={p.id} record={p} />
+            ) : (
+              <PlanCard
+                key={p.id}
+                record={p}
+                onOpen={(task, m) => {
+                  setMode(m);
+                  setTopic({ subject: task.subject, topic: task.topic });
+                }}
+              />
+            ),
+          )}
         </section>
       )}
 

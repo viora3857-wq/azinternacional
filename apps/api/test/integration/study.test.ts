@@ -22,6 +22,24 @@ const PLAN_REQ = {
   priority: ['Física'],
 };
 
+type Client = Awaited<ReturnType<typeof activeStudent>>;
+
+/** Pede o plano (202, "pending") e espera a geração em segundo plano terminar. */
+async function createPlan(c: Client, body: object = PLAN_REQ) {
+  const res = await c.post('/api/study/plans', body).expect(202);
+  expect(res.body.status).toBe('pending');
+  for (let i = 0; i < 50; i++) {
+    const items = (await c.get('/api/study/plans').expect(200)).body.items as {
+      id: string;
+      status: string;
+    }[];
+    const it = items.find((p) => p.id === res.body.id);
+    if (it && it.status !== 'pending') return it as Record<string, unknown> & { id: string };
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  throw new Error('plano não terminou');
+}
+
 /** Junta os trechos {"d"} de uma resposta SSE e devolve o texto + o evento final. */
 function readSse(raw: string) {
   let text = '';
@@ -38,7 +56,13 @@ function readSse(raw: string) {
 describe('planos de estudo', () => {
   it('gera com IA (validado), salva, lista e registra progresso', async () => {
     const c = await activeStudent();
-    const created = (await c.post('/api/study/plans', PLAN_REQ).expect(201)).body;
+    const created = (await createPlan(c)) as {
+      id: string;
+      status: string;
+      done: string[];
+      plan: { weeks: { week: number }[] };
+    };
+    expect(created.status).toBe('ready');
     expect(created.plan.weeks.map((w: { week: number }) => w.week)).toEqual([1, 2]);
     expect(created.done).toEqual([]);
     const sys = ctx.ai!.calls.at(-1)!.messages[0]!.content as string;
@@ -58,7 +82,7 @@ describe('planos de estudo', () => {
     const a = await activeStudent();
     const b = await activeStudent();
     await a.post('/api/study/plans', { ...PLAN_REQ, weeklyHours: 100 }).expect(400);
-    const plan = (await a.post('/api/study/plans', PLAN_REQ).expect(201)).body;
+    const plan = await createPlan(a);
     await b.patch(`/api/study/plans/${plan.id}`, { done: ['1-0'] }).expect(404);
     await b.agent
       .delete(`/api/study/plans/${plan.id}`)
@@ -74,9 +98,11 @@ describe('planos de estudo', () => {
   it('resposta da IA fora do formato vira erro amigável, nunca plano inválido', async () => {
     const c = await activeStudent();
     ctx.ai!.queue.push('{"title":"x"}', 'não é json', '{"weeks":[]}');
-    const res = await c.post('/api/study/plans', PLAN_REQ).expect(502);
-    expect(res.body.error.code).toBe('AI_FAILED');
-    expect((await c.get('/api/study/plans').expect(200)).body.items).toEqual([]);
+    const failed = await createPlan(c);
+    expect(failed).toMatchObject({ status: 'failed', errorCode: 'AI_FAILED' });
+    expect(failed).not.toHaveProperty('plan');
+    // Plano com falha não aceita progresso.
+    await c.patch(`/api/study/plans/${failed.id}`, { done: ['1-0'] }).expect(404);
   });
 });
 
