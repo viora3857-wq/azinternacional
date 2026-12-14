@@ -61,6 +61,22 @@ const envSchema = z
     BREVO_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM_ADDRESS: z.email(),
     EMAIL_FROM_NAME: z.string().min(1).default('LOFY'),
+
+    /**
+     * IA. "http": qualquer API compatível com OpenAI (OpenRouter por padrão).
+     * "fake": respostas fixas, SÓ desenvolvimento/testes (proibido em produção).
+     * "off": rotas de IA respondem AI_UNAVAILABLE.
+     */
+    AI_PROVIDER: z.enum(['http', 'fake', 'off']).default('off'),
+    AI_BASE_URL: z.url().default('https://openrouter.ai/api/v1'),
+    AI_API_KEY: z.string().min(1).optional(),
+    /** Modelo rápido: buscas simples. */
+    AI_MODEL_FAST: z.string().min(1).optional(),
+    /** Modelo forte: visão (boletim), provas, planos, correção. */
+    AI_MODEL_STRONG: z.string().min(1).optional(),
+    /** Limite de tokens por aluno por dia (soma de entrada e saída). */
+    AI_DAILY_TOKEN_LIMIT: z.coerce.number().int().min(1000).default(200_000),
+    AI_TIMEOUT_MS: z.coerce.number().int().min(5000).max(120_000).default(60_000),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_PROVIDER === 'resend' && !env.RESEND_API_KEY) {
@@ -77,7 +93,24 @@ const envSchema = z
         message: 'obrigatória com EMAIL_PROVIDER=brevo',
       });
     }
+    if (env.AI_PROVIDER === 'http') {
+      for (const key of ['AI_API_KEY', 'AI_MODEL_FAST', 'AI_MODEL_STRONG'] as const) {
+        if (!env[key])
+          ctx.addIssue({
+            code: 'custom',
+            path: [key],
+            message: 'obrigatória com AI_PROVIDER=http',
+          });
+      }
+    }
     if (env.NODE_ENV === 'production') {
+      if (env.AI_PROVIDER === 'fake') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['AI_PROVIDER'],
+          message: '"fake" é proibido em produção',
+        });
+      }
       if (env.EMAIL_PROVIDER === 'dev') {
         ctx.addIssue({
           code: 'custom',

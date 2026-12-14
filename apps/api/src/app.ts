@@ -6,9 +6,14 @@ import type { AppDeps } from './deps';
 import { loadSession } from './middleware/auth';
 import { errorHandler, notFound } from './middleware/error-handler';
 import { requireSameOrigin } from './middleware/origin';
+import { requireAuth } from './middleware/auth';
 import { limiter, MINUTE } from './middleware/rate-limit';
 import { requestContext } from './middleware/request-context';
+import { credentialsRouter } from './modules/academic/credentials.routes';
+import { reportCardsRouter } from './modules/academic/report-cards.routes';
+import { universitiesRouter } from './modules/academic/universities.routes';
 import { accountRouter } from './modules/account/account.routes';
+import { AiService } from './modules/ai/ai.service';
 import { adminRouter } from './modules/admin/admin.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { devRouter } from './modules/dev/dev.routes';
@@ -62,6 +67,27 @@ export function createApp(deps: AppDeps): express.Express {
   if (!config.isProduction && deps.email instanceof DevOutboxProvider) {
     api.use('/dev', devRouter(deps.email));
   }
+  // IA: limites por usuário e por IP, além da cota diária de tokens no AiService.
+  const ai = new AiService(deps, deps.ai);
+  const aiUser = limiter({
+    windowMs: MINUTE,
+    limit: 10,
+    key: 'user',
+    pepper: config.HASH_PEPPER,
+    prefix: 'ai-u',
+  });
+  const aiIp = limiter({
+    windowMs: MINUTE,
+    limit: 30,
+    key: 'ip',
+    pepper: config.HASH_PEPPER,
+    prefix: 'ai-ip',
+  });
+  const aiLimit: express.RequestHandler = (req, res, next) =>
+    aiIp(req, res, (err) => (err ? next(err) : aiUser(req, res, next)));
+  api.use('/report-cards', requireAuth, reportCardsRouter(deps, ai, aiLimit));
+  api.use('/credentials', requireAuth, credentialsRouter(deps));
+  api.use('/universities', requireAuth, universitiesRouter(deps, ai, aiLimit));
   api.use(accountRouter(deps));
 
   app.use('/api', api);

@@ -29,8 +29,17 @@ export async function linkFromOutbox(
 
 /** Varredura automática WCAG 2.1 A/AA. Não substitui teste manual com leitor de tela. */
 export async function expectAccessible(page: Page) {
-  // Espera transições de cor (ex.: troca de tema) terminarem: medir no meio da animação dá falso positivo.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  // Espera a página assentar (rotas carregadas sob demanda) e as transições de cor terminarem:
+  // medir no meio de navegação ou animação dá falso positivo.
+  await page.waitForLoadState('networkidle');
+  for (let i = 0; i < 3; i++) {
+    try {
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+      break;
+    } catch {
+      await page.waitForTimeout(200);
+    }
+  }
   const results = await new AxeBuilder({
     // @axe-core/playwright tipa contra outra versão do playwright-core; em runtime a API é a mesma.
     page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'],

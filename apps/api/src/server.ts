@@ -1,5 +1,7 @@
 import { loadConfig } from './config/env';
 import { createApp } from './app';
+import { FakeAiProvider } from './modules/ai/fake.provider';
+import { HttpAiProvider } from './modules/ai/http.provider';
 import { createPool, Database } from './db/database';
 import { createLogger } from './lib/logger';
 import { BrevoProvider } from './modules/email/brevo.provider';
@@ -38,7 +40,22 @@ if (email instanceof DevOutboxProvider) {
   );
 }
 
-const app = createApp({ config, db: new Database(pool), email, logger });
+const ai =
+  config.AI_PROVIDER === 'http'
+    ? new HttpAiProvider({
+        baseUrl: config.AI_BASE_URL,
+        apiKey: config.AI_API_KEY!,
+        appOrigin: config.appOrigin,
+        timeoutMs: config.AI_TIMEOUT_MS,
+      })
+    : config.AI_PROVIDER === 'fake'
+      ? new FakeAiProvider()
+      : null;
+if (ai instanceof FakeAiProvider) {
+  logger.warn('AI_PROVIDER=fake: respostas de IA são fixas e fictícias (só desenvolvimento).');
+}
+
+const app = createApp({ config, db: new Database(pool), email, logger, ai });
 const server = app.listen(config.PORT, () => logger.info({ port: config.PORT }, 'API no ar'));
 
 function shutdown(signal: string) {

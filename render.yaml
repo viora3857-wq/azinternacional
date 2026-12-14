@@ -29,6 +29,8 @@ services:
         value: resend
       - key: EMAIL_FROM_NAME
         value: LOFY
+      - key: AI_PROVIDER
+        value: http
       # Segredos e valores do ambiente: preencha no painel do Render (não versionar).
       - key: APP_URL
         sync: false
@@ -44,4 +46,10 @@ services:
       - key: RESEND_API_KEY
         sync: false
       - key: EMAIL_FROM_ADDRESS
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL_FAST
+        sync: false
+      - key: AI_MODEL_STRONG
         sync: false

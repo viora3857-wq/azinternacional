@@ -1,0 +1,73 @@
+import { describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+import { extractJson } from '../../src/modules/ai/ai.service';
+import { AiProviderError } from '../../src/modules/ai/ai.types';
+import { HttpAiProvider } from '../../src/modules/ai/http.provider';
+
+describe('extractJson', () => {
+  it('aceita JSON puro, com cercas ``` e com texto em volta', () => {
+    expect(extractJson('{"a":1}')).toEqual({ a: 1 });
+    expect(extractJson('```json\n{"a":1}\n```')).toEqual({ a: 1 });
+    expect(extractJson('Claro! Aqui está: {"a":{"b":2}} Espero ter ajudado.')).toEqual({
+      a: { b: 2 },
+    });
+  });
+  it('recusa resposta sem objeto ou com JSON quebrado', () => {
+    expect(() => extractJson('não sei')).toThrow();
+    expect(() => extractJson('{"a":')).toThrow();
+  });
+  it('o schema é quem decide: formato errado não passa', () => {
+    const schema = z.object({ a: z.number() });
+    expect(schema.safeParse(extractJson('{"a":"1"}')).success).toBe(false);
+  });
+});
+
+describe('HttpAiProvider', () => {
+  const opts = {
+    baseUrl: 'https://openrouter.ai/api/v1/',
+    apiKey: 'sk-test',
+    appOrigin: 'https://app',
+    timeoutMs: 1000,
+  };
+  const req = { model: 'm', messages: [{ role: 'system' as const, content: 'x' }], maxTokens: 10 };
+
+  it('chama /chat/completions com Bearer e pede JSON', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { content: '{"ok":true}' } }],
+          usage: { total_tokens: 42 },
+        }),
+      ),
+    );
+    const res = await new HttpAiProvider({ ...opts, fetchImpl }).complete(req);
+    const [url, init] = fetchImpl.mock.calls[0]!;
+    expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
+    expect(init.headers.authorization).toBe('Bearer sk-test');
+    expect(JSON.parse(init.body).response_format).toEqual({ type: 'json_object' });
+    expect(res).toEqual({ content: '{"ok":true}', totalTokens: 42 });
+  });
+
+  it.each([
+    [429, 'busy'],
+    [401, 'unavailable'],
+    [402, 'unavailable'],
+    [500, 'retryable'],
+  ])('HTTP %i vira erro "%s"', async (status, kind) => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}', { status }));
+    await expect(new HttpAiProvider({ ...opts, fetchImpl }).complete(req)).rejects.toMatchObject({
+      kind,
+    });
+  });
+
+  it('falha de rede e resposta vazia são retentáveis', async () => {
+    const down = vi.fn().mockRejectedValue(new TypeError('fetch failed'));
+    await expect(
+      new HttpAiProvider({ ...opts, fetchImpl: down }).complete(req),
+    ).rejects.toBeInstanceOf(AiProviderError);
+    const empty = vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [] })));
+    await expect(
+      new HttpAiProvider({ ...opts, fetchImpl: empty }).complete(req),
+    ).rejects.toMatchObject({ kind: 'retryable' });
+  });
+});

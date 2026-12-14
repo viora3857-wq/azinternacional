@@ -26,6 +26,8 @@ const errorBodySchema = z.object({
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
+  /** Envia um arquivo cru (ex.: foto), com o Content-Type do próprio arquivo. */
+  file?: Blob;
   signal?: AbortSignal;
 }
 
@@ -37,12 +39,13 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
-      method: opts.method ?? (opts.body === undefined ? 'GET' : 'POST'),
-      headers:
-        opts.body === undefined
+      method: opts.method ?? (opts.body === undefined && !opts.file ? 'GET' : 'POST'),
+      headers: opts.file
+        ? { 'content-type': opts.file.type, accept: 'application/json' }
+        : opts.body === undefined
           ? { accept: 'application/json' }
           : { 'content-type': 'application/json', accept: 'application/json' },
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      body: opts.file ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
       credentials: 'same-origin',
       signal: opts.signal,
     });

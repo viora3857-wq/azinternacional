@@ -4,7 +4,11 @@ import { Link } from 'react-router-dom';
 import { useMeContext } from '../../app/me-context';
 import { ModuleIndex } from '../../components/layout/BrandPanel';
 import { PageTitle } from '../../components/ui/PageTitle';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { ErrorState } from '../../components/ui/States';
 import { Tag } from '../../components/ui/Tag';
+import { useReportCards } from '../../lib/academic-queries';
+import { ReportCardTable } from '../academic/ReportCardPage';
 
 /**
  * Painel em formato de dossiê: identificação como dados, primeiros passos numerados
@@ -32,10 +36,24 @@ export function DashboardPage() {
     },
   ];
 
+  const cards = useReportCards();
+  const latest = cards.data?.items[0];
+
   const steps = [
     { text: t('dashboard.stepEmail'), done: true },
     { text: t('dashboard.stepTerms'), done: true },
-    { text: t('dashboard.stepMfa'), done: me.mfaEnabled, action: !me.mfaEnabled },
+    {
+      text: t('dashboard.stepReportCard'),
+      done: !!latest,
+      link: latest ? undefined : { to: '/report-card', label: t('dashboard.stepReportCardAction') },
+    },
+    {
+      text: t('dashboard.stepMfa'),
+      done: me.mfaEnabled,
+      link: me.mfaEnabled
+        ? undefined
+        : { to: '/settings#security', label: t('dashboard.stepMfaAction') },
+    },
   ];
 
   const cols = ['colT1', 'colT2', 'colT3', 'colAverage'] as const;
@@ -70,9 +88,9 @@ export function DashboardPage() {
                 </span>
                 <span className="flex flex-col gap-1">
                   {s.text}
-                  {s.action && (
-                    <Link to="/settings#security" className="az-link w-fit">
-                      {t('dashboard.stepMfaAction')}
+                  {s.link && (
+                    <Link to={s.link.to} className="az-link w-fit">
+                      {s.link.label}
                     </Link>
                   )}
                 </span>
@@ -88,32 +106,45 @@ export function DashboardPage() {
           <h2 id="progress-title" className="mb-3 text-[1.375rem]">
             {t('dashboard.progressTitle')}
           </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr>
-                  <th className="az-label border-b border-line-strong px-2 py-2 text-left">
-                    {t('dashboard.colSubject')}
-                  </th>
-                  {cols.map((c) => (
-                    <th
-                      key={c}
-                      className="az-label border-b border-line-strong px-2 py-2 text-right whitespace-nowrap"
-                    >
-                      {t(`dashboard.${c}`)}
+          {cards.isPending && <Skeleton className="h-32 w-full" />}
+          {cards.error && <ErrorState error={cards.error} onRetry={() => void cards.refetch()} />}
+          {latest && (
+            <>
+              <p className="az-label mb-2">{t('dashboard.latest', { label: latest.label })}</p>
+              <ReportCardTable card={latest} />
+            </>
+          )}
+          {cards.data && !latest && (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    <th className="az-label border-b border-line-strong px-2 py-2 text-left">
+                      {t('dashboard.colSubject')}
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td colSpan={5} className="border-b border-line px-2 py-6 text-ink-muted">
-                    {t('dashboard.progressEmpty')}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                    {cols.map((c) => (
+                      <th
+                        key={c}
+                        className="az-label border-b border-line-strong px-2 py-2 text-right whitespace-nowrap"
+                      >
+                        {t(`dashboard.${c}`)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colSpan={5} className="border-b border-line px-2 py-6 text-ink-muted">
+                      {t('dashboard.progressEmpty')}{' '}
+                      <Link to="/report-card" className="az-link">
+                        {t('dashboard.stepReportCardAction')}
+                      </Link>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </div>
 

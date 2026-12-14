@@ -38,7 +38,11 @@
     "signIn": "Entrar",
     "register": "Criar conta",
     "goToDashboard": "Ir para o painel",
-    "onThisPage": "Nesta página"
+    "onThisPage": "Nesta página",
+    "journey": "Percurso",
+    "reportCard": "Boletim",
+    "universities": "Faculdades",
+    "profile": "Perfil acadêmico"
   },
   "errors": {
     "title": "Algo deu errado",
@@ -67,7 +71,12 @@
     "INVALID_CREDENTIALS": "E-mail ou senha incorretos.",
     "EMAIL_NOT_VERIFIED": "Seu e-mail ainda não foi confirmado. Abra o link que enviamos ou peça outro.",
     "EMAIL_TOKEN_INVALID": "Este link expirou ou já foi usado.",
-    "CURRENT_PASSWORD_INVALID": "A senha atual está incorreta."
+    "CURRENT_PASSWORD_INVALID": "A senha atual está incorreta.",
+    "AI_UNAVAILABLE": "A inteligência artificial não está disponível agora. Tente mais tarde.",
+    "AI_QUOTA_EXCEEDED": "Você atingiu o limite diário de uso da inteligência artificial. Ele renova amanhã.",
+    "AI_BUSY": "O serviço de inteligência artificial está sobrecarregado. Tente de novo em alguns instantes.",
+    "AI_FAILED": "A inteligência artificial não conseguiu gerar uma resposta válida depois de 3 tentativas. Tente de novo.",
+    "UPLOAD_INVALID": "Envie uma foto em JPG, PNG ou WEBP."
   },
   "validation": {
     "email": "Digite um e-mail válido.",
@@ -184,7 +193,10 @@
     "colT2": "2º tri",
     "colT3": "3º tri",
     "colAverage": "Média",
-    "progressEmpty": "Nenhum boletim enviado. A análise de boletim chega com o módulo em desenvolvimento."
+    "progressEmpty": "Nenhum boletim salvo ainda.",
+    "stepReportCard": "Envie seu primeiro boletim",
+    "stepReportCardAction": "Enviar boletim",
+    "latest": "Último boletim: {{label}}"
   },
   "settings": {
     "title": "Configurações",
@@ -266,6 +278,7 @@
             "E-mail institucional da escola, nome de exibição, idioma preferido e o registro de aceite destes documentos (data e versão).",
             "Sua senha, guardada apenas como hash irreversível (scrypt). Nem nossa equipe consegue lê-la.",
             "Dados técnicos de segurança: sessões de acesso, registros de auditoria (o que foi feito e quando, sem conteúdo) e o IP transformado em código irreversível sem nossa chave secreta.",
+            "Dados acadêmicos que você informa: notas de boletins (a foto é usada só na análise e descartada, nunca guardada), credenciais de exames (ENEM, TOEFL, IELTS, Cambridge, SAT: nota e data) e as faculdades que você acompanha.",
             "Não coletamos CPF, RG, endereço, telefone nem data de nascimento."
           ]
         },
@@ -279,7 +292,8 @@
         {
           "title": "4. Com quem compartilhamos",
           "body": [
-            "Somente com operadores necessários para o serviço funcionar: Supabase (banco de dados), Resend (envio de e-mails), Render (servidor da API), Vercel (site) e Cloudflare (proteção de rede). Quando os recursos de inteligência artificial forem ativados, o conteúdo enviado para análise passará pela OpenRouter e pelos modelos de IA usados.",
+            "Somente com operadores necessários para o serviço funcionar: Supabase (banco de dados), Resend (envio de e-mails), Render (servidor da API), Vercel (site) e Cloudflare (proteção de rede).",
+            "O conteúdo enviado para análise por inteligência artificial (foto do boletim, texto da busca de faculdades) passa pela OpenRouter e pelos modelos de IA usados, sem seu e-mail nem nome.",
             "Alguns desses operadores processam dados fora do Brasil (transferência internacional, art. 33 da LGPD), com cláusulas contratuais de proteção.",
             "Não vendemos dados e não os usamos para publicidade."
           ]
@@ -438,5 +452,111 @@
     ],
     "closingTitle": "Sua escola já está cadastrada?",
     "closingBody": "O acesso é pelo e-mail institucional. Se o domínio da sua escola estiver cadastrado, você cria a conta em um minuto."
+  },
+  "ai": {
+    "notice": "Conteúdo gerado por inteligência artificial. Pode conter erros: confira as informações. Notas de corte e preços são estimativas."
+  },
+  "reportCard": {
+    "title": "Boletim",
+    "subtitle": "Envie a foto do boletim. A IA lê as notas, você confere e o sistema calcula médias e pontos fortes.",
+    "uploadLabel": "Foto do boletim",
+    "uploadHint": "JPG, PNG ou WEBP, até 5 MB. Prefira uma foto reta e bem iluminada.",
+    "analyze": "Analisar com IA",
+    "analyzing": "Lendo o boletim",
+    "photoPrivacy": "A foto é usada só nesta análise e descartada em seguida. Guardamos apenas as notas que você confirmar.",
+    "tooBig": "A foto passa de 5 MB.",
+    "wrongType": "Use uma foto JPG, PNG ou WEBP.",
+    "unreadable": "Não encontramos um boletim legível nesta foto. Tente outra, mais nítida.",
+    "reviewTitle": "Confira as notas",
+    "reviewBody": "A leitura automática pode errar. Corrija o que for preciso antes de salvar.",
+    "labelField": "Nome deste boletim",
+    "labelHint": "Ex.: 2º ano, 2026",
+    "subject": "Disciplina",
+    "term": "{{n}}º per.",
+    "gradeAria": "Nota de {{subject}} no {{n}}º período",
+    "average": "Média",
+    "rank": "Posição",
+    "strength": "Desempenho",
+    "strong": "Forte",
+    "medium": "Médio",
+    "weak": "Fraco",
+    "overall": "Média geral",
+    "scale": "Escala de 0 a {{max}}",
+    "save": "Salvar boletim",
+    "saved": "Boletim salvo.",
+    "discard": "Descartar",
+    "historyTitle": "Boletins salvos",
+    "emptyTitle": "Nenhum boletim salvo",
+    "emptyBody": "Envie a foto do seu boletim para começar a acompanhar suas notas.",
+    "delete": "Excluir"
+  },
+  "profile": {
+    "title": "Perfil acadêmico",
+    "subtitle": "Registre suas notas em exames oficiais. Só elas entram no cálculo da chance de aprovação.",
+    "kind": "Exame",
+    "score": "Nota",
+    "takenOn": "Data do exame",
+    "add": "Adicionar",
+    "range": "Faixa oficial: {{min}} a {{max}}",
+    "emptyTitle": "Nenhuma credencial registrada",
+    "emptyBody": "Sem credenciais, a chance de aprovação aparece como ???.",
+    "expiresNote": "TOEFL e IELTS valem 2 anos a partir da data do exame.",
+    "verifyNote": "Guarde o comprovante oficial de cada nota: ela pode ser conferida pela escola.",
+    "delete": "Excluir",
+    "added": "Credencial adicionada."
+  },
+  "universities": {
+    "title": "Faculdades",
+    "subtitle": "Pesquise cursos e instituições no Brasil e no exterior. Acompanhe as que interessam para ver chance de aprovação e custo.",
+    "query": "Curso ou instituição",
+    "queryHint": "Ex.: engenharia de computação, medicina na USP",
+    "destination": "Onde",
+    "any": "Brasil e exterior",
+    "brazil": "Brasil",
+    "abroad": "Exterior",
+    "search": "Pesquisar",
+    "searching": "Pesquisando",
+    "results": "Resultados",
+    "noResults": "Nenhum resultado. Tente outro termo.",
+    "subjects": "Matérias principais",
+    "cutoff": "Nota de corte",
+    "unknown": "Não encontrada",
+    "tuition": "Mensalidade",
+    "free": "Faculdade de graça",
+    "notFound": "Não encontrado",
+    "perMonth": "{{value}} por mês",
+    "perYear": "{{value}} por ano",
+    "duration": "Duração",
+    "years": "{{n}} anos",
+    "studentProfile": "Perfil de aluno buscado",
+    "difficulty": "Dificuldade de admissão",
+    "difficultyValue": "{{n}} de 10",
+    "follow": "Acompanhar",
+    "following": "Acompanhando",
+    "savedTitle": "Suas faculdades",
+    "savedEmpty": "Nenhuma faculdade acompanhada. Pesquise e clique em Acompanhar.",
+    "remove": "Remover",
+    "probability": "Chance de aprovação",
+    "howCalculated": "Como calculamos",
+    "explainIntro": "Cálculo por regra fixa, não por IA. A IA informa só a dificuldade da faculdade (1 a 10).",
+    "explainMissing": "Falta nota do {{kind}}.",
+    "explainMissingLanguage": "Falta exame de idioma (TOEFL, IELTS ou Cambridge).",
+    "explainExpired": "{{kind}} com mais de 2 anos: não entra no cálculo.",
+    "explainNormalized": "{{kind}}: {{value}}% da nota máxima.",
+    "explainStrength": "Sua força: {{value}}%.",
+    "explainRequired": "Exigência desta faculdade: {{value}}%.",
+    "explainResult": "Resultado: {{value}}%.",
+    "goProfile": "Registrar credenciais"
+  },
+  "cost": {
+    "title": "Custo estimado",
+    "body": "Conta feita no seu navegador, a partir da mensalidade informada.",
+    "m3": "3 meses",
+    "m6": "6 meses",
+    "y1": "1 ano",
+    "full": "Curso completo",
+    "unknownDuration": "Duração desconhecida",
+    "freeNote": "Instituição pública: sem mensalidade.",
+    "notFoundNote": "Mensalidade não encontrada: não dá para calcular."
   }
 }

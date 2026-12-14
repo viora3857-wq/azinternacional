@@ -1,5 +1,5 @@
 import type { Me } from '@az/shared';
-import { LayoutDashboard, LogOut, Settings } from 'lucide-react';
+import { Award, FileImage, GraduationCap, LayoutDashboard, LogOut, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { usePersistLocale, useSignOut } from '../../lib/session-hooks';
@@ -18,10 +18,22 @@ export function AppShell({ me }: { me: Me }) {
   const signOut = useSignOut();
   const persistLocale = usePersistLocale();
 
-  const links = [
-    { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
-    { to: '/settings', label: t('nav.settings'), icon: Settings },
+  const groups = [
+    {
+      label: t('nav.journey'),
+      links: [
+        { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+        { to: '/report-card', label: t('nav.reportCard'), icon: FileImage },
+        { to: '/universities', label: t('nav.universities'), icon: GraduationCap },
+        { to: '/profile', label: t('nav.profile'), icon: Award },
+      ],
+    },
+    {
+      label: t('nav.account'),
+      links: [{ to: '/settings', label: t('nav.settings'), icon: Settings }],
+    },
   ];
+  const links = groups.flatMap((g) => g.links);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -31,27 +43,31 @@ export function AppShell({ me }: { me: Me }) {
         <Link to="/dashboard" className="px-2">
           <Logo />
         </Link>
-        <nav aria-label={t('nav.main')}>
-          <p className="az-label px-2 pb-2">{t('nav.account')}</p>
-          <ul className="flex flex-col gap-0.5">
-            {links.map(({ to, label, icon: Icon }) => (
-              <li key={to}>
-                <NavLink
-                  to={to}
-                  className={({ isActive }) =>
-                    `flex min-h-10 items-center gap-3 rounded-[var(--radius-ctl)] px-2.5 text-[0.95rem] font-semibold transition-colors duration-150 ${
-                      isActive
-                        ? 'bg-surface-2 text-ink shadow-[inset_3px_0_0_var(--az-primary)]'
-                        : 'text-ink-muted hover:bg-surface-2 hover:text-ink'
-                    }`
-                  }
-                >
-                  <Icon className="size-4" aria-hidden />
-                  {label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+        <nav aria-label={t('nav.main')} className="flex flex-col gap-6">
+          {groups.map((g) => (
+            <div key={g.label}>
+              <p className="az-label px-2 pb-2">{g.label}</p>
+              <ul className="flex flex-col gap-0.5">
+                {g.links.map(({ to, label, icon: Icon }) => (
+                  <li key={to}>
+                    <NavLink
+                      to={to}
+                      className={({ isActive }) =>
+                        `flex min-h-10 items-center gap-3 rounded-[var(--radius-ctl)] px-2.5 text-[0.95rem] font-semibold transition-colors duration-150 ${
+                          isActive
+                            ? 'bg-surface-2 text-ink shadow-[inset_3px_0_0_var(--az-primary)]'
+                            : 'text-ink-muted hover:bg-surface-2 hover:text-ink'
+                        }`
+                      }
+                    >
+                      <Icon className="size-4" aria-hidden />
+                      {label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
         <div className="mt-auto flex flex-col gap-3 border-t border-line px-2 pt-4">
           <p className="truncate text-sm text-ink" title={me.email}>
@@ -99,13 +115,13 @@ export function AppShell({ me }: { me: Me }) {
         aria-label={t('nav.main')}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul className="grid grid-cols-2">
+        <ul className="grid grid-cols-5">
           {links.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
                 className={({ isActive }) =>
-                  `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${
+                  `flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.6875rem] leading-tight font-semibold ${
                     isActive
                       ? 'text-primary shadow-[inset_0_2px_0_var(--az-primary)]'
                       : 'text-ink-muted'

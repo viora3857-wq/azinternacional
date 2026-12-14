@@ -88,6 +88,27 @@ export const router = createBrowserRouter([
               })),
           },
           {
+            path: '/report-card',
+            lazy: () =>
+              import('../features/academic/ReportCardPage').then((m) => ({
+                Component: m.ReportCardPage,
+              })),
+          },
+          {
+            path: '/universities',
+            lazy: () =>
+              import('../features/academic/UniversitiesPage').then((m) => ({
+                Component: m.UniversitiesPage,
+              })),
+          },
+          {
+            path: '/profile',
+            lazy: () =>
+              import('../features/academic/ProfilePage').then((m) => ({
+                Component: m.ProfilePage,
+              })),
+          },
+          {
             path: '/settings',
             lazy: () =>
               import('../features/settings/SettingsPage').then((m) => ({

@@ -36,6 +36,8 @@ export default defineConfig({
         EMAIL_PROVIDER: 'dev',
         EMAIL_FROM_ADDRESS: 'no-reply@az.example',
         AUTH_RATE_LIMIT_PER_15MIN: '1000',
+        // IA simulada: respostas fixas e fictícias (proibido em produção).
+        AI_PROVIDER: 'fake',
       },
     },
     {

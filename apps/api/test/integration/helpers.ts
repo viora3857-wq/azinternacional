@@ -6,6 +6,7 @@ import request from 'supertest';
 import { createApp } from '../../src/app';
 import { loadConfig, type Config } from '../../src/config/env';
 import { Database } from '../../src/db/database';
+import { FakeAiProvider } from '../../src/modules/ai/fake.provider';
 import { DevOutboxProvider } from '../../src/modules/email/dev.provider';
 
 export const TEST_DATABASE_URL =
@@ -27,11 +28,15 @@ export interface TestCtx {
   app: Express;
   pool: pg.Pool;
   outbox: DevOutboxProvider;
+  ai: FakeAiProvider | null;
   config: Config;
   close: () => Promise<void>;
 }
 
-export function createTestCtx(overrides: Record<string, string> = {}): TestCtx {
+export function createTestCtx(
+  overrides: Record<string, string> = {},
+  opts: { ai?: boolean } = {},
+): TestCtx {
   const config = loadConfig({
     NODE_ENV: 'test',
     APP_URL: ORIGIN,
@@ -46,13 +51,15 @@ export function createTestCtx(overrides: Record<string, string> = {}): TestCtx {
   });
   const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, max: 5 });
   const outbox = new DevOutboxProvider();
+  const ai = opts.ai === false ? null : new FakeAiProvider();
   const app = createApp({
     config,
     db: new Database(pool),
     email: outbox,
     logger: pino({ level: 'silent' }),
+    ai,
   });
-  return { app, pool, outbox, config, close: () => pool.end() };
+  return { app, pool, outbox, ai, config, close: () => pool.end() };
 }
 
 export function uniqueStudentEmail(): string {

@@ -27,6 +27,12 @@ a regra depende do vínculo escolar (só e-mail de escola cadastrada cria conta)
 | Segredo TOTP (cifrado AES-256-GCM)                               | `private.user_mfa`                                              | Verificação em duas etapas               | Segurança                                   | Até desativar 2FA ou excluir a conta                                              | Só back-end                           |
 | Desafios de 2FA (hash, tentativas)                               | `private.mfa_challenges`                                        | Limitar tentativas de código             | Segurança                                   | 5 min de validade; registro: **até 30 dias (job pendente)**                       | Só back-end                           |
 | Auditoria (ação, data, id do autor, IP pseudonimizado)           | `private.audit_logs`                                            | Segurança, investigação de incidentes    | Legítimo interesse / segurança (art. 7º IX) | **12 meses (job pendente)**; ao excluir conta, perde o vínculo com a pessoa       | Só back-end (painel owner na Fase 6)  |
+| Notas de boletim (disciplina, notas, escala), rótulo             | `public.report_cards`                                           | Médias e pontos fortes/fracos            | Execução                                    | Até o aluno apagar ou excluir a conta                                             | Próprio aluno; staff                  |
+| Foto do boletim                                                  | **Não armazenada.** Só em memória durante a análise             | Extrair notas via IA                     | Execução                                    | Descartada ao fim da requisição                                                   | Ninguém                               |
+| Credenciais de exame (tipo, nota, data)                          | `public.credentials`                                            | Cálculo de probabilidade de aprovação    | Execução                                    | Até o aluno apagar ou excluir a conta                                             | Próprio aluno; staff                  |
+| Faculdades acompanhadas (dados públicos gerados pela IA)         | `public.saved_universities`                                     | Acompanhamento, custo, probabilidade     | Execução                                    | Até o aluno apagar ou excluir a conta                                             | Próprio aluno; staff                  |
+| Uso diário de tokens de IA                                       | `private.ai_usage`                                              | Limite diário por aluno                  | Segurança / custo                           | **Até 30 dias (job pendente)**                                                    | Só back-end                           |
+| Cache de respostas de busca (sem id de usuário)                  | `private.ai_cache`                                              | Reduzir custo e latência                 | Legítimo interesse                          | 7 dias de validade                                                                | Só back-end                           |
 | IP                                                               | Não armazenado em claro. Só HMAC com pepper secreto (`ip_hash`) | Limite de taxa, auditoria                | Segurança                                   | Junto do registro onde aparece                                                    | Só back-end                           |
 
 ## Dados que NÃO coletamos
@@ -37,13 +43,13 @@ não registram IP, cookies, query string, corpo de requisição nem e-mail (reda
 
 ## Operadores (compartilhamento)
 
-| Operador                       | Uso                                                         | Transferência internacional                                         |
-| ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------- |
-| Supabase                       | Banco Postgres                                              | Depende da região escolhida no projeto (escolher `sa-east-1` evita) |
-| Resend                         | Envio de e-mail transacional (destinatário, assunto, corpo) | Sim (EUA)                                                           |
-| Cloudflare                     | Proxy/DNS/proteção (vê IP e tráfego)                        | Sim                                                                 |
-| Hospedagem da API e do front   | Executa o código                                            | Depende do provedor                                                 |
-| OpenRouter + modelos (Fase 2+) | IA. Ainda **não** usado na Fase 1                           | Sim (EUA)                                                           |
+| Operador                       | Uso                                                            | Transferência internacional                                         |
+| ------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Supabase                       | Banco Postgres                                                 | Depende da região escolhida no projeto (escolher `sa-east-1` evita) |
+| Resend                         | Envio de e-mail transacional (destinatário, assunto, corpo)    | Sim (EUA)                                                           |
+| Cloudflare                     | Proxy/DNS/proteção (vê IP e tráfego)                           | Sim                                                                 |
+| Hospedagem da API e do front   | Executa o código                                               | Depende do provedor                                                 |
+| OpenRouter + modelos (Fase 2+) | IA: leitura de boletim e busca de faculdades (sem e-mail/nome) | Sim (EUA)                                                           |
 
 ## Exclusão
 
