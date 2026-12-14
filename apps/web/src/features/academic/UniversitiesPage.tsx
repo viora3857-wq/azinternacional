@@ -109,12 +109,10 @@ function Facts({ u }: { u: University }) {
         </div>
       )}
       {u.studentProfile && (
-        <details className="group text-sm">
-          <summary className="az-link w-fit cursor-pointer list-none">
-            {t('universities.studentProfile')}
-          </summary>
-          <p className="mt-2 max-w-[65ch] text-ink-muted">{u.studentProfile}</p>
-        </details>
+        <div className="flex flex-col gap-1.5">
+          <span className="az-label">{t('universities.studentProfile')}</span>
+          <p className="max-w-[70ch] text-[0.95rem]">{u.studentProfile}</p>
+        </div>
       )}
     </>
   );
