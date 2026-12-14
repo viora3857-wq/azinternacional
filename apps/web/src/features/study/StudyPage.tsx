@@ -450,11 +450,11 @@ function PlanCard({
                     );
                   })}
                 </ul>
-                {w.resources.length > 0 && (
+                {(w.resources ?? []).length > 0 && (
                   <div className="flex flex-col gap-2 border-t border-line px-4 py-3">
                     <span className="az-label">{t('study.resources')}</span>
                     <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                      {w.resources.map((r) => {
+                      {(w.resources ?? []).map((r) => {
                         const Icon = r.kind === 'video' ? PlayCircle : GraduationCap;
                         return (
                           <li key={`${r.provider}|${r.query}`}>
