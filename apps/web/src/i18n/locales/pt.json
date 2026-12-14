@@ -547,7 +547,10 @@
     "savedTitle": "Suas faculdades",
     "savedEmpty": "Nenhuma faculdade acompanhada. Pesquise e clique em Acompanhar.",
     "remove": "Remover",
-    "keyExams": "Provas que mais pesam"
+    "keyExams": "Provas que mais pesam",
+    "boostExams": "Provas que fortalecem o currículo",
+    "volunteering": "Trabalho voluntário",
+    "scholarships": "Bolsas e auxílios aceitos"
   },
   "cost": {
     "title": "Custo estimado",

@@ -19,7 +19,11 @@ Cada item: {"name","country","city"|null,"course","destination":"brazil"|"abroad
 "cutoff": {"value": número, "exam": "ENEM"|"SAT"|outro} | null, "tuition": {...}, "durationYears": número|null,
 "studentProfile": "perfil de aluno buscado em 2 a 3 frases, citando as provas e testes que mais influenciam a admissão nessa área e instituição e o que eles avaliam",
 "keyExams": [até 5 provas/testes que mais pesam na admissão, do mais ao menos importante, cada um com o peso ou a etapa quando souber; ex.: "ENEM (peso maior em Matemática)", "Vestibular próprio (Fuvest)", "SAT", "TOEFL", "Redação/essays"],
+"boostExams": [até 5 provas, olimpíadas ou certificações opcionais que fortalecem o currículo para esse curso/instituição; ex.: "OBMEP", "Olimpíada Brasileira de Física", "AP Calculus", "Cambridge C1 Advanced"],
+"volunteering": "se trabalho voluntário conta na admissão, que tipo e quantas horas costumam ser valorizadas" | null quando não pesa ou não souber,
+"scholarships": [tipos de bolsa ou auxílio que a instituição aceita; ex.: "ProUni", "FIES", "Cotas da Lei 12.711", "Bolsa por mérito", "Need-based financial aid", "Auxílio permanência"],
 "difficulty": inteiro 1 a 10 (dificuldade de admissão)}.
+Inclua só itens que você conhece para essa instituição; em caso de dúvida, use lista vazia ou null. Nunca invente bolsas nem números de horas.
 Regras de "tuition": {"kind":"amount","amount":número,"currency":"BRL"|"USD"|...,"period":"month"|"year"} quando souber o valor;
 {"kind":"free"} para instituição pública gratuita; {"kind":"not_found"} quando não souber. Nunca invente um valor.
 Nota de corte desconhecida: null. Escreva textos no idioma indicado em "idioma".`;
@@ -49,7 +53,7 @@ export function universitiesRouter(
       instructions: INSTRUCTIONS,
       data: { busca: input.query, destino: input.destination, idioma: input.locale },
       schema: universitySearchResultSchema,
-      maxTokens: 3000,
+      maxTokens: 5000,
       // Busca genérica, sem dado pessoal: pode ser compartilhada entre alunos por 7 dias.
       cache: { key: [normalized, input.destination, input.locale], ttlHours: 24 * 7 },
     });

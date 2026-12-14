@@ -93,6 +93,14 @@ function Facts({ u }: { u: University }) {
           </ol>
         </div>
       )}
+      <ChipList label={t('universities.boostExams')} items={u.boostExams} />
+      <ChipList label={t('universities.scholarships')} items={u.scholarships} />
+      {u.volunteering && (
+        <div className="flex flex-col gap-1.5">
+          <span className="az-label">{t('universities.volunteering')}</span>
+          <p className="max-w-[70ch] text-[0.95rem]">{u.volunteering}</p>
+        </div>
+      )}
       {u.subjects.length > 0 && (
         <div className="flex flex-col gap-2">
           <span className="az-label">{t('universities.subjects')}</span>
@@ -115,6 +123,22 @@ function Facts({ u }: { u: University }) {
         </div>
       )}
     </>
+  );
+}
+
+function ChipList({ label, items }: { label: string; items: string[] | undefined }) {
+  if (!items?.length) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="az-label">{label}</span>
+      <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+        {items.map((it) => (
+          <li key={it} className="rounded-full border border-line-strong px-2.5 py-0.5 text-sm">
+            {it}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

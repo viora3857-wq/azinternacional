@@ -547,7 +547,10 @@
     "savedTitle": "Tus universidades",
     "savedEmpty": "No sigues ninguna universidad. Busca y haz clic en Seguir.",
     "remove": "Quitar",
-    "keyExams": "Exámenes que más pesan"
+    "keyExams": "Exámenes que más pesan",
+    "boostExams": "Exámenes que fortalecen tu currículo",
+    "volunteering": "Voluntariado",
+    "scholarships": "Becas y ayudas aceptadas"
   },
   "cost": {
     "title": "Costo estimado",

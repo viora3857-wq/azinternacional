@@ -45,6 +45,8 @@ test.describe('Fase 2: boletim, faculdades e custo', () => {
     await first.getByRole('button', { name: 'Acompanhar' }).click();
     await expect(page.getByTestId('probability')).toHaveCount(0);
     await expect(first.getByText('ENEM (peso maior em Matemática)')).toBeVisible();
+    await expect(first.getByText('OBMEP')).toBeVisible();
+    await expect(first.getByText('Auxílio permanência')).toBeVisible();
     await expect(page.getByText('Instituição pública: sem mensalidade.')).toBeVisible();
     await expectAccessible(page);
 

@@ -30,6 +30,12 @@ export const universitySchema = z.object({
   studentProfile: z.string().trim().max(500),
   /** Provas e testes que mais pesam na admissão, do mais ao menos importante. */
   keyExams: z.array(z.string().trim().min(1).max(80)).max(6).default([]),
+  /** Provas, olimpíadas e certificações opcionais que fortalecem o currículo para esta vaga. */
+  boostExams: z.array(z.string().trim().min(1).max(100)).max(6).default([]),
+  /** Trabalho voluntário: se conta e quantas horas costumam ser valorizadas. null = não pesa/desconhecido. */
+  volunteering: z.string().trim().min(1).max(300).nullable().default(null),
+  /** Tipos de bolsa ou auxílio aceitos pela instituição. */
+  scholarships: z.array(z.string().trim().min(1).max(100)).max(8).default([]),
   /** Dificuldade de admissão estimada pela IA, 1 a 10. */
   difficulty: z.number().int().min(1).max(10),
 });

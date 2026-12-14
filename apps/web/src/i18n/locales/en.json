@@ -547,7 +547,10 @@
     "savedTitle": "Your universities",
     "savedEmpty": "No universities followed. Search and click Follow.",
     "remove": "Remove",
-    "keyExams": "Exams that matter most"
+    "keyExams": "Exams that matter most",
+    "boostExams": "Exams that strengthen your profile",
+    "volunteering": "Volunteer work",
+    "scholarships": "Scholarships and aid accepted"
   },
   "cost": {
     "title": "Estimated cost",
