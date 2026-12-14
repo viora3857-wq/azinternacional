@@ -27,6 +27,12 @@ test('aluno gera plano de estudos, marca progresso e abre explicação e slides'
   ).toBeVisible();
   await expect(page.getByText('Conteúdo gerado por inteligência artificial').first()).toBeVisible();
   await expect(page.getByText('0 de 5,5 h · 0%')).toBeVisible();
+  const video = page.getByRole('link', { name: /Videoaula: velocidade média/ });
+  await expect(video).toHaveAttribute(
+    'href',
+    'https://www.youtube.com/results?search_query=velocidade%20m%C3%A9dia%20aula%20ensino%20m%C3%A9dio',
+  );
+  await expect(video).toHaveAttribute('rel', 'noopener noreferrer');
   await expectAccessible(page);
 
   // Progresso: marca a primeira tarefa e o valor persiste após recarregar.

@@ -623,6 +623,15 @@
       "submit": "Generate plan with AI",
       "generating": "Building the plan",
       "wait": "This can take up to 1 minute."
+    },
+    "resources": "Suggested videos and courses",
+    "resourcesNote": "Links open the platform's search, not a specific video. Pick a trustworthy result and check it fits you.",
+    "newTab": "(opens in a new tab)",
+    "provider": {
+      "youtube": "YouTube",
+      "khan_academy": "Khan Academy",
+      "coursera": "Coursera",
+      "edx": "edX"
     }
   }
 }

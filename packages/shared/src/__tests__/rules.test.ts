@@ -123,3 +123,20 @@ describe('mergeReportCards', () => {
     expect(mergeReportCards([c, c])).toEqual({ ok: false, reason: 'too_many_terms' });
   });
 });
+
+describe('indicações de vídeos e cursos', () => {
+  it('monta só links de busca de plataformas aceitas, com o termo codificado', async () => {
+    const { resourceUrl, studyResourceSchema } = await import('../study');
+    expect(resourceUrl({ provider: 'youtube', query: 'leis de newton & atrito' })).toBe(
+      'https://www.youtube.com/results?search_query=leis%20de%20newton%20%26%20atrito',
+    );
+    expect(
+      studyResourceSchema.safeParse({
+        kind: 'video',
+        provider: 'site-qualquer',
+        title: 'x',
+        query: 'y',
+      }).success,
+    ).toBe(false);
+  });
+});

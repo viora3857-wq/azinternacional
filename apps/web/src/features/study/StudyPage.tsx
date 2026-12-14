@@ -1,5 +1,6 @@
 import {
   planProgress,
+  resourceUrl,
   studyPlanRequestSchema,
   taskKey,
   type StudyPlanRecord,
@@ -8,6 +9,9 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BookOpen,
+  ExternalLink,
+  PlayCircle,
+  GraduationCap,
   CalendarRange,
   Plus,
   Presentation,
@@ -446,6 +450,37 @@ function PlanCard({
                     );
                   })}
                 </ul>
+                {w.resources.length > 0 && (
+                  <div className="flex flex-col gap-2 border-t border-line px-4 py-3">
+                    <span className="az-label">{t('study.resources')}</span>
+                    <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                      {w.resources.map((r) => {
+                        const Icon = r.kind === 'video' ? PlayCircle : GraduationCap;
+                        return (
+                          <li key={`${r.provider}|${r.query}`}>
+                            <a
+                              href={resourceUrl(r)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="az-link inline-flex items-start gap-2 text-sm"
+                            >
+                              <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                              <span>
+                                {r.title}{' '}
+                                <span className="text-ink-muted">
+                                  · {t(`study.provider.${r.provider}`)}
+                                </span>
+                                <span className="sr-only"> {t('study.newTab')}</span>
+                              </span>
+                              <ExternalLink className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <p className="text-xs text-ink-muted">{t('study.resourcesNote')}</p>
+                  </div>
+                )}
               </details>
             </li>
           );

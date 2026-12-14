@@ -23,6 +23,32 @@ export const studyTaskSchema = z.object({
 });
 export type StudyTask = z.infer<typeof studyTaskSchema>;
 
+/**
+ * Plataformas aceitas para indicações. A IA NUNCA fornece URL (modelos inventam links);
+ * ela sugere título e termo de busca, e o link é montado aqui para a busca da plataforma.
+ */
+export const RESOURCE_PROVIDERS = ['youtube', 'khan_academy', 'coursera', 'edx'] as const;
+export type ResourceProvider = (typeof RESOURCE_PROVIDERS)[number];
+
+const SEARCH_URLS: Record<ResourceProvider, string> = {
+  youtube: 'https://www.youtube.com/results?search_query=',
+  khan_academy: 'https://pt.khanacademy.org/search?page_search_query=',
+  coursera: 'https://www.coursera.org/search?query=',
+  edx: 'https://www.edx.org/search?q=',
+};
+
+export const studyResourceSchema = z.object({
+  kind: z.enum(['video', 'course']),
+  provider: z.enum(RESOURCE_PROVIDERS),
+  title: text(140),
+  query: text(120),
+});
+export type StudyResource = z.infer<typeof studyResourceSchema>;
+
+export function resourceUrl(r: Pick<StudyResource, 'provider' | 'query'>): string {
+  return SEARCH_URLS[r.provider] + encodeURIComponent(r.query);
+}
+
 /** Formato que a IA deve devolver. Validado antes de qualquer uso ou gravação. */
 export const studyPlanSchema = z.object({
   title: text(120),
@@ -33,6 +59,7 @@ export const studyPlanSchema = z.object({
         week: z.number().int().min(1).max(20),
         focus: text(160),
         tasks: z.array(studyTaskSchema).min(1).max(8),
+        resources: z.array(studyResourceSchema).max(4).default([]),
       }),
     )
     .min(1)

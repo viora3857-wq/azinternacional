@@ -623,6 +623,15 @@
       "submit": "Gerar plano com IA",
       "generating": "Montando o plano",
       "wait": "Isso pode levar até 1 minuto."
+    },
+    "resources": "Vídeos e cursos sugeridos",
+    "resourcesNote": "Os links abrem a busca na plataforma, não um vídeo específico. Escolha um conteúdo confiável e confira se serve para você.",
+    "newTab": "(abre em nova aba)",
+    "provider": {
+      "youtube": "YouTube",
+      "khan_academy": "Khan Academy",
+      "coursera": "Coursera",
+      "edx": "edX"
     }
   }
 }

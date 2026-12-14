@@ -19,7 +19,7 @@ const MAX_PLANS = 20;
 
 const PLAN_INSTRUCTIONS = `Você é um orientador de estudos para estudantes do ensino médio.
 Monte um plano de estudos semanal com base no pedido em <dados>.
-Devolva JSON {"title","summary","weeks":[{"week":1,"focus","tasks":[{"subject","topic","hours","kind"}]}]}.
+Devolva JSON {"title","summary","weeks":[{"week":1,"focus","tasks":[{"subject","topic","hours","kind"}],"resources":[{"kind","provider","title","query"}]}]}.
 Regras:
 - Exatamente o número de semanas pedido ("semanas"), numeradas a partir de 1.
 - A soma de "hours" de cada semana deve ficar perto de "horas_por_semana" (nunca acima).
@@ -27,6 +27,11 @@ Regras:
 - "topic" é um tópico concreto do conteúdo (ex.: "Leis de Newton", "Funções do 2º grau"), não genérico.
 - "kind": "study" (conteúdo novo), "review" (revisão) ou "practice" (exercícios). Intercale revisões.
 - No máximo 6 tarefas por semana. "summary" em 2 a 3 frases explicando a lógica do plano.
+- "resources": 1 a 3 indicações por semana sobre os tópicos dela. "kind": "video" ou "course".
+  "provider": "youtube" (videoaulas), "khan_academy" (aulas e exercícios), "coursera" ou "edx" (cursos).
+  "title": o que o aluno vai encontrar (ex.: "Videoaula: Leis de Newton com exercícios").
+  "query": termo de busca curto e específico no idioma do aluno (ex.: "leis de newton aula ensino médio").
+  NUNCA escreva URLs nem invente nomes de canais ou cursos específicos.
 - Considere o "objetivo" (curso/vestibular) e as "observacoes" quando houver.
 Escreva no idioma indicado em "idioma".`;
 

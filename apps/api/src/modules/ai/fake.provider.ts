@@ -32,6 +32,20 @@ const FIXTURES: Record<string, unknown> = {
           { subject: 'Física', topic: 'Velocidade média', hours: 2, kind: 'study' },
           { subject: 'Matemática', topic: 'Funções do 1º grau', hours: 1.5, kind: 'practice' },
         ],
+        resources: [
+          {
+            kind: 'video',
+            provider: 'youtube',
+            title: 'Videoaula: velocidade média (simulado)',
+            query: 'velocidade média aula ensino médio',
+          },
+          {
+            kind: 'course',
+            provider: 'khan_academy',
+            title: 'Curso: cinemática unidimensional',
+            query: 'cinemática',
+          },
+        ],
       },
       {
         week: 2,
