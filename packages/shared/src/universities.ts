@@ -27,8 +27,10 @@ export const universitySchema = z.object({
     .nullable(),
   tuition: tuitionSchema,
   durationYears: z.number().positive().max(10).nullable(),
-  studentProfile: z.string().trim().max(400),
-  /** Dificuldade base de admissão, 1 a 10. Único dado da IA usado na probabilidade. */
+  studentProfile: z.string().trim().max(500),
+  /** Provas e testes que mais pesam na admissão, do mais ao menos importante. */
+  keyExams: z.array(z.string().trim().min(1).max(80)).max(6).default([]),
+  /** Dificuldade de admissão estimada pela IA, 1 a 10. */
   difficulty: z.number().int().min(1).max(10),
 });
 export type University = z.infer<typeof universitySchema>;

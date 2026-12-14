@@ -6,6 +6,5 @@ export * from './account';
 export * from './consent';
 export * from './reportCard';
 export * from './credentials';
-export * from './probability';
 export * from './universities';
 export * from './cost';

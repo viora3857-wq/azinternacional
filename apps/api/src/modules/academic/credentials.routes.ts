@@ -21,7 +21,7 @@ export const toCredential = (r: Row): CredentialRecord => ({
 });
 export const CREDENTIAL_COLUMNS = `id, kind, score, to_char(taken_on, 'YYYY-MM-DD') as taken_on, created_at`;
 
-/** Credenciais verificáveis (ENEM, TOEFL, IELTS, Cambridge, SAT): base da probabilidade. */
+/** Credenciais verificáveis (ENEM, TOEFL, IELTS, Cambridge, SAT): notas registradas pelo aluno. */
 export function credentialsRouter(deps: AppDeps): Router {
   const r = Router();
   r.use(requireActiveAccount);

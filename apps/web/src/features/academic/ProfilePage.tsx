@@ -20,7 +20,7 @@ import { credentialsKey, savedUniversitiesKey } from '../../lib/academic-queries
 import { formatDate } from '../../lib/format';
 import type { FieldErrors } from '../../lib/validation';
 
-/** Perfil acadêmico: credenciais verificáveis que alimentam a probabilidade de aprovação. */
+/** Perfil acadêmico: credenciais verificáveis registradas pelo aluno. */
 export function ProfilePage() {
   const { t } = useTranslation();
   const qc = useQueryClient();

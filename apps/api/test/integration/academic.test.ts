@@ -116,8 +116,8 @@ describe('boletim', () => {
   });
 });
 
-describe('credenciais e probabilidade', () => {
-  it('sem credencial a probabilidade é ??? (null); com ENEM vira número calculado no servidor', async () => {
+describe('credenciais e faculdades', () => {
+  it('faculdade acompanhada traz provas que mais pesam e não traz chance de aprovação', async () => {
     const c = await activeStudent();
     const search = (
       await c
@@ -125,17 +125,11 @@ describe('credenciais e probabilidade', () => {
         .expect(200)
     ).body;
     const br = search.results.find((u: { destination: string }) => u.destination === 'brazil');
+    expect(br.keyExams.length).toBeGreaterThan(0);
     await c.post('/api/universities/saved', { university: br }).expect(201);
-
-    let saved = (await c.get('/api/universities/saved').expect(200)).body.items;
-    expect(saved[0].probability.percent).toBeNull();
-
-    await c
-      .post('/api/credentials', { kind: 'ENEM', score: 800, takenOn: '2025-11-10' })
-      .expect(201);
-    saved = (await c.get('/api/universities/saved').expect(200)).body.items;
-    expect(saved[0].probability.percent).toBeGreaterThan(0);
-    expect(saved[0].probability.steps.map((s: { key: string }) => s.key)).toContain('required');
+    const saved = (await c.get('/api/universities/saved').expect(200)).body.items;
+    expect(saved[0].university.keyExams).toEqual(br.keyExams);
+    expect(saved[0]).not.toHaveProperty('probability');
   });
 
   it('recusa nota fora da faixa oficial e data futura', async () => {

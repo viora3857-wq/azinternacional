@@ -1,10 +1,8 @@
 import {
-  admissionProbability,
   savedUniversitySchema,
   universitySchema,
   universitySearchResultSchema,
   universitySearchSchema,
-  type CredentialKind,
   type University,
 } from '@az/shared';
 import type express from 'express';
@@ -14,13 +12,14 @@ import type { AppDeps } from '../../deps';
 import { AppError, parseInput } from '../../lib/errors';
 import { authOf, requireActiveAccount } from '../../middleware/auth';
 import type { AiService } from '../ai/ai.service';
-import { CREDENTIAL_COLUMNS, toCredential } from './credentials.routes';
 
 const INSTRUCTIONS = `Você ajuda estudantes do ensino médio a pesquisar faculdades e cursos.
 Com base no pedido em <dados>, devolva JSON {"results": [...]} com até 6 opções reais e relevantes.
 Cada item: {"name","country","city"|null,"course","destination":"brazil"|"abroad","subjects":[matérias principais do curso],
 "cutoff": {"value": número, "exam": "ENEM"|"SAT"|outro} | null, "tuition": {...}, "durationYears": número|null,
-"studentProfile": "perfil de aluno buscado, 1 a 2 frases", "difficulty": inteiro 1 a 10 (dificuldade de admissão)}.
+"studentProfile": "perfil de aluno buscado em 2 a 3 frases, citando as provas e testes que mais influenciam a admissão nessa área e instituição e o que eles avaliam",
+"keyExams": [até 5 provas/testes que mais pesam na admissão, do mais ao menos importante, cada um com o peso ou a etapa quando souber; ex.: "ENEM (peso maior em Matemática)", "Vestibular próprio (Fuvest)", "SAT", "TOEFL", "Redação/essays"],
+"difficulty": inteiro 1 a 10 (dificuldade de admissão)}.
 Regras de "tuition": {"kind":"amount","amount":número,"currency":"BRL"|"USD"|...,"period":"month"|"year"} quando souber o valor;
 {"kind":"free"} para instituição pública gratuita; {"kind":"not_found"} quando não souber. Nunca invente um valor.
 Nota de corte desconhecida: null. Escreva textos no idioma indicado em "idioma".`;
@@ -59,41 +58,25 @@ export function universitiesRouter(
 
   r.get('/saved', async (req, res) => {
     const auth = authOf(req);
-    const { saved, creds } = await deps.db.asUser(auth.userId, async (c) => ({
-      saved: (
-        await c.query<SavedRow>(
-          `select id, data, created_at from public.saved_universities where user_id = $1 order by created_at desc`,
-          [auth.userId],
-        )
-      ).rows,
-      creds: (
-        await c.query<{
-          id: string;
-          kind: CredentialKind;
-          score: string;
-          taken_on: string;
-          created_at: Date;
-        }>(`select ${CREDENTIAL_COLUMNS} from public.credentials where user_id = $1`, [auth.userId])
-      ).rows.map(toCredential),
-    }));
-    // Probabilidade calculada AQUI, por regra determinística; a IA só deu a dificuldade.
+    const saved = await deps.db.asUser(
+      auth.userId,
+      async (c) =>
+        (
+          await c.query<SavedRow>(
+            `select id, data, created_at from public.saved_universities where user_id = $1 order by created_at desc`,
+            [auth.userId],
+          )
+        ).rows,
+    );
     res.json({
       items: saved
         .map((s) => ({ row: s, parsed: universitySchema.safeParse(s.data) }))
         .filter((x) => x.parsed.success)
-        .map(({ row, parsed }) => {
-          const university = parsed.data!;
-          return {
-            id: row.id,
-            university,
-            createdAt: row.created_at.toISOString(),
-            probability: admissionProbability({
-              destination: university.destination,
-              difficulty: university.difficulty,
-              credentials: creds,
-            }),
-          };
-        }),
+        .map(({ row, parsed }) => ({
+          id: row.id,
+          university: parsed.data!,
+          createdAt: row.created_at.toISOString(),
+        })),
     });
   });
 

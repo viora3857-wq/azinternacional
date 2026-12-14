@@ -405,8 +405,8 @@
         "body": "Envío de la foto del boletín, lectura de notas, promedio y puntos fuertes y débiles. La foto se borra tras el análisis."
       },
       {
-        "title": "Universidades y probabilidad",
-        "body": "Carreras, notas de corte, matrículas y una probabilidad de admisión calculada con una regla transparente."
+        "title": "Universidades y costos",
+        "body": "Cursos, notas de corte, matrículas, exámenes que más pesan y cuánto cuesta estudiar."
       },
       {
         "title": "Planes de estudio",
@@ -446,8 +446,8 @@
         "body": "Todo contenido generado por inteligencia artificial viene identificado. Notas de corte y precios aparecen como estimaciones, con aviso para confirmar en la fuente oficial."
       },
       {
-        "title": "Reglas que se pueden comprobar",
-        "body": "La probabilidad de admisión usará solo credenciales verificables (ENEM, TOEFL, IELTS, Cambridge, SAT), con el cálculo explicado en pantalla."
+        "title": "Reglas que puedes verificar",
+        "body": "Promedios, puntos fuertes y costos se calculan con reglas fijas, sin IA, y el cálculo aparece en pantalla."
       }
     ],
     "closingTitle": "¿Tu escuela ya está registrada?",
@@ -503,14 +503,14 @@
   },
   "profile": {
     "title": "Perfil académico",
-    "subtitle": "Registra tus notas en exámenes oficiales. Solo ellas cuentan en el cálculo de la probabilidad de admisión.",
+    "subtitle": "Registra tus notas en exámenes oficiales (ENEM, TOEFL, IELTS, Cambridge, SAT) para seguir tu evolución.",
     "kind": "Examen",
     "score": "Nota",
     "takenOn": "Fecha del examen",
     "add": "Agregar",
     "range": "Rango oficial: {{min}} a {{max}}",
     "emptyTitle": "Ninguna credencial registrada",
-    "emptyBody": "Sin credenciales, la probabilidad de admisión aparece como ???.",
+    "emptyBody": "Aún no hay credenciales registradas.",
     "expiresNote": "TOEFL e IELTS valen 2 años desde la fecha del examen.",
     "verifyNote": "Guarda el comprobante oficial de cada nota: la escuela puede verificarla.",
     "delete": "Eliminar",
@@ -518,7 +518,7 @@
   },
   "universities": {
     "title": "Universidades",
-    "subtitle": "Busca carreras e instituciones en Brasil y en el exterior. Sigue las que te interesan para ver probabilidad de admisión y costo.",
+    "subtitle": "Busca cursos e instituciones en Brasil y en el exterior. Sigue los que te interesan para ver el costo y los exámenes que más pesan.",
     "query": "Carrera o institución",
     "queryHint": "Ej.: ingeniería informática, medicina en la USP",
     "destination": "Dónde",
@@ -547,17 +547,7 @@
     "savedTitle": "Tus universidades",
     "savedEmpty": "No sigues ninguna universidad. Busca y haz clic en Seguir.",
     "remove": "Quitar",
-    "probability": "Probabilidad de admisión",
-    "howCalculated": "Cómo lo calculamos",
-    "explainIntro": "Cálculo con una regla fija, no con IA. La IA solo indica la dificultad de la universidad (1 a 10).",
-    "explainMissing": "Falta la nota del {{kind}}.",
-    "explainMissingLanguage": "Falta un examen de idioma (TOEFL, IELTS o Cambridge).",
-    "explainExpired": "{{kind}} con más de 2 años: no cuenta en el cálculo.",
-    "explainNormalized": "{{kind}}: {{value}}% de la nota máxima.",
-    "explainStrength": "Tu fuerza: {{value}}%.",
-    "explainRequired": "Exigencia de esta universidad: {{value}}%.",
-    "explainResult": "Resultado: {{value}}%.",
-    "goProfile": "Registrar credenciales"
+    "keyExams": "Exámenes que más pesan"
   },
   "cost": {
     "title": "Costo estimado",

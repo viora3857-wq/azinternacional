@@ -1,15 +1,8 @@
-import {
-  COST_HORIZONS,
-  estimateCost,
-  universitySearchSchema,
-  type ProbabilityResult,
-  type University,
-} from '@az/shared';
+import { COST_HORIZONS, estimateCost, universitySearchSchema, type University } from '@az/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookmarkCheck, BookmarkPlus, GraduationCap, Search, Trash2 } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { AiNotice } from '../../components/ui/AiNotice';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
@@ -17,7 +10,6 @@ import { PageTitle } from '../../components/ui/PageTitle';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { EmptyState, ErrorMessage, ErrorState } from '../../components/ui/States';
 import { TextField } from '../../components/ui/TextField';
-import { Tooltip } from '../../components/ui/Tooltip';
 import { currentLocale } from '../../i18n';
 import { savedUniversitiesKey as savedKey } from '../../lib/academic-queries';
 import { api } from '../../lib/api';
@@ -25,7 +17,6 @@ import { api } from '../../lib/api';
 interface SavedItem {
   id: string;
   university: University;
-  probability: ProbabilityResult;
 }
 const TAGS = { pt: 'pt-BR', en: 'en-US', es: 'es' } as const;
 
@@ -86,6 +77,22 @@ function Facts({ u }: { u: University }) {
           </div>
         ))}
       </dl>
+      {u.keyExams.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <span className="az-label">{t('universities.keyExams')}</span>
+          <ol className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+            {u.keyExams.map((ex, i) => (
+              <li
+                key={ex}
+                className="flex items-center gap-1.5 rounded-[var(--radius-ctl)] border-l-2 border-primary bg-surface-2 px-2.5 py-1 text-sm font-semibold"
+              >
+                <span className="az-num text-xs text-ink-muted">{i + 1}</span>
+                {ex}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       {u.subjects.length > 0 && (
         <div className="flex flex-col gap-2">
           <span className="az-label">{t('universities.subjects')}</span>
@@ -122,38 +129,6 @@ function UniHeader({ u }: { u: University }) {
         {[u.city, u.country].filter(Boolean).join(', ')}
       </p>
     </div>
-  );
-}
-
-function ProbabilityExplain({ p }: { p: ProbabilityResult }) {
-  const { t } = useTranslation();
-  const pct = (v: number | undefined) => Math.round((v ?? 0) * 100);
-  return (
-    <span className="flex flex-col gap-1.5">
-      <span>{t('universities.explainIntro')}</span>
-      {p.steps.map((s, i) => {
-        const kind = s.kind ?? '';
-        let text: string;
-        if (s.key === 'missing') {
-          text =
-            s.kind === 'TOEFL'
-              ? t('universities.explainMissingLanguage')
-              : t('universities.explainMissing', { kind });
-        } else if (s.key === 'expired') text = t('universities.explainExpired', { kind });
-        else if (s.key === 'normalized')
-          text = t('universities.explainNormalized', { kind, value: pct(s.value) });
-        else if (s.key === 'strength')
-          text = t('universities.explainStrength', { value: pct(s.value) });
-        else if (s.key === 'required')
-          text = t('universities.explainRequired', { value: pct(s.value) });
-        else text = t('universities.explainResult', { value: s.value });
-        return (
-          <span key={i} className="az-num text-xs">
-            {text}
-          </span>
-        );
-      })}
-    </span>
   );
 }
 
@@ -265,26 +240,7 @@ export function UniversitiesPage() {
                 key={s.id}
                 className="flex flex-col gap-5 rounded-[var(--radius-ctl)] border border-line bg-surface p-5 sm:p-6"
               >
-                <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
-                  <UniHeader u={s.university} />
-                  <div className="flex flex-col items-start gap-1 md:items-end">
-                    <span className="az-label">{t('universities.probability')}</span>
-                    <span
-                      className="font-display text-[2.5rem] leading-none"
-                      data-testid="probability"
-                    >
-                      {s.probability.percent === null ? '???' : `${s.probability.percent}%`}
-                    </span>
-                    <Tooltip label={t('universities.howCalculated')}>
-                      <ProbabilityExplain p={s.probability} />
-                    </Tooltip>
-                    {s.probability.percent === null && (
-                      <Link to="/profile" className="az-link text-sm">
-                        {t('universities.goProfile')}
-                      </Link>
-                    )}
-                  </div>
-                </div>
+                <UniHeader u={s.university} />
                 <Facts u={s.university} />
                 <CostTable u={s.university} />
                 <Button

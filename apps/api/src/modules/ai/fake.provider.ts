@@ -29,6 +29,7 @@ const FIXTURES: Record<string, unknown> = {
         tuition: { kind: 'free' },
         durationYears: 5,
         studentProfile: 'Bom desempenho em matemática e física.',
+        keyExams: ['ENEM (peso maior em Matemática)', 'Vestibular próprio'],
         difficulty: 8,
       },
       {
@@ -42,6 +43,7 @@ const FIXTURES: Record<string, unknown> = {
         tuition: { kind: 'amount', amount: 58000, currency: 'USD', period: 'year' },
         durationYears: 4,
         studentProfile: 'Strong math and English proficiency.',
+        keyExams: ['SAT', 'TOEFL', 'Essays'],
         difficulty: 7,
       },
     ],

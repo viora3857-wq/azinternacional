@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Únicas credenciais usadas no cálculo de probabilidade: todas verificáveis por documento oficial. */
+/** Credenciais aceitas: todas verificáveis por documento oficial. */
 export const CREDENTIAL_KINDS = ['ENEM', 'TOEFL', 'IELTS', 'CAMBRIDGE', 'SAT'] as const;
 export type CredentialKind = (typeof CREDENTIAL_KINDS)[number];
 

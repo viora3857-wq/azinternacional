@@ -405,8 +405,8 @@
         "body": "Upload a photo of the report card, read grades, average, strengths and weaknesses. The photo is deleted after analysis."
       },
       {
-        "title": "Universities and admission odds",
-        "body": "Programs, cut-off scores, tuition and an admission probability calculated by a transparent rule."
+        "title": "Universities and costs",
+        "body": "Courses, cutoff scores, tuition, the exams that matter most and how much it costs to study."
       },
       {
         "title": "Study plans",
@@ -447,7 +447,7 @@
       },
       {
         "title": "Rules you can check",
-        "body": "Admission probability will use only verifiable credentials (ENEM, TOEFL, IELTS, Cambridge, SAT), with the calculation explained on screen."
+        "body": "Averages, strengths and costs are calculated by fixed rules, without AI, and the math is shown on screen."
       }
     ],
     "closingTitle": "Is your school registered?",
@@ -503,14 +503,14 @@
   },
   "profile": {
     "title": "Academic profile",
-    "subtitle": "Record your official exam scores. Only these count toward admission odds.",
+    "subtitle": "Record your official exam scores (ENEM, TOEFL, IELTS, Cambridge, SAT) to track your progress.",
     "kind": "Exam",
     "score": "Score",
     "takenOn": "Exam date",
     "add": "Add",
     "range": "Official range: {{min}} to {{max}}",
     "emptyTitle": "No credentials recorded",
-    "emptyBody": "Without credentials, admission odds show as ???.",
+    "emptyBody": "No credentials recorded yet.",
     "expiresNote": "TOEFL and IELTS are valid for 2 years from the exam date.",
     "verifyNote": "Keep the official proof of each score: your school may check it.",
     "delete": "Delete",
@@ -518,7 +518,7 @@
   },
   "universities": {
     "title": "Universities",
-    "subtitle": "Search programs and institutions in Brazil and abroad. Follow the ones you like to see admission odds and cost.",
+    "subtitle": "Search courses and institutions in Brazil and abroad. Follow the ones you like to see cost and the exams that matter most.",
     "query": "Program or institution",
     "queryHint": "E.g. computer engineering, medicine at USP",
     "destination": "Where",
@@ -547,17 +547,7 @@
     "savedTitle": "Your universities",
     "savedEmpty": "No universities followed. Search and click Follow.",
     "remove": "Remove",
-    "probability": "Admission odds",
-    "howCalculated": "How we calculate",
-    "explainIntro": "Calculated by a fixed rule, not by AI. AI only provides the university difficulty (1 to 10).",
-    "explainMissing": "Missing {{kind}} score.",
-    "explainMissingLanguage": "Missing a language exam (TOEFL, IELTS or Cambridge).",
-    "explainExpired": "{{kind}} older than 2 years: not counted.",
-    "explainNormalized": "{{kind}}: {{value}}% of the maximum score.",
-    "explainStrength": "Your strength: {{value}}%.",
-    "explainRequired": "This university requires: {{value}}%.",
-    "explainResult": "Result: {{value}}%.",
-    "goProfile": "Record credentials"
+    "keyExams": "Exams that matter most"
   },
   "cost": {
     "title": "Estimated cost",

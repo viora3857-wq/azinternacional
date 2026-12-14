@@ -405,8 +405,8 @@
         "body": "Envio da foto do boletim, leitura das notas, média e pontos fortes e fracos. A foto é apagada após a análise."
       },
       {
-        "title": "Faculdades e probabilidade",
-        "body": "Cursos, notas de corte, mensalidades e uma probabilidade de aprovação calculada por regra transparente."
+        "title": "Faculdades e custos",
+        "body": "Cursos, notas de corte, mensalidades, provas que mais pesam e quanto custa estudar."
       },
       {
         "title": "Planos de estudo",
@@ -447,7 +447,7 @@
       },
       {
         "title": "Regras que dá para conferir",
-        "body": "A probabilidade de aprovação vai usar só credenciais verificáveis (ENEM, TOEFL, IELTS, Cambridge, SAT), com o cálculo explicado na tela."
+        "body": "Médias, pontos fortes e custos são calculados por regras fixas, sem IA, e o cálculo aparece na tela."
       }
     ],
     "closingTitle": "Sua escola já está cadastrada?",
@@ -503,14 +503,14 @@
   },
   "profile": {
     "title": "Perfil acadêmico",
-    "subtitle": "Registre suas notas em exames oficiais. Só elas entram no cálculo da chance de aprovação.",
+    "subtitle": "Registre suas notas em exames oficiais (ENEM, TOEFL, IELTS, Cambridge, SAT) para acompanhar sua evolução.",
     "kind": "Exame",
     "score": "Nota",
     "takenOn": "Data do exame",
     "add": "Adicionar",
     "range": "Faixa oficial: {{min}} a {{max}}",
     "emptyTitle": "Nenhuma credencial registrada",
-    "emptyBody": "Sem credenciais, a chance de aprovação aparece como ???.",
+    "emptyBody": "Nenhuma credencial registrada ainda.",
     "expiresNote": "TOEFL e IELTS valem 2 anos a partir da data do exame.",
     "verifyNote": "Guarde o comprovante oficial de cada nota: ela pode ser conferida pela escola.",
     "delete": "Excluir",
@@ -518,7 +518,7 @@
   },
   "universities": {
     "title": "Faculdades",
-    "subtitle": "Pesquise cursos e instituições no Brasil e no exterior. Acompanhe as que interessam para ver chance de aprovação e custo.",
+    "subtitle": "Pesquise cursos e instituições no Brasil e no exterior. Acompanhe as que interessam para ver custo e as provas que mais pesam.",
     "query": "Curso ou instituição",
     "queryHint": "Ex.: engenharia de computação, medicina na USP",
     "destination": "Onde",
@@ -547,17 +547,7 @@
     "savedTitle": "Suas faculdades",
     "savedEmpty": "Nenhuma faculdade acompanhada. Pesquise e clique em Acompanhar.",
     "remove": "Remover",
-    "probability": "Chance de aprovação",
-    "howCalculated": "Como calculamos",
-    "explainIntro": "Cálculo por regra fixa, não por IA. A IA informa só a dificuldade da faculdade (1 a 10).",
-    "explainMissing": "Falta nota do {{kind}}.",
-    "explainMissingLanguage": "Falta exame de idioma (TOEFL, IELTS ou Cambridge).",
-    "explainExpired": "{{kind}} com mais de 2 anos: não entra no cálculo.",
-    "explainNormalized": "{{kind}}: {{value}}% da nota máxima.",
-    "explainStrength": "Sua força: {{value}}%.",
-    "explainRequired": "Exigência desta faculdade: {{value}}%.",
-    "explainResult": "Resultado: {{value}}%.",
-    "goProfile": "Registrar credenciais"
+    "keyExams": "Provas que mais pesam"
   },
   "cost": {
     "title": "Custo estimado",

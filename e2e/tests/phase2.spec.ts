@@ -4,8 +4,8 @@ import { expectAccessible, onboard, registerAndConfirm, uniqueEmail } from './he
 
 const PHOTO = fileURLToPath(new URL('../fixtures/boletim.png', import.meta.url));
 
-test.describe('Fase 2: boletim, faculdades, probabilidade e custo', () => {
-  test('aluno envia boletim, acompanha faculdade e vê chance e custo', async ({
+test.describe('Fase 2: boletim, faculdades e custo', () => {
+  test('aluno envia boletim, acompanha faculdade e vê provas e custo', async ({
     page,
     request,
   }) => {
@@ -43,25 +43,20 @@ test.describe('Fase 2: boletim, faculdades, probabilidade e custo', () => {
     await expect(first).toBeVisible();
     await expect(first.getByText('Faculdade de graça')).toBeVisible();
     await first.getByRole('button', { name: 'Acompanhar' }).click();
-    await expect(page.getByTestId('probability')).toHaveText('???');
+    await expect(page.getByTestId('probability')).toHaveCount(0);
+    await expect(first.getByText('ENEM (peso maior em Matemática)')).toBeVisible();
     await expect(page.getByText('Instituição pública: sem mensalidade.')).toBeVisible();
     await expectAccessible(page);
 
-    // Tooltip explica o cálculo.
-    await page.getByRole('button', { name: 'Como calculamos' }).focus();
-    await expect(page.getByRole('tooltip')).toContainText('Falta nota do ENEM');
-
-    // 4. Registra ENEM no Perfil acadêmico; a chance vira número calculado no servidor.
-    await page.getByRole('link', { name: 'Registrar credenciais' }).click();
+    // 4. Perfil acadêmico: registra credencial.
+    await page.getByRole('link', { name: 'Perfil acadêmico' }).first().click();
     await expect(page.getByRole('heading', { name: 'Perfil acadêmico', level: 1 })).toBeVisible();
     await page.getByLabel('Nota', { exact: true }).fill('820');
     await page.getByLabel('Data do exame').fill('2025-11-10');
     await page.getByRole('button', { name: 'Adicionar' }).click();
     await expect(page.getByText('Credencial adicionada.')).toBeVisible();
     await expectAccessible(page);
-
     await page.getByRole('link', { name: 'Faculdades' }).first().click();
-    await expect(page.getByTestId('probability')).toHaveText(/^\d{1,2}%$/);
 
     // 5. Faculdade paga no exterior: calculadora de custo em 4 horizontes.
     await page.getByLabel('Curso ou instituição').fill('computer science');
