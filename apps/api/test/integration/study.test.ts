@@ -153,6 +153,17 @@ describe('explicação em streaming', () => {
     expect(again.end).toBe('done:{}');
   });
 
+  it('texto cortado pelo limite de tokens não é dado como pronto nem vai ao cache', async () => {
+    const c = await activeStudent();
+    const topic = { subject: 'Matemática', topic: `Funções do 2º grau ${Date.now()}` };
+    ctx.ai!.streamQueue.push(['x'.repeat(200), '[finish:length]']);
+    const first = readSse((await c.post('/api/study/explain', topic).expect(200)).text);
+    expect(first.end).toBe('error:{"code":"AI_FAILED"}');
+    const again = readSse((await c.post('/api/study/explain', topic).expect(200)).text);
+    expect(again.end).toBe('done:{}');
+    expect(again.text).toContain('## Ideia central');
+  });
+
   it('exige login', async () => {
     const { client } = await import('./helpers');
     await client(ctx.app).post('/api/study/explain', { subject: 'a', topic: 'b' }).expect(401);

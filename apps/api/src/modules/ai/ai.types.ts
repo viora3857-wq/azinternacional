@@ -37,6 +37,8 @@ export interface StreamChunk {
   delta?: string;
   /** Tokens totais, quando o provedor informa (normalmente no último pedaço). */
   totalTokens?: number;
+  /** Motivo do fim ("stop", "length"...). "length" = cortado pelo limite: texto incompleto. */
+  finish?: string;
 }
 
 export interface StreamingAiProvider extends AiProvider {

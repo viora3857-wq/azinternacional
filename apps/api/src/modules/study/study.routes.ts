@@ -265,7 +265,7 @@ export function studyRouter(deps: AppDeps, ai: AiService, aiLimit: express.Reque
       instructions: SLIDES_INSTRUCTIONS,
       data: { materia: input.subject, topico: input.topic, idioma: locale },
       schema: slidesSchema,
-      maxTokens: 2500,
+      maxTokens: 4000,
       // Tópico escolar genérico, sem dado pessoal: compartilhado entre alunos por 30 dias.
       cache: { key: topicCacheKey(input.subject, input.topic, locale), ttlHours: 24 * 30 },
     });
@@ -303,8 +303,13 @@ export function studyRouter(deps: AppDeps, ai: AiService, aiLimit: express.Reque
         task: 'explain',
         instructions: EXPLAIN_INSTRUCTIONS,
         data: { materia: input.subject, topico: input.topic, idioma: locale },
-        maxTokens: 1200,
-        cache: { key: topicCacheKey(input.subject, input.topic, locale), ttlHours: 24 * 30 },
+        // Folga para modelos que raciocinam antes de responder (o raciocínio conta no limite).
+        maxTokens: 4000,
+        // "v2": ignora explicações cortadas que entraram no cache antes da checagem de corte.
+        cache: {
+          key: ['v2', ...topicCacheKey(input.subject, input.topic, locale)],
+          ttlHours: 24 * 30,
+        },
         signal: abort.signal,
         onDelta: (d) => {
           start();

@@ -240,6 +240,7 @@ export class AiService {
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
         let text = '';
         let reported = 0;
+        let finish: string | undefined;
         try {
           for await (const chunk of provider.stream({
             model,
@@ -248,6 +249,7 @@ export class AiService {
             signal: o.signal,
           })) {
             if (chunk.totalTokens) reported = chunk.totalTokens;
+            if (chunk.finish) finish = chunk.finish;
             if (!chunk.delta) continue;
             const room = EXPLANATION_MAX_CHARS - text.length;
             if (room <= 0) break;
@@ -278,6 +280,15 @@ export class AiService {
           continue;
         }
         tokens += reported || Math.ceil((promptChars + text.length) / 4);
+        // Cortado pelo limite de tokens: texto incompleto nunca é dado como pronto nem vai ao cache.
+        if (finish === 'length') {
+          logger.warn(
+            { task: o.task, attempt, reason: 'cortado pelo limite' },
+            'IA: tentativa falhou',
+          );
+          if (text) throw new AppError('AI_FAILED', { status: 502 });
+          continue;
+        }
         if (text.trim().length < MIN_EXPLANATION_CHARS) {
           if (text) throw new AppError('AI_FAILED', { status: 502 });
           logger.warn({ task: o.task, attempt, reason: 'resposta vazia' }, 'IA: tentativa falhou');

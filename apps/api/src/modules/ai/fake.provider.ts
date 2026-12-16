@@ -133,7 +133,11 @@ export class FakeAiProvider implements StreamingAiProvider {
   async *stream(req: CompletionRequest): AsyncIterable<StreamChunk> {
     this.calls.push(req);
     const parts = this.streamQueue.shift() ?? EXPLANATION.match(/[\s\S]{1,40}/g) ?? [];
-    for (const delta of parts) yield { delta };
+    for (const delta of parts) {
+      // "[finish:length]" simula o provedor cortando a resposta pelo limite.
+      if (delta.startsWith('[finish:')) yield { finish: delta.slice(8, -1) };
+      else yield { delta };
+    }
     yield { totalTokens: 400 };
   }
 }

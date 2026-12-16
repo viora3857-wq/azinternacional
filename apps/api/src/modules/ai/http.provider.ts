@@ -62,10 +62,13 @@ export class HttpAiProvider implements StreamingAiProvider {
     if (!res.ok) throw new AiProviderError('retryable', `HTTP ${res.status}`);
 
     const body = (await res.json().catch(() => null)) as {
-      choices?: { message?: { content?: unknown } }[];
+      choices?: { message?: { content?: unknown }; finish_reason?: unknown }[];
       usage?: { total_tokens?: unknown };
     } | null;
     const content = body?.choices?.[0]?.message?.content;
+    if (body?.choices?.[0]?.finish_reason === 'length') {
+      throw new AiProviderError('retryable', 'resposta cortada pelo limite de tokens');
+    }
     if (typeof content !== 'string' || !content.trim()) {
       throw new AiProviderError('retryable', 'resposta vazia');
     }
@@ -130,7 +133,7 @@ export function parseSseLine(line: string): StreamChunk | 'done' | null {
   const payload = line.slice(5).trim();
   if (payload === '[DONE]') return 'done';
   let body: {
-    choices?: { delta?: { content?: unknown } }[];
+    choices?: { delta?: { content?: unknown }; finish_reason?: unknown }[];
     usage?: { total_tokens?: unknown };
     error?: unknown;
   };
@@ -144,5 +147,7 @@ export function parseSseLine(line: string): StreamChunk | 'done' | null {
   const delta = body.choices?.[0]?.delta?.content;
   if (typeof delta === 'string' && delta) out.delta = delta;
   if (typeof body.usage?.total_tokens === 'number') out.totalTokens = body.usage.total_tokens;
-  return out.delta || out.totalTokens ? out : null;
+  const finish = body.choices?.[0]?.finish_reason;
+  if (typeof finish === 'string' && finish) out.finish = finish;
+  return out.delta || out.totalTokens || out.finish ? out : null;
 }

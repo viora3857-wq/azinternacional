@@ -94,6 +94,9 @@ describe('parseSseLine', () => {
       totalTokens: 42,
     });
     expect(parseSseLine('data: [DONE]')).toBe('done');
+    expect(parseSseLine('data: {"choices":[{"delta":{},"finish_reason":"length"}]}')).toEqual({
+      finish: 'length',
+    });
     expect(parseSseLine(': OPENROUTER PROCESSING')).toBeNull();
     expect(parseSseLine('data: {"choices":[{"delta":{}}]}')).toBeNull();
     expect(() => parseSseLine('data: {"error":{"message":"x"}}')).toThrow();
