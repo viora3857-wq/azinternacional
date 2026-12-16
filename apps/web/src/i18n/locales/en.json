@@ -46,7 +46,9 @@
     "study": "Study plan",
     "studyShort": "Study",
     "profileShort": "Profile",
-    "settingsShort": "Account"
+    "settingsShort": "Account",
+    "exams": "Exams",
+    "examsShort": "Exams"
   },
   "errors": {
     "title": "Something went wrong",
@@ -634,5 +636,56 @@
     "pendingTitle": "Building your plan",
     "pendingBody": "AI is building the plan. With free models this can take a few minutes. You can leave this page: the plan shows up here when it is ready.",
     "failedTitle": "This plan could not be generated"
+  },
+  "exams": {
+    "title": "Exams",
+    "subtitle": "Generate exams by subject and topic. Multiple-choice is graded instantly; open questions are graded by AI with a score and comments.",
+    "newTitle": "New exam",
+    "newBody": "Choose subject, topic, difficulty and how many questions you want. The exam is ready in a few seconds.",
+    "new": "New exam",
+    "emptyTitle": "No exams yet",
+    "emptyBody": "Generate your first one to practice and track your progress by subject.",
+    "list": "Your exams",
+    "delete": "Delete",
+    "pendingTitle": "Generating the exam…",
+    "pendingBody": "You can leave this page; the exam shows up here when it's ready.",
+    "failedTitle": "Couldn't generate this exam",
+    "gradeFailed": "Grading failed. Your answers were saved; submit again.",
+    "question": "Question {{n}}",
+    "open": "open-ended",
+    "submit": "Submit exam",
+    "submitAnyway": "Submit anyway",
+    "blankWarning_one": "{{count}} question is blank. It scores zero.",
+    "blankWarning_other": "{{count}} questions are blank. They score zero.",
+    "grading": "Grading open questions with AI…",
+    "score": "Score {{score}}",
+    "qScore": "{{score}}/10",
+    "byAi": "graded by AI",
+    "review": "See grading and answer key",
+    "correct": "correct option",
+    "yourAnswer": "Your answer",
+    "blank": "Blank",
+    "expected": "What was expected",
+    "progress": "Progress by subject",
+    "count_one": "{{count}} exam",
+    "count_other": "{{count}} exams",
+    "average": "Average in {{subject}}",
+    "avgValue": "Average {{score}}",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "form": {
+      "subject": "Subject",
+      "topic": "Topic",
+      "topicHint": "E.g.: Newton's laws, Quadratic functions",
+      "mcCount": "Multiple-choice questions (0 to 10)",
+      "openCount": "Open questions (0 to 5)",
+      "difficulty": "Difficulty",
+      "submit": "Generate exam",
+      "required": "Fill in this field.",
+      "countError": "Use 0 to 10 multiple-choice and 0 to 5 open questions, with at least 1 question."
+    }
   }
 }

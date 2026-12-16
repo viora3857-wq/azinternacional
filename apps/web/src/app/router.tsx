@@ -109,6 +109,13 @@ export const router = createBrowserRouter([
               })),
           },
           {
+            path: '/exams',
+            lazy: () =>
+              import('../features/exams/ExamsPage').then((m) => ({
+                Component: m.ExamsPage,
+              })),
+          },
+          {
             path: '/profile',
             lazy: () =>
               import('../features/academic/ProfilePage').then((m) => ({

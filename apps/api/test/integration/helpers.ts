@@ -82,6 +82,7 @@ export function client(app: Express) {
         .patch(path)
         .set('Origin', ORIGIN)
         .send(body ?? {}),
+    delete: (path: string) => agent.delete(path).set('Origin', ORIGIN),
   };
 }
 

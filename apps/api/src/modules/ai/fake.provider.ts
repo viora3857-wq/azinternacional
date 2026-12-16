@@ -61,6 +61,40 @@ const FIXTURES: Record<string, unknown> = {
       { title: 'Erros comuns', bullets: ['Esquecer de converter unidades.'] },
     ],
   },
+  exam: {
+    title: 'Prova simulada: velocidade média',
+    questions: [
+      {
+        type: 'mc',
+        prompt: 'Um carro anda 100 km em 2 h. Qual a velocidade média? (simulado)',
+        options: ['25 km/h', '50 km/h', '100 km/h', '200 km/h'],
+        answer: 1,
+        explanation: 'v = Δs / Δt = 100 / 2 = 50 km/h.',
+      },
+      {
+        type: 'mc',
+        prompt: 'Qual a unidade de velocidade no SI? (simulado)',
+        options: ['km/h', 'm/s', 'm/s²', 'N'],
+        answer: 1,
+        explanation: 'No SI, velocidade é medida em metros por segundo.',
+      },
+      {
+        type: 'open',
+        prompt: 'Explique a diferença entre velocidade média e instantânea. (simulado)',
+        rubric: 'Média: deslocamento total / tempo total. Instantânea: velocidade em um instante.',
+      },
+    ],
+  },
+  exam_grading: {
+    grades: [
+      {
+        index: 2,
+        score: 7,
+        feedback: 'Correção simulada: explicou a média, mas faltou a instantânea.',
+        improvements: ['Defina velocidade instantânea.'],
+      },
+    ],
+  },
   report_card: {
     readable: true,
     scaleMax: 10,

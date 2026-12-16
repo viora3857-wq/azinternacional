@@ -46,7 +46,9 @@
     "study": "Plano de estudos",
     "studyShort": "Estudos",
     "profileShort": "Perfil",
-    "settingsShort": "Conta"
+    "settingsShort": "Conta",
+    "exams": "Provas",
+    "examsShort": "Provas"
   },
   "errors": {
     "title": "Algo deu errado",
@@ -634,5 +636,56 @@
     "pendingTitle": "Montando seu plano",
     "pendingBody": "A IA está montando o plano. Com modelos gratuitos isso pode levar alguns minutos. Pode sair desta página: o plano aparece aqui quando ficar pronto.",
     "failedTitle": "Não foi possível gerar este plano"
+  },
+  "exams": {
+    "title": "Provas",
+    "subtitle": "Gere provas por matéria e tema. As objetivas são corrigidas na hora; as dissertativas, pela IA, com nota e comentários.",
+    "newTitle": "Nova prova",
+    "newBody": "Escolha matéria, tema, dificuldade e quantas questões quer. A prova fica pronta em alguns segundos.",
+    "new": "Nova prova",
+    "emptyTitle": "Nenhuma prova ainda",
+    "emptyBody": "Gere a primeira para treinar e acompanhar sua evolução por matéria.",
+    "list": "Suas provas",
+    "delete": "Apagar",
+    "pendingTitle": "Gerando a prova…",
+    "pendingBody": "Pode sair desta página; a prova aparece aqui quando ficar pronta.",
+    "failedTitle": "Não foi possível gerar esta prova",
+    "gradeFailed": "A correção falhou. Suas respostas foram guardadas; envie de novo.",
+    "question": "Questão {{n}}",
+    "open": "dissertativa",
+    "submit": "Entregar prova",
+    "submitAnyway": "Entregar mesmo assim",
+    "blankWarning_one": "Há {{count}} questão em branco. Ela vale zero.",
+    "blankWarning_other": "Há {{count}} questões em branco. Elas valem zero.",
+    "grading": "Corrigindo as dissertativas com IA…",
+    "score": "Nota {{score}}",
+    "qScore": "{{score}}/10",
+    "byAi": "corrigida por IA",
+    "review": "Ver correção e gabarito",
+    "correct": "alternativa correta",
+    "yourAnswer": "Sua resposta",
+    "blank": "Em branco",
+    "expected": "O que era esperado",
+    "progress": "Evolução por matéria",
+    "count_one": "{{count}} prova",
+    "count_other": "{{count}} provas",
+    "average": "Média em {{subject}}",
+    "avgValue": "Média {{score}}",
+    "difficulty": {
+      "easy": "Fácil",
+      "medium": "Média",
+      "hard": "Difícil"
+    },
+    "form": {
+      "subject": "Matéria",
+      "topic": "Tema",
+      "topicHint": "Ex.: Leis de Newton, Funções do 2º grau",
+      "mcCount": "Questões objetivas (0 a 10)",
+      "openCount": "Questões dissertativas (0 a 5)",
+      "difficulty": "Dificuldade",
+      "submit": "Gerar prova",
+      "required": "Preencha este campo.",
+      "countError": "Use de 0 a 10 objetivas e de 0 a 5 dissertativas, com pelo menos 1 questão."
+    }
   }
 }

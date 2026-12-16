@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeReportCard, estimateCost, reportCardSaveSchema, universitySchema } from '../index';
+import {
+  averagesBySubject,
+  examRequestSchema,
+  finalizeResult,
+  generatedExamSchema,
+  gradeMultipleChoice,
+  normalizeExamDraft,
+  normalizeGradingDraft,
+  publicQuestions,
+} from '../index';
 
 describe('calculadora de custo (sem IA)', () => {
   it('mensalidade em reais', () => {
@@ -185,5 +195,87 @@ describe('normalizeStudyPlanDraft', () => {
     const { normalizeStudyPlanDraft, studyPlanSchema } = await import('../study');
     expect(studyPlanSchema.safeParse(normalizeStudyPlanDraft({ title: 'x' })).success).toBe(false);
     expect(studyPlanSchema.safeParse(normalizeStudyPlanDraft('lixo')).success).toBe(false);
+  });
+});
+
+describe('provas', () => {
+  const exam = {
+    title: 't',
+    questions: [
+      {
+        type: 'mc' as const,
+        prompt: 'p',
+        options: ['a', 'b', 'c', 'd'],
+        answer: 2,
+        explanation: 'e',
+      },
+      { type: 'open' as const, prompt: 'p', rubric: 'r' },
+    ],
+  };
+
+  it('corrige objetivas e deixa dissertativas para a IA', () => {
+    const parts = gradeMultipleChoice(exam, [2, 'texto']);
+    expect(parts[0]!.score).toBe(10);
+    expect(parts[1]).toBeNull();
+    expect(gradeMultipleChoice(exam, [null, null])[0]!.score).toBe(0);
+    expect(() => finalizeResult(parts)).toThrow();
+    parts[1] = { score: 5, feedback: '', improvements: [], byAi: true };
+    expect(finalizeResult(parts).score).toBe(7.5);
+  });
+
+  it('esconde gabarito, explicação e critérios antes da entrega', () => {
+    const pub = JSON.stringify(publicQuestions(exam));
+    expect(pub).not.toContain('answer');
+    expect(pub).not.toContain('explanation');
+    expect(pub).not.toContain('rubric');
+  });
+
+  it('normaliza letra da alternativa e tipo, sem inventar conteúdo', () => {
+    const n = normalizeExamDraft({
+      title: 'x',
+      questions: [
+        {
+          type: 'multiple_choice',
+          prompt: 'p',
+          options: ['a', 'b', 'c', 'd'],
+          answer: 'C',
+          explanation: 'e',
+        },
+        { type: 'mc', prompt: 'p', options: ['a', 'b'], answer: 'Z', explanation: 'e' },
+      ],
+    });
+    const parsed = generatedExamSchema.safeParse(n);
+    expect(parsed.success).toBe(false);
+    const first = (n as { questions: { answer: number }[] }).questions[0]!;
+    expect(first.answer).toBe(2);
+    expect(
+      examRequestSchema.safeParse({
+        subject: 'a',
+        topic: 'b',
+        difficulty: 'easy',
+        mcCount: 0,
+        openCount: 0,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('limita a nota da correção a 0-10', () => {
+    const g = normalizeGradingDraft({ grades: [{ index: 0, score: 15, feedback: 'ok' }] }) as {
+      grades: { score: number }[];
+    };
+    expect(g.grades[0]!.score).toBe(10);
+  });
+
+  it('calcula média por matéria', () => {
+    expect(
+      averagesBySubject([
+        { subject: 'Física', score: 6 },
+        { subject: 'física ', score: 9 },
+        { subject: 'Química', score: 7 },
+      ]),
+    ).toEqual([
+      { subject: 'Física', average: 7.5, count: 2 },
+      { subject: 'Química', average: 7, count: 1 },
+    ]);
   });
 });

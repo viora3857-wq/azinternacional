@@ -46,7 +46,9 @@
     "study": "Plan de estudios",
     "studyShort": "Estudios",
     "profileShort": "Perfil",
-    "settingsShort": "Cuenta"
+    "settingsShort": "Cuenta",
+    "exams": "Exámenes",
+    "examsShort": "Exámenes"
   },
   "errors": {
     "title": "Algo salió mal",
@@ -634,5 +636,56 @@
     "pendingTitle": "Armando tu plan",
     "pendingBody": "La IA está armando el plan. Con modelos gratuitos puede tardar algunos minutos. Puedes salir de esta página: el plan aparece aquí cuando esté listo.",
     "failedTitle": "No fue posible generar este plan"
+  },
+  "exams": {
+    "title": "Exámenes",
+    "subtitle": "Genera exámenes por materia y tema. Las preguntas de opción múltiple se corrigen al instante; las abiertas, por IA, con nota y comentarios.",
+    "newTitle": "Nuevo examen",
+    "newBody": "Elige materia, tema, dificultad y cuántas preguntas quieres. El examen está listo en unos segundos.",
+    "new": "Nuevo examen",
+    "emptyTitle": "Aún no hay exámenes",
+    "emptyBody": "Genera el primero para practicar y seguir tu evolución por materia.",
+    "list": "Tus exámenes",
+    "delete": "Borrar",
+    "pendingTitle": "Generando el examen…",
+    "pendingBody": "Puedes salir de esta página; el examen aparece aquí cuando esté listo.",
+    "failedTitle": "No se pudo generar este examen",
+    "gradeFailed": "La corrección falló. Tus respuestas se guardaron; envía de nuevo.",
+    "question": "Pregunta {{n}}",
+    "open": "abierta",
+    "submit": "Entregar examen",
+    "submitAnyway": "Entregar de todos modos",
+    "blankWarning_one": "Hay {{count}} pregunta en blanco. Vale cero.",
+    "blankWarning_other": "Hay {{count}} preguntas en blanco. Valen cero.",
+    "grading": "Corrigiendo las preguntas abiertas con IA…",
+    "score": "Nota {{score}}",
+    "qScore": "{{score}}/10",
+    "byAi": "corregida por IA",
+    "review": "Ver corrección y respuestas",
+    "correct": "opción correcta",
+    "yourAnswer": "Tu respuesta",
+    "blank": "En blanco",
+    "expected": "Lo que se esperaba",
+    "progress": "Evolución por materia",
+    "count_one": "{{count}} examen",
+    "count_other": "{{count}} exámenes",
+    "average": "Promedio en {{subject}}",
+    "avgValue": "Promedio {{score}}",
+    "difficulty": {
+      "easy": "Fácil",
+      "medium": "Media",
+      "hard": "Difícil"
+    },
+    "form": {
+      "subject": "Materia",
+      "topic": "Tema",
+      "topicHint": "Ej.: Leyes de Newton, Funciones cuadráticas",
+      "mcCount": "Preguntas de opción múltiple (0 a 10)",
+      "openCount": "Preguntas abiertas (0 a 5)",
+      "difficulty": "Dificultad",
+      "submit": "Generar examen",
+      "required": "Completa este campo.",
+      "countError": "Usa de 0 a 10 de opción múltiple y de 0 a 5 abiertas, con al menos 1 pregunta."
+    }
   }
 }

@@ -2,6 +2,7 @@ import type { Me } from '@az/shared';
 import {
   Award,
   CalendarRange,
+  ClipboardCheck,
   FileImage,
   GraduationCap,
   LayoutDashboard,
@@ -39,6 +40,7 @@ export function AppShell({ me }: { me: Me }) {
           short: t('nav.studyShort'),
           icon: CalendarRange,
         },
+        { to: '/exams', label: t('nav.exams'), short: t('nav.examsShort'), icon: ClipboardCheck },
         { to: '/profile', label: t('nav.profile'), short: t('nav.profileShort'), icon: Award },
       ],
     },
@@ -136,13 +138,13 @@ export function AppShell({ me }: { me: Me }) {
         aria-label={t('nav.main')}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-7">
           {links.map(({ to, label, short, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
                 className={({ isActive }) =>
-                  `flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.6875rem] leading-tight font-semibold ${
+                  `flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.625rem] leading-tight font-semibold ${
                     isActive
                       ? 'text-primary shadow-[inset_0_2px_0_var(--az-primary)]'
                       : 'text-ink-muted'

@@ -9,3 +9,4 @@ export * from './credentials';
 export * from './universities';
 export * from './cost';
 export * from './study';
+export * from './exams';
