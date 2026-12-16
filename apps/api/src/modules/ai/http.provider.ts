@@ -32,10 +32,11 @@ export class HttpAiProvider implements StreamingAiProvider {
   }
 
   /** Parâmetros para limitar o "raciocínio" interno, que gasta o limite de tokens. */
-  private get reasoningParams(): Record<string, unknown> {
+  private reasoningParams(model: string): Record<string, unknown> {
     if (this.isOpenRouter) return { reasoning: { effort: 'low', exclude: true } };
-    // Gemini 2.5 Flash/Flash-Lite: "none" desliga o raciocínio (orçamento 0).
-    if (this.isGemini) return { reasoning_effort: 'none' };
+    // Gemini 2.5: "none" desliga o raciocínio. Gemini 3+: nem todo modelo aceita "none";
+    // "low" é aceito por todos e mantém o raciocínio curto.
+    if (this.isGemini) return { reasoning_effort: model.includes('2.5') ? 'none' : 'low' };
     return {};
   }
 
@@ -60,7 +61,7 @@ export class HttpAiProvider implements StreamingAiProvider {
           response_format: { type: 'json_object' },
           // Modelos que "pensam" podem gastar todo o limite no raciocínio e devolver
           // resposta vazia. No OpenRouter, pede raciocínio curto e fora da resposta.
-          ...this.reasoningParams,
+          ...this.reasoningParams(req.model),
         }),
         signal: AbortSignal.timeout(this.opts.timeoutMs),
       });
@@ -113,7 +114,7 @@ export class HttpAiProvider implements StreamingAiProvider {
           ...(this.isOpenRouter
             ? { usage: { include: true } }
             : { stream_options: { include_usage: true } }),
-          ...this.reasoningParams,
+          ...this.reasoningParams(req.model),
         }),
         signal: AbortSignal.any(signals),
       });
