@@ -27,6 +27,18 @@ export class HttpAiProvider implements StreamingAiProvider {
     return this.opts.baseUrl.includes('openrouter.ai');
   }
 
+  private get isGemini(): boolean {
+    return this.opts.baseUrl.includes('generativelanguage.googleapis.com');
+  }
+
+  /** Parâmetros para limitar o "raciocínio" interno, que gasta o limite de tokens. */
+  private get reasoningParams(): Record<string, unknown> {
+    if (this.isOpenRouter) return { reasoning: { effort: 'low', exclude: true } };
+    // Gemini 2.5 Flash/Flash-Lite: "none" desliga o raciocínio (orçamento 0).
+    if (this.isGemini) return { reasoning_effort: 'none' };
+    return {};
+  }
+
   async complete(req: CompletionRequest): Promise<CompletionResult> {
     const doFetch = this.opts.fetchImpl ?? fetch;
     let res: Response;
@@ -48,7 +60,7 @@ export class HttpAiProvider implements StreamingAiProvider {
           response_format: { type: 'json_object' },
           // Modelos que "pensam" podem gastar todo o limite no raciocínio e devolver
           // resposta vazia. No OpenRouter, pede raciocínio curto e fora da resposta.
-          ...(this.isOpenRouter ? { reasoning: { effort: 'low', exclude: true } } : {}),
+          ...this.reasoningParams,
         }),
         signal: AbortSignal.timeout(this.opts.timeoutMs),
       });
@@ -59,7 +71,7 @@ export class HttpAiProvider implements StreamingAiProvider {
     if (res.status === 401 || res.status === 402 || res.status === 403) {
       throw new AiProviderError('unavailable', `provedor recusou (HTTP ${res.status})`);
     }
-    if (!res.ok) throw new AiProviderError('retryable', `HTTP ${res.status}`);
+    if (!res.ok) throw new AiProviderError('retryable', await httpError(res));
 
     const body = (await res.json().catch(() => null)) as {
       choices?: { message?: { content?: unknown }; finish_reason?: unknown }[];
@@ -99,8 +111,9 @@ export class HttpAiProvider implements StreamingAiProvider {
           stream: true,
           // Pede o total de tokens no fim: cada provedor tem o seu parâmetro.
           ...(this.isOpenRouter
-            ? { usage: { include: true }, reasoning: { effort: 'low', exclude: true } }
+            ? { usage: { include: true } }
             : { stream_options: { include_usage: true } }),
+          ...this.reasoningParams,
         }),
         signal: AbortSignal.any(signals),
       });
@@ -111,7 +124,7 @@ export class HttpAiProvider implements StreamingAiProvider {
     if (res.status === 401 || res.status === 402 || res.status === 403) {
       throw new AiProviderError('unavailable', `provedor recusou (HTTP ${res.status})`);
     }
-    if (!res.ok || !res.body) throw new AiProviderError('retryable', `HTTP ${res.status}`);
+    if (!res.ok || !res.body) throw new AiProviderError('retryable', await httpError(res));
 
     const decoder = new TextDecoder();
     let buffer = '';
@@ -152,4 +165,19 @@ export function parseSseLine(line: string): StreamChunk | 'done' | null {
   const finish = body.choices?.[0]?.finish_reason;
   if (typeof finish === 'string' && finish) out.finish = finish;
   return out.delta || out.totalTokens || out.finish ? out : null;
+}
+
+/** Resumo do erro do provedor para o log: status + mensagem curta, sem o pedido. */
+async function httpError(res: Response): Promise<string> {
+  const text = await res.text().catch(() => '');
+  let msg = '';
+  try {
+    const j = JSON.parse(text) as unknown;
+    const first = Array.isArray(j) ? j[0] : j;
+    const e = (first as { error?: { message?: unknown } } | null)?.error?.message;
+    if (typeof e === 'string') msg = e;
+  } catch {
+    msg = text;
+  }
+  return `HTTP ${res.status}${msg ? `: ${msg.replace(/\s+/g, ' ').slice(0, 200)}` : ''}`;
 }

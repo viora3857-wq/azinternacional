@@ -110,6 +110,7 @@ describe('HttpAiProvider.stream', () => {
     expect(body.stream_options).toEqual({ include_usage: true });
     expect(body).not.toHaveProperty('usage');
     expect(body).not.toHaveProperty('reasoning');
+    expect(body.reasoning_effort).toBe('none');
     expect(out).toEqual(['oi']);
   });
 });
