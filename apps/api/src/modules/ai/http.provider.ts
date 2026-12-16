@@ -97,8 +97,10 @@ export class HttpAiProvider implements StreamingAiProvider {
           max_tokens: req.maxTokens,
           temperature: 0.4,
           stream: true,
-          usage: { include: true },
-          ...(this.isOpenRouter ? { reasoning: { effort: 'low', exclude: true } } : {}),
+          // Pede o total de tokens no fim: cada provedor tem o seu parâmetro.
+          ...(this.isOpenRouter
+            ? { usage: { include: true }, reasoning: { effort: 'low', exclude: true } }
+            : { stream_options: { include_usage: true } }),
         }),
         signal: AbortSignal.any(signals),
       });

@@ -86,6 +86,34 @@ describe('HttpAiProvider', () => {
   });
 });
 
+describe('HttpAiProvider.stream', () => {
+  it('usa o parâmetro padrão de uso de tokens fora do OpenRouter (ex.: Gemini)', async () => {
+    const { HttpAiProvider } = await import('../../src/modules/ai/http.provider');
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        new Response('data: {"choices":[{"delta":{"content":"oi"}}]}\n\ndata: [DONE]\n\n'),
+      );
+    const p = new HttpAiProvider({
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+      apiKey: 'k',
+      appOrigin: 'https://app',
+      timeoutMs: 1000,
+      fetchImpl,
+    });
+    const out: string[] = [];
+    for await (const c of p.stream({ model: 'm', messages: [], maxTokens: 10 }))
+      if (c.delta) out.push(c.delta);
+    const [url, init] = fetchImpl.mock.calls[0]!;
+    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+    const body = JSON.parse(init.body);
+    expect(body.stream_options).toEqual({ include_usage: true });
+    expect(body).not.toHaveProperty('usage');
+    expect(body).not.toHaveProperty('reasoning');
+    expect(out).toEqual(['oi']);
+  });
+});
+
 describe('parseSseLine', () => {
   it('lê trechos, uso de tokens, fim e ignora o resto', async () => {
     const { parseSseLine } = await import('../../src/modules/ai/http.provider');
