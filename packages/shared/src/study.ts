@@ -97,6 +97,86 @@ export type Slides = z.infer<typeof slidesSchema>;
 /** Limite de tamanho da explicação em texto corrido (caracteres). */
 export const EXPLANATION_MAX_CHARS = 8000;
 
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const obj = (v: unknown): Record<string, unknown> =>
+  v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+
+const KIND_ALIASES: Record<string, StudyTask['kind']> = {
+  study: 'study',
+  estudo: 'study',
+  estudio: 'study',
+  learn: 'study',
+  review: 'review',
+  revisao: 'review',
+  revisão: 'review',
+  repaso: 'review',
+  practice: 'practice',
+  exercicios: 'practice',
+  exercícios: 'practice',
+  ejercicios: 'practice',
+  exercise: 'practice',
+  exercises: 'practice',
+};
+
+/**
+ * Corrige desvios pequenos e seguros da IA antes da validação (listas longas demais,
+ * textos acima do limite, tipo de tarefa com outro nome, horas fora da faixa).
+ * Não inventa conteúdo: tarefa sem tópico ou matéria é descartada, e o schema
+ * continua decidindo se o resultado é aceitável.
+ */
+export function normalizeStudyPlanDraft(raw: unknown): unknown {
+  const root = obj(raw);
+  const weeks = arr(root.weeks)
+    .slice(0, 20)
+    .map((w, i) => {
+      const week = obj(w);
+      const tasks = arr(week.tasks)
+        .map((t) => {
+          const task = obj(t);
+          const hours = Number(task.hours);
+          return {
+            subject: str(task.subject, 80),
+            topic: str(task.topic, 140),
+            hours: Number.isFinite(hours) ? Math.min(20, Math.max(0.25, hours)) : 1,
+            kind: KIND_ALIASES[str(task.kind, 20).toLowerCase()] ?? 'study',
+          };
+        })
+        .filter((t) => t.subject && t.topic)
+        .slice(0, 8);
+      const resources = arr(week.resources)
+        .map((r) => {
+          const res = obj(r);
+          return {
+            kind: res.kind === 'course' ? 'course' : 'video',
+            provider: str(res.provider, 30)
+              .toLowerCase()
+              .replace(/[\s-]+/g, '_'),
+            title: str(res.title, 140),
+            query: str(res.query, 120),
+          };
+        })
+        .filter(
+          (r) =>
+            r.title && r.query && (RESOURCE_PROVIDERS as readonly string[]).includes(r.provider),
+        )
+        .slice(0, 4);
+      const n = Number(week.week);
+      return {
+        week: Number.isInteger(n) && n >= 1 && n <= 20 ? n : i + 1,
+        focus: str(week.focus, 160) || tasks[0]?.topic || '',
+        tasks,
+        resources,
+      };
+    })
+    .filter((w) => w.tasks.length > 0);
+  return {
+    title: str(root.title, 120),
+    summary: str(root.summary, 600) || str(root.title, 600),
+    weeks,
+  };
+}
+
 interface StudyPlanBase {
   id: string;
   request: StudyPlanRequest;

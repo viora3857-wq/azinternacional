@@ -1,4 +1,5 @@
 import {
+  normalizeStudyPlanDraft,
   slidesSchema,
   studyPlanRequestSchema,
   studyPlanSchema,
@@ -183,7 +184,8 @@ export function studyRouter(deps: AppDeps, ai: AiService, aiLimit: express.Reque
           observacoes: input.notes,
           idioma: locale,
         },
-        schema: studyPlanSchema,
+        // Corrige desvios pequenos do modelo; o schema continua sendo a palavra final.
+        schema: z.preprocess(normalizeStudyPlanDraft, studyPlanSchema),
         maxTokens: 8000,
       });
       // Normaliza: semanas em ordem e numeração contínua, mesmo se a IA repetir números.

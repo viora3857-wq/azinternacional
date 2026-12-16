@@ -140,3 +140,50 @@ describe('indicações de vídeos e cursos', () => {
     ).toBe(false);
   });
 });
+
+describe('normalizeStudyPlanDraft', () => {
+  it('corrige desvios pequenos da IA sem inventar conteúdo', async () => {
+    const { normalizeStudyPlanDraft, studyPlanSchema } = await import('../study');
+    const raw = {
+      title: 'Plano',
+      summary: '',
+      weeks: [
+        {
+          week: '1',
+          focus: 'x'.repeat(300),
+          tasks: [
+            ...Array.from({ length: 10 }, (_, i) => ({
+              subject: 'Física',
+              topic: `Tópico ${i}`,
+              hours: 50,
+              kind: 'Revisão',
+            })),
+            { subject: '', topic: 'sem matéria', hours: 1, kind: 'study' },
+          ],
+          resources: [
+            { kind: 'video', provider: 'YouTube', title: 'Aula', query: 'aula' },
+            { kind: 'video', provider: 'site-pirata', title: 'X', query: 'x' },
+          ],
+        },
+        { week: 2, focus: 'vazia', tasks: [] },
+      ],
+    };
+    const r = studyPlanSchema.safeParse(normalizeStudyPlanDraft(raw));
+    expect(r.success).toBe(true);
+    const plan = r.data!;
+    expect(plan.summary).toBe('Plano');
+    expect(plan.weeks).toHaveLength(1);
+    expect(plan.weeks[0]!.focus).toHaveLength(160);
+    expect(plan.weeks[0]!.tasks).toHaveLength(8);
+    expect(plan.weeks[0]!.tasks[0]).toMatchObject({ hours: 20, kind: 'review' });
+    expect(plan.weeks[0]!.resources).toEqual([
+      { kind: 'video', provider: 'youtube', title: 'Aula', query: 'aula' },
+    ]);
+  });
+
+  it('continua recusando resposta sem conteúdo útil', async () => {
+    const { normalizeStudyPlanDraft, studyPlanSchema } = await import('../study');
+    expect(studyPlanSchema.safeParse(normalizeStudyPlanDraft({ title: 'x' })).success).toBe(false);
+    expect(studyPlanSchema.safeParse(normalizeStudyPlanDraft('lixo')).success).toBe(false);
+  });
+});

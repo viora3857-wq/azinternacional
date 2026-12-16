@@ -149,7 +149,14 @@ export class AiService {
           continue;
         }
         if (!parsed.success) {
-          logger.warn({ task: o.task, attempt, reason: 'fora do formato' }, 'IA: tentativa falhou');
+          // Só os caminhos dos campos (nunca o conteúdo), para diagnosticar o modelo.
+          const fields = [
+            ...new Set(parsed.error.issues.map((i) => i.path.join('.') || '(raiz)')),
+          ].slice(0, 10);
+          logger.warn(
+            { task: o.task, attempt, reason: 'fora do formato', fields },
+            'IA: tentativa falhou',
+          );
           continue;
         }
         if (cacheKey && o.cache) {
