@@ -183,37 +183,154 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 function answerIndex(v: unknown): number {
   if (typeof v === 'number') return v;
   if (typeof v === 'string') {
-    const s = v.trim().toUpperCase();
+    const s = v
+      .trim()
+      .toUpperCase()
+      .replace(/^(LETRA|OPÇÃO|OPCAO|OPTION|OPCIÓN)\s+/, '')
+      .replace(/[).:]$/, '');
     if (/^[A-D]$/.test(s)) return s.charCodeAt(0) - 65;
     if (/^\d$/.test(s)) return Number(s);
   }
   return Number.NaN;
 }
 
+/** Primeiro campo presente entre os nomes aceitos (a IA às vezes troca o nome). */
+const pick = (o: Record<string, unknown>, keys: string[]) => {
+  for (const k of keys) if (o[k] !== undefined && o[k] !== null) return o[k];
+  return undefined;
+};
+
+/** Tira "A)", "a.", "(B)" do início: a tela já mostra a letra. */
+const stripLetter = (s: string) => s.replace(/^\(?[A-Da-d][).:-]\s+/, '');
+
+const optionText = (o: unknown) =>
+  stripLetter(
+    str(
+      typeof o === 'string' ? o : pick(obj(o), ['text', 'texto', 'option', 'label', 'value']),
+      300,
+    ),
+  );
+
+const MC_TYPES = [
+  'mc',
+  'multiple_choice',
+  'multiple-choice',
+  'multiplechoice',
+  'objetiva',
+  'objective',
+  'choice',
+  'opcion_multiple',
+];
+const OPEN_TYPES = [
+  'open',
+  'open_ended',
+  'open-ended',
+  'essay',
+  'dissertativa',
+  'discursiva',
+  'abierta',
+  'written',
+];
+
 /**
- * Corrige desvios pequenos da IA na prova gerada (tipo com outro nome, alternativa
- * correta em letra, textos longos). Não inventa conteúdo; o schema decide no fim.
+ * Corrige desvios pequenos da IA na prova gerada: nomes de campo trocados
+ * (question/enunciado, alternatives, correct_answer...), tipo com outro nome,
+ * alternativa correta em letra ou pelo texto, letra repetida no início da alternativa.
+ * Não inventa conteúdo; o schema decide no fim.
  */
-export function normalizeExamDraft(raw: unknown): unknown {
-  const root = obj(raw);
+export function normalizeExamDraft(raw: unknown, fallbackTitle = ''): unknown {
+  let root = obj(raw);
+  const inner = pick(root, ['exam', 'prova', 'quiz']);
+  if (inner && typeof inner === 'object' && !Array.isArray(inner)) root = obj(inner);
+  const list = Array.isArray(raw)
+    ? raw
+    : arr(pick(root, ['questions', 'questoes', 'questões', 'items']));
   return {
-    title: str(root.title, 120),
-    questions: arr(root.questions)
-      .slice(0, 15)
-      .map((q) => {
-        const item = obj(q);
-        const type = str(item.type, 20).toLowerCase();
-        const isMc = ['mc', 'multiple_choice', 'objetiva', 'objective'].includes(type);
-        if (isMc)
-          return {
-            type: 'mc',
-            prompt: str(item.prompt, 800),
-            options: arr(item.options).map((o) => str(o, 300)),
-            answer: answerIndex(item.answer),
-            explanation: str(item.explanation, 800),
-          };
-        return { type: 'open', prompt: str(item.prompt, 800), rubric: str(item.rubric, 800) };
-      }),
+    title: str(pick(root, ['title', 'titulo', 'título']), 120) || fallbackTitle.slice(0, 120),
+    questions: list.slice(0, 15).map((q) => {
+      const item = obj(q);
+      const type = str(pick(item, ['type', 'tipo', 'kind']), 30).toLowerCase();
+      const rawOptions = pick(item, [
+        'options',
+        'alternatives',
+        'alternativas',
+        'choices',
+        'opciones',
+      ]);
+      const prompt = str(
+        pick(item, [
+          'prompt',
+          'question',
+          'enunciado',
+          'pergunta',
+          'statement',
+          'text',
+          'pregunta',
+        ]),
+        800,
+      );
+      const isMc =
+        MC_TYPES.includes(type) || (!OPEN_TYPES.includes(type) && Array.isArray(rawOptions));
+      if (isMc) {
+        const options = arr(rawOptions).map(optionText);
+        const rawAnswer = pick(item, [
+          'answer',
+          'correct',
+          'correct_answer',
+          'correctAnswer',
+          'correct_index',
+          'correctIndex',
+          'resposta',
+          'gabarito',
+        ]);
+        // Texto igual a uma alternativa vence (ex.: "4" quando a alternativa é "4").
+        const byText =
+          typeof rawAnswer === 'string'
+            ? options.findIndex(
+                (o) => o.toLowerCase() === stripLetter(rawAnswer.trim()).toLowerCase(),
+              )
+            : -1;
+        const answer = byText >= 0 ? byText : answerIndex(rawAnswer);
+        return {
+          type: 'mc',
+          prompt,
+          options,
+          answer,
+          explanation: str(
+            pick(item, [
+              'explanation',
+              'explicacao',
+              'explicação',
+              'justification',
+              'justificativa',
+              'explicacion',
+            ]),
+            800,
+          ),
+        };
+      }
+      const rubric = pick(item, [
+        'rubric',
+        'criteria',
+        'criterios',
+        'critérios',
+        'expected',
+        'expected_answer',
+        'resposta_esperada',
+        'model_answer',
+      ]);
+      return {
+        type: 'open',
+        prompt,
+        rubric: Array.isArray(rubric)
+          ? rubric
+              .map((r) => str(r, 200))
+              .filter(Boolean)
+              .join('; ')
+              .slice(0, 800)
+          : str(rubric, 800),
+      };
+    }),
   };
 }
 

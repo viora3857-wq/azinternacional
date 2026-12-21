@@ -206,7 +206,10 @@ export function examsRouter(deps: AppDeps, ai: AiService, aiLimit: express.Reque
           dissertativas: input.openCount,
           idioma: locale,
         },
-        schema: z.preprocess(normalizeExamDraft, generatedExamSchema),
+        schema: z.preprocess(
+          (v) => normalizeExamDraft(v, `${input.subject}: ${input.topic}`),
+          generatedExamSchema,
+        ),
         maxTokens: 8000,
       });
       // Mantém a ordem pedida e a quantidade exata; falta de questões conta como falha.

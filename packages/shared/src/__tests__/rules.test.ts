@@ -259,6 +259,31 @@ describe('provas', () => {
     ).toBe(false);
   });
 
+  it('aceita nomes de campo alternativos que modelos costumam usar', () => {
+    const n = normalizeExamDraft(
+      {
+        prova: {
+          questoes: [
+            {
+              tipo: 'multiple-choice',
+              question: 'Quanto é 2+2?',
+              alternatives: ['A) 3', 'B) 4', { text: 'C) 5' }, 'D) 6'],
+              correct_answer: '4',
+              justificativa: 'Soma simples.',
+            },
+            { pergunta: 'Explique a soma.', criteria: ['define soma', 'dá exemplo'] },
+          ],
+        },
+      },
+      'Matemática: soma',
+    );
+    const parsed = generatedExamSchema.parse(n);
+    expect(parsed.title).toBe('Matemática: soma');
+    const [mc, open] = parsed.questions;
+    expect(mc).toMatchObject({ type: 'mc', answer: 1, options: ['3', '4', '5', '6'] });
+    expect(open).toMatchObject({ type: 'open', rubric: 'define soma; dá exemplo' });
+  });
+
   it('limita a nota da correção a 0-10', () => {
     const g = normalizeGradingDraft({ grades: [{ index: 0, score: 15, feedback: 'ok' }] }) as {
       grades: { score: number }[];
