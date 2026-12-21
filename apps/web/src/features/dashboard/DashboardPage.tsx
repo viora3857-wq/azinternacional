@@ -1,3 +1,5 @@
+import { planProgress, taskKey } from '@az/shared';
+import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -7,8 +9,143 @@ import { PageTitle } from '../../components/ui/PageTitle';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { ErrorState } from '../../components/ui/States';
 import { Tag } from '../../components/ui/Tag';
+import { currentLocale } from '../../i18n';
 import { useReportCards } from '../../lib/academic-queries';
+import { api } from '../../lib/api';
+import { useExams } from '../../lib/exam-queries';
+import { useStudyPlans } from '../../lib/study-queries';
 import { ReportCardTable } from '../academic/ReportCardPage';
+
+const num = (n: number) => new Intl.NumberFormat(currentLocale()).format(n);
+const examLink = (subject: string, topic = '') =>
+  `/exams?${new URLSearchParams({ subject, ...(topic ? { topic } : {}) }).toString()}`;
+
+/** "O que fazer hoje": junta plano, provas pendentes, matéria mais fraca e cota de IA. */
+function Today() {
+  const { t } = useTranslation();
+  const plans = useStudyPlans();
+  const exams = useExams();
+  const cards = useReportCards();
+  const usage = useQuery({
+    queryKey: ['ai-usage'],
+    queryFn: () =>
+      api<{ today: number; dailyLimit: number; month: number; monthlyLimit: number }>('/ai/usage'),
+  });
+
+  const plan = plans.data?.items.find((p) => p.status === 'ready');
+  const nextTasks = (() => {
+    if (!plan || plan.status !== 'ready') return [];
+    const done = new Set(plan.done);
+    for (const w of plan.plan.weeks) {
+      const open = w.tasks
+        .map((task, i) => ({ task, key: taskKey(w.week, i), week: w.week }))
+        .filter((x) => !done.has(x.key));
+      if (open.length) return open.slice(0, 3);
+    }
+    return [];
+  })();
+  const toAnswer = exams.data?.items.filter((e) => e.status === 'ready').length ?? 0;
+  const weak =
+    cards.data?.items[0]?.analysis.subjects.find((s) => s.strength === 'weak') ??
+    cards.data?.items[0]?.analysis.subjects.find((s) => s.strength === 'medium');
+
+  const items: { key: string; body: ReactNode }[] = [];
+  if (plan && plan.status === 'ready') {
+    const p = planProgress(plan.plan, plan.done);
+    items.push({
+      key: 'plan',
+      body:
+        nextTasks.length > 0 ? (
+          <div className="flex flex-col gap-1.5">
+            <span>{t('dashboard.today.planNext', { percent: p.percent })}</span>
+            <ul className="list-disc pl-5 text-sm">
+              {nextTasks.map((x) => (
+                <li key={x.key}>
+                  {x.task.subject}: {x.task.topic}{' '}
+                  <Link to={examLink(x.task.subject, x.task.topic)} className="az-link">
+                    {t('dashboard.today.practice')}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link to="/study" className="az-link w-fit">
+              {t('dashboard.today.openPlan')}
+            </Link>
+          </div>
+        ) : (
+          <span>{t('dashboard.today.planDone')}</span>
+        ),
+    });
+  } else if (plans.data) {
+    items.push({
+      key: 'plan',
+      body: (
+        <span>
+          {t('dashboard.today.noPlan')}{' '}
+          <Link to="/study" className="az-link">
+            {t('dashboard.today.createPlan')}
+          </Link>
+        </span>
+      ),
+    });
+  }
+  if (toAnswer > 0)
+    items.push({
+      key: 'exams',
+      body: (
+        <span>
+          {t('dashboard.today.examsToAnswer', { count: toAnswer })}{' '}
+          <Link to="/exams" className="az-link">
+            {t('dashboard.today.answer')}
+          </Link>
+        </span>
+      ),
+    });
+  if (weak)
+    items.push({
+      key: 'weak',
+      body: (
+        <span>
+          {t('dashboard.today.weak', { subject: weak.name })}{' '}
+          <Link to={examLink(weak.name)} className="az-link">
+            {t('dashboard.today.makeExam')}
+          </Link>
+        </span>
+      ),
+    });
+
+  const loading = plans.isPending || exams.isPending || cards.isPending;
+  return (
+    <section aria-labelledby="today-title" className="mt-10">
+      <h2 id="today-title" className="mb-3 text-[1.375rem]">
+        {t('dashboard.today.title')}
+      </h2>
+      {loading ? (
+        <Skeleton className="h-24 w-full" />
+      ) : items.length === 0 ? (
+        <p className="text-ink-muted">{t('dashboard.today.empty')}</p>
+      ) : (
+        <ul className="m-0 flex list-none flex-col p-0">
+          {items.map((i) => (
+            <li key={i.key} className="border-t border-line py-3">
+              {i.body}
+            </li>
+          ))}
+        </ul>
+      )}
+      {usage.data && (
+        <p className="mt-3 text-sm text-ink-muted">
+          {t('dashboard.today.aiUsage', {
+            day: num(Math.min(100, Math.round((usage.data.today / usage.data.dailyLimit) * 100))),
+            month: num(
+              Math.min(100, Math.round((usage.data.month / usage.data.monthlyLimit) * 100)),
+            ),
+          })}
+        </p>
+      )}
+    </section>
+  );
+}
 
 /**
  * Painel em formato de dossiê: identificação como dados, primeiros passos numerados
@@ -71,6 +208,8 @@ export function DashboardPage() {
           ))}
         </dl>
       </div>
+
+      {me.role === 'student' && <Today />}
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section aria-labelledby="steps-title">

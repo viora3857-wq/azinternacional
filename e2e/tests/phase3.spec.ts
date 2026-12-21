@@ -42,6 +42,17 @@ test('aluno gera plano de estudos, marca progresso e abre explicação e slides'
   await page.reload();
   await expect(page.getByRole('checkbox', { name: /Velocidade média/ })).toBeChecked();
 
+  // Painel "Para hoje" mostra a próxima tarefa e leva à prova já preenchida.
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: 'Para hoje' })).toBeVisible();
+  await expect(page.getByText('Matemática: Funções do 1º grau')).toBeVisible();
+  await page.getByRole('link', { name: 'treinar com prova' }).first().click();
+  await expect(page.getByLabel('Tema')).toHaveValue('Funções do 1º grau');
+  await expect(page.getByLabel('Matéria')).toHaveValue('Matemática');
+  await expectAccessible(page);
+  await page.goto('/study');
+  await expect(page.getByRole('link', { name: 'Prova de Velocidade média' })).toBeVisible();
+
   // Explicação em streaming, renderizada só com formatos seguros.
   await page.getByRole('button', { name: 'Explicação de Velocidade média' }).click();
   const dialog = page.getByRole('dialog', { name: 'Física: Velocidade média' });

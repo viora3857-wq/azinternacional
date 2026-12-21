@@ -206,7 +206,23 @@
     "progressEmpty": "Nenhum boletim salvo ainda.",
     "stepReportCard": "Envie seu primeiro boletim",
     "stepReportCardAction": "Enviar boletim",
-    "latest": "Último boletim: {{label}}"
+    "latest": "Último boletim: {{label}}",
+    "today": {
+      "title": "Para hoje",
+      "planNext": "Próximas tarefas do seu plano ({{percent}}% concluído):",
+      "practice": "treinar com prova",
+      "openPlan": "Abrir plano de estudos",
+      "planDone": "Você concluiu todas as tarefas do plano. Que tal criar o próximo?",
+      "noPlan": "Você ainda não tem um plano de estudos.",
+      "createPlan": "Criar plano",
+      "examsToAnswer_one": "{{count}} prova esperando suas respostas.",
+      "examsToAnswer_other": "{{count}} provas esperando suas respostas.",
+      "answer": "Responder",
+      "weak": "{{subject}} é a matéria que mais precisa de atenção no seu boletim.",
+      "makeExam": "Fazer uma prova de {{subject}}",
+      "empty": "Tudo em dia. Envie um boletim ou crie um plano para receber sugestões.",
+      "aiUsage": "Uso de IA: {{day}}% do limite de hoje · {{month}}% do limite do mês."
+    }
   },
   "settings": {
     "title": "Configurações",
@@ -642,7 +658,9 @@
     },
     "pendingTitle": "Montando seu plano",
     "pendingBody": "A IA está montando o plano. Com modelos gratuitos isso pode levar alguns minutos. Pode sair desta página: o plano aparece aqui quando ficar pronto.",
-    "failedTitle": "Não foi possível gerar este plano"
+    "failedTitle": "Não foi possível gerar este plano",
+    "exam": "Prova",
+    "examAria": "Prova de {{topic}}"
   },
   "exams": {
     "title": "Provas",

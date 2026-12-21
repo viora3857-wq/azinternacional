@@ -206,7 +206,23 @@
     "progressEmpty": "No report cards saved yet.",
     "stepReportCard": "Upload your first report card",
     "stepReportCardAction": "Upload report card",
-    "latest": "Latest report card: {{label}}"
+    "latest": "Latest report card: {{label}}",
+    "today": {
+      "title": "For today",
+      "planNext": "Next tasks in your plan ({{percent}}% done):",
+      "practice": "practice with an exam",
+      "openPlan": "Open study plan",
+      "planDone": "You finished every task in your plan. How about the next one?",
+      "noPlan": "You don't have a study plan yet.",
+      "createPlan": "Create plan",
+      "examsToAnswer_one": "{{count}} exam waiting for your answers.",
+      "examsToAnswer_other": "{{count}} exams waiting for your answers.",
+      "answer": "Answer",
+      "weak": "{{subject}} needs the most attention in your report card.",
+      "makeExam": "Take a {{subject}} exam",
+      "empty": "All caught up. Upload a report card or create a plan to get suggestions.",
+      "aiUsage": "AI use: {{day}}% of today's limit · {{month}}% of this month's limit."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -642,7 +658,9 @@
     },
     "pendingTitle": "Building your plan",
     "pendingBody": "AI is building the plan. With free models this can take a few minutes. You can leave this page: the plan shows up here when it is ready.",
-    "failedTitle": "This plan could not be generated"
+    "failedTitle": "This plan could not be generated",
+    "exam": "Exam",
+    "examAria": "Exam on {{topic}}"
   },
   "exams": {
     "title": "Exams",

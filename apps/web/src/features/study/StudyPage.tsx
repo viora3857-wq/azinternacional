@@ -16,6 +16,7 @@ import {
   PlayCircle,
   GraduationCap,
   CalendarRange,
+  ClipboardCheck,
   Plus,
   Presentation,
   Sparkles,
@@ -25,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { AiNotice } from '../../components/ui/AiNotice';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
@@ -449,6 +451,14 @@ function PlanCard({
                           >
                             {t('study.slides')}
                           </Button>
+                          <Link
+                            to={`/exams?${new URLSearchParams({ subject: task.subject, topic: task.topic }).toString()}`}
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-ctl)] border border-line-strong px-3 text-sm font-semibold hover:bg-surface-2"
+                            aria-label={t('study.examAria', { topic: task.topic })}
+                          >
+                            <ClipboardCheck className="size-4" aria-hidden />
+                            {t('study.exam')}
+                          </Link>
                         </div>
                       </li>
                     );

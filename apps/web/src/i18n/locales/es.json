@@ -206,7 +206,23 @@
     "progressEmpty": "Aún no hay boletines guardados.",
     "stepReportCard": "Sube tu primer boletín",
     "stepReportCardAction": "Subir boletín",
-    "latest": "Último boletín: {{label}}"
+    "latest": "Último boletín: {{label}}",
+    "today": {
+      "title": "Para hoy",
+      "planNext": "Próximas tareas de tu plan ({{percent}}% completado):",
+      "practice": "practicar con examen",
+      "openPlan": "Abrir plan de estudios",
+      "planDone": "Completaste todas las tareas del plan. ¿Creamos el siguiente?",
+      "noPlan": "Aún no tienes un plan de estudios.",
+      "createPlan": "Crear plan",
+      "examsToAnswer_one": "{{count}} examen esperando tus respuestas.",
+      "examsToAnswer_other": "{{count}} exámenes esperando tus respuestas.",
+      "answer": "Responder",
+      "weak": "{{subject}} es la materia que más atención necesita en tu boletín.",
+      "makeExam": "Hacer un examen de {{subject}}",
+      "empty": "Todo al día. Sube un boletín o crea un plan para recibir sugerencias.",
+      "aiUsage": "Uso de IA: {{day}}% del límite de hoy · {{month}}% del límite del mes."
+    }
   },
   "settings": {
     "title": "Configuración",
@@ -642,7 +658,9 @@
     },
     "pendingTitle": "Armando tu plan",
     "pendingBody": "La IA está armando el plan. Con modelos gratuitos puede tardar algunos minutos. Puedes salir de esta página: el plan aparece aquí cuando esté listo.",
-    "failedTitle": "No fue posible generar este plan"
+    "failedTitle": "No fue posible generar este plan",
+    "exam": "Examen",
+    "examAria": "Examen de {{topic}}"
   },
   "exams": {
     "title": "Exámenes",

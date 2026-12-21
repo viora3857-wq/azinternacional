@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { AiNotice } from '../../components/ui/AiNotice';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
@@ -49,8 +50,10 @@ function ExamForm({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
   const qc = useQueryClient();
   const cards = useReportCards();
   const listId = useId();
-  const [subject, setSubject] = useState('');
-  const [topic, setTopic] = useState('');
+  // Vindo do painel ou do plano de estudos: matéria e tema já preenchidos.
+  const [params] = useSearchParams();
+  const [subject, setSubject] = useState(() => (params.get('subject') ?? '').slice(0, 80));
+  const [topic, setTopic] = useState(() => (params.get('topic') ?? '').slice(0, 140));
   const [difficulty, setDifficulty] = useState<ExamDifficulty>('medium');
   const [mcCount, setMcCount] = useState('5');
   const [openCount, setOpenCount] = useState('2');
@@ -487,7 +490,8 @@ function Progress({ graded }: { graded: Graded[] }) {
 export function ExamsPage() {
   const { t } = useTranslation();
   const exams = useExams();
-  const [showForm, setShowForm] = useState(false);
+  const [params] = useSearchParams();
+  const [showForm, setShowForm] = useState(() => params.has('subject'));
   const items = exams.data?.items ?? [];
   const hasExams = items.length > 0;
   const busy = items.some((e) => e.status === 'pending' || e.status === 'grading');
