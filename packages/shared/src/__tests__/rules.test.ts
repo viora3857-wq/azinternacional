@@ -9,6 +9,9 @@ import {
   normalizeExamDraft,
   normalizeGradingDraft,
   publicQuestions,
+  normalizeVocationalDraft,
+  officialSearchUrl,
+  vocationalResultSchema,
 } from '../index';
 
 describe('calculadora de custo (sem IA)', () => {
@@ -302,5 +305,29 @@ describe('provas', () => {
       { subject: 'Física', average: 7.5, count: 2 },
       { subject: 'Química', average: 7, count: 1 },
     ]);
+  });
+});
+
+describe('orientação', () => {
+  it('normaliza resultado vocacional sem inventar áreas', () => {
+    const full = normalizeVocationalDraft({
+      summary: 's',
+      areas: ['r', 'i', 'a', 's', 'e', 'c'].map((code) => ({ code, level: 9 })),
+      courses: [1, 2, 3].map((n) => ({ name: `c${n}`, why: 'w', careers: [], subjects: [] })),
+      nextSteps: ['x'],
+    });
+    const ok = vocationalResultSchema.parse(full);
+    expect(ok.areas.every((a) => a.level === 5)).toBe(true);
+    const partial = normalizeVocationalDraft({
+      ...(full as object),
+      areas: [{ code: 'R', level: 3 }],
+    });
+    expect(vocationalResultSchema.safeParse(partial).success).toBe(false);
+  });
+
+  it('monta link de busca do site oficial, nunca vindo da IA', () => {
+    expect(officialSearchUrl('TOEFL site oficial')).toBe(
+      'https://www.google.com/search?q=TOEFL%20site%20oficial',
+    );
   });
 });

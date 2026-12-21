@@ -48,7 +48,9 @@
     "profileShort": "Perfil",
     "settingsShort": "Cuenta",
     "exams": "Exámenes",
-    "examsShort": "Exámenes"
+    "examsShort": "Exámenes",
+    "guidance": "Orientación",
+    "guidanceShort": "Rumbo"
   },
   "errors": {
     "title": "Algo salió mal",
@@ -686,6 +688,92 @@
       "submit": "Generar examen",
       "required": "Completa este campo.",
       "countError": "Usa de 0 a 10 de opción múltiple y de 0 a 5 abiertas, con al menos 1 pregunta."
+    }
+  },
+  "guidance": {
+    "title": "Orientación",
+    "subtitle": "Busca exámenes externos como TOEFL y SAT y descubre carreras que encajan contigo en una conversación guiada.",
+    "tabs": {
+      "tests": "Exámenes externos",
+      "vocational": "Test vocacional"
+    },
+    "tests": {
+      "intro": "Busca un examen por nombre u objetivo (ej.: \"inglés para estudiar en Canadá\"). Verás formato, nota, costo, validez y consejos.",
+      "query": "Examen u objetivo",
+      "queryHint": "Ej.: TOEFL, SAT, inglés para intercambio",
+      "search": "Buscar",
+      "required": "Escribe un examen u objetivo.",
+      "suggestions": "Sugerencias",
+      "none": "No se encontraron exámenes. Prueba otro término.",
+      "scale": "Escala",
+      "duration": "Duración",
+      "minutes": "{{n}} min",
+      "cost": "Costo aprox.",
+      "validity": "Validez",
+      "years_one": "{{count}} año",
+      "years_other": "{{count}} años",
+      "sections": "Partes del examen",
+      "acceptedFor": "Dónde se acepta",
+      "targets": "Metas típicas",
+      "tips": "Consejos de preparación",
+      "official": "Buscar sitio oficial",
+      "register": "¿Ya lo hiciste? Registra tu nota en el perfil"
+    },
+    "voc": {
+      "intro": "Una conversación corta (hasta 12 respuestas) sobre lo que te gusta. Al final, la IA sugiere áreas y carreras. Es una orientación, no un diagnóstico.",
+      "emptyTitle": "Descubre carreras que encajan contigo",
+      "emptyBody": "Responde algunas preguntas con calma. No hay respuestas correctas.",
+      "start": "Empezar conversación",
+      "restart": "Hacerlo de nuevo",
+      "chatTitle": "Conversación",
+      "resultTitle": "Tu resultado",
+      "delete": "Borrar",
+      "conversation": "Conversación con el orientador",
+      "guide": "Orientador",
+      "you": "Tú",
+      "typing": "Escribiendo…",
+      "answer": "Tu respuesta",
+      "send": "Enviar",
+      "progress": "{{n}} de {{max}} respuestas",
+      "finish": "Ver mi resultado",
+      "minAnswers": "Responde al menos {{n}} preguntas para ver el resultado.",
+      "finishing": "Generando tu resultado…",
+      "resultFailed": "No se pudo generar el resultado. Tu conversación se guardó; inténtalo de nuevo.",
+      "areas": "Tus áreas de interés",
+      "level": "{{n}} de 5",
+      "courses": "Carreras sugeridas",
+      "careers": "Profesiones",
+      "subjects": "Refuerza",
+      "searchUniversities": "Buscar universidades de estas carreras",
+      "nextSteps": "Próximos pasos",
+      "disclaimer": "Basado en el modelo de intereses de Holland (RIASEC). Úsalo como punto de partida y habla con tu familia, profesores y profesionales.",
+      "history": "Resultados anteriores"
+    },
+    "riasec": {
+      "R": {
+        "name": "Realista",
+        "desc": "Le gustan las actividades prácticas, herramientas, máquinas y resultados concretos."
+      },
+      "I": {
+        "name": "Investigador",
+        "desc": "Le gusta entender, investigar, analizar y resolver problemas complejos."
+      },
+      "A": {
+        "name": "Artístico",
+        "desc": "Le gusta crear, expresarse y trabajar con ideas originales."
+      },
+      "S": {
+        "name": "Social",
+        "desc": "Le gusta ayudar, enseñar, cuidar y trabajar con personas."
+      },
+      "E": {
+        "name": "Emprendedor",
+        "desc": "Le gusta liderar, convencer, organizar proyectos y asumir riesgos."
+      },
+      "C": {
+        "name": "Convencional",
+        "desc": "Le gustan el orden, los datos, las rutinas claras y la precisión."
+      }
     }
   }
 }

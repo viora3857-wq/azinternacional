@@ -95,6 +95,57 @@ const FIXTURES: Record<string, unknown> = {
       },
     ],
   },
+  external_tests: {
+    results: [
+      {
+        name: 'TOEFL iBT',
+        fullName: 'Test of English as a Foreign Language (simulado)',
+        purpose: 'Comprova inglês acadêmico para universidades no exterior.',
+        acceptedFor: ['Universidades dos EUA e Canadá'],
+        sections: ['Reading', 'Listening', 'Speaking', 'Writing'],
+        durationMinutes: 120,
+        scoreScale: '0 a 120',
+        typicalTargets: ['100+ para universidades seletivas'],
+        cost: { amount: 250, currency: 'USD' },
+        validityYears: 2,
+        howToRegister: 'Inscrição online no site oficial.',
+        prepTips: ['Faça simulados cronometrados.'],
+        officialQuery: 'TOEFL iBT site oficial',
+      },
+    ],
+  },
+  vocational_result: {
+    summary: 'Resultado simulado: você gosta de entender como as coisas funcionam.',
+    areas: [
+      { code: 'R', level: 3 },
+      { code: 'I', level: 5 },
+      { code: 'A', level: 2 },
+      { code: 'S', level: 3 },
+      { code: 'E', level: 2 },
+      { code: 'C', level: 4 },
+    ],
+    courses: [
+      {
+        name: 'Engenharia de Computação',
+        why: 'Gosta de lógica.',
+        careers: ['Desenvolvedor'],
+        subjects: ['Matemática'],
+      },
+      {
+        name: 'Física',
+        why: 'Curiosidade científica.',
+        careers: ['Pesquisador'],
+        subjects: ['Física'],
+      },
+      {
+        name: 'Estatística',
+        why: 'Gosta de dados.',
+        careers: ['Analista de dados'],
+        subjects: ['Matemática'],
+      },
+    ],
+    nextSteps: ['Converse com um engenheiro.'],
+  },
   report_card: {
     readable: true,
     scaleMax: 10,

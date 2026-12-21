@@ -37,6 +37,8 @@ export interface StreamTextOptions {
   maxTokens: number;
   cache?: { key: unknown; ttlHours: number };
   signal?: AbortSignal;
+  /** Tamanho mínimo aceito (padrão: o da explicação). */
+  minChars?: number;
   /** Recebe cada trecho validado. O 1º chamado indica que o streaming começou. */
   onDelta: (delta: string) => void;
 }
@@ -223,7 +225,7 @@ export class AiService {
         [cacheKey],
       );
       const cached = hit.rows[0]?.value;
-      if (typeof cached === 'string' && cached.length >= MIN_EXPLANATION_CHARS) {
+      if (typeof cached === 'string' && cached.length >= (o.minChars ?? MIN_EXPLANATION_CHARS)) {
         o.onDelta(cached);
         return;
       }
@@ -289,7 +291,7 @@ export class AiService {
           if (text) throw new AppError('AI_FAILED', { status: 502 });
           continue;
         }
-        if (text.trim().length < MIN_EXPLANATION_CHARS) {
+        if (text.trim().length < (o.minChars ?? MIN_EXPLANATION_CHARS)) {
           if (text) throw new AppError('AI_FAILED', { status: 502 });
           logger.warn({ task: o.task, attempt, reason: 'resposta vazia' }, 'IA: tentativa falhou');
           continue;

@@ -116,6 +116,13 @@ export const router = createBrowserRouter([
               })),
           },
           {
+            path: '/guidance',
+            lazy: () =>
+              import('../features/guidance/GuidancePage').then((m) => ({
+                Component: m.GuidancePage,
+              })),
+          },
+          {
             path: '/profile',
             lazy: () =>
               import('../features/academic/ProfilePage').then((m) => ({

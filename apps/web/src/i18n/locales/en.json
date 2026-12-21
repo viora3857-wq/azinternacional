@@ -48,7 +48,9 @@
     "profileShort": "Profile",
     "settingsShort": "Account",
     "exams": "Exams",
-    "examsShort": "Exams"
+    "examsShort": "Exams",
+    "guidance": "Guidance",
+    "guidanceShort": "Guide"
   },
   "errors": {
     "title": "Something went wrong",
@@ -686,6 +688,92 @@
       "submit": "Generate exam",
       "required": "Fill in this field.",
       "countError": "Use 0 to 10 multiple-choice and 0 to 5 open questions, with at least 1 question."
+    }
+  },
+  "guidance": {
+    "title": "Guidance",
+    "subtitle": "Look up external tests like TOEFL and SAT, and find courses that fit you through a guided conversation.",
+    "tabs": {
+      "tests": "External tests",
+      "vocational": "Career test"
+    },
+    "tests": {
+      "intro": "Search for a test by name or goal (e.g. \"English to study in Canada\"). You'll see format, score, cost, validity and tips.",
+      "query": "Test or goal",
+      "queryHint": "E.g.: TOEFL, SAT, English for exchange",
+      "search": "Search",
+      "required": "Type a test or goal.",
+      "suggestions": "Suggestions",
+      "none": "No tests found. Try another term.",
+      "scale": "Scale",
+      "duration": "Duration",
+      "minutes": "{{n}} min",
+      "cost": "Approx. cost",
+      "validity": "Validity",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "sections": "Sections",
+      "acceptedFor": "Accepted for",
+      "targets": "Typical targets",
+      "tips": "Prep tips",
+      "official": "Find official site",
+      "register": "Already took it? Record your score in your profile"
+    },
+    "voc": {
+      "intro": "A short conversation (up to 12 answers) about what you enjoy. At the end, AI suggests areas and courses. It's guidance, not a diagnosis.",
+      "emptyTitle": "Find courses that fit you",
+      "emptyBody": "Answer a few questions calmly. There are no right answers.",
+      "start": "Start conversation",
+      "restart": "Do it again",
+      "chatTitle": "Conversation",
+      "resultTitle": "Your result",
+      "delete": "Delete",
+      "conversation": "Conversation with the counselor",
+      "guide": "Counselor",
+      "you": "You",
+      "typing": "Typing…",
+      "answer": "Your answer",
+      "send": "Send",
+      "progress": "{{n}} of {{max}} answers",
+      "finish": "See my result",
+      "minAnswers": "Answer at least {{n}} questions to see the result.",
+      "finishing": "Generating your result…",
+      "resultFailed": "Couldn't generate the result. Your conversation was saved; try again.",
+      "areas": "Your interest areas",
+      "level": "{{n}} of 5",
+      "courses": "Suggested courses",
+      "careers": "Careers",
+      "subjects": "Strengthen",
+      "searchUniversities": "Search universities for these courses",
+      "nextSteps": "Next steps",
+      "disclaimer": "Based on Holland's interest model (RIASEC). Use it as a starting point and talk to your family, teachers and professionals.",
+      "history": "Previous results"
+    },
+    "riasec": {
+      "R": {
+        "name": "Realistic",
+        "desc": "Enjoys hands-on activities, tools, machines and concrete results."
+      },
+      "I": {
+        "name": "Investigative",
+        "desc": "Enjoys understanding, researching, analyzing and solving complex problems."
+      },
+      "A": {
+        "name": "Artistic",
+        "desc": "Enjoys creating, expressing themselves and working with original ideas."
+      },
+      "S": {
+        "name": "Social",
+        "desc": "Enjoys helping, teaching, caring for and working with people."
+      },
+      "E": {
+        "name": "Enterprising",
+        "desc": "Enjoys leading, persuading, organizing projects and taking risks."
+      },
+      "C": {
+        "name": "Conventional",
+        "desc": "Enjoys organization, data, clear routines and precision."
+      }
     }
   }
 }

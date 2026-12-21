@@ -48,7 +48,9 @@
     "profileShort": "Perfil",
     "settingsShort": "Conta",
     "exams": "Provas",
-    "examsShort": "Provas"
+    "examsShort": "Provas",
+    "guidance": "Orientação",
+    "guidanceShort": "Rumo"
   },
   "errors": {
     "title": "Algo deu errado",
@@ -686,6 +688,92 @@
       "submit": "Gerar prova",
       "required": "Preencha este campo.",
       "countError": "Use de 0 a 10 objetivas e de 0 a 5 dissertativas, com pelo menos 1 questão."
+    }
+  },
+  "guidance": {
+    "title": "Orientação",
+    "subtitle": "Pesquise testes externos como TOEFL e SAT e descubra cursos que combinam com você numa conversa guiada.",
+    "tabs": {
+      "tests": "Testes externos",
+      "vocational": "Teste vocacional"
+    },
+    "tests": {
+      "intro": "Procure um teste pelo nome ou pelo objetivo (ex.: \"inglês para estudar no Canadá\"). Você vê formato, nota, custo, validade e dicas.",
+      "query": "Teste ou objetivo",
+      "queryHint": "Ex.: TOEFL, SAT, inglês para intercâmbio",
+      "search": "Pesquisar",
+      "required": "Digite um teste ou objetivo.",
+      "suggestions": "Sugestões",
+      "none": "Nenhum teste encontrado. Tente outro termo.",
+      "scale": "Escala",
+      "duration": "Duração",
+      "minutes": "{{n}} min",
+      "cost": "Custo aprox.",
+      "validity": "Validade",
+      "years_one": "{{count}} ano",
+      "years_other": "{{count}} anos",
+      "sections": "Partes da prova",
+      "acceptedFor": "Onde é aceito",
+      "targets": "Metas típicas",
+      "tips": "Dicas de preparação",
+      "official": "Buscar site oficial",
+      "register": "Já fez? Registre sua nota no perfil"
+    },
+    "voc": {
+      "intro": "Uma conversa curta (até 12 respostas) sobre o que você gosta. No fim, a IA sugere áreas e cursos. É uma orientação, não um diagnóstico.",
+      "emptyTitle": "Descubra cursos que combinam com você",
+      "emptyBody": "Responda a algumas perguntas com calma. Não existe resposta certa.",
+      "start": "Começar conversa",
+      "restart": "Fazer de novo",
+      "chatTitle": "Conversa",
+      "resultTitle": "Seu resultado",
+      "delete": "Apagar",
+      "conversation": "Conversa com o orientador",
+      "guide": "Orientador",
+      "you": "Você",
+      "typing": "Escrevendo…",
+      "answer": "Sua resposta",
+      "send": "Enviar",
+      "progress": "{{n}} de {{max}} respostas",
+      "finish": "Ver meu resultado",
+      "minAnswers": "Responda pelo menos {{n}} perguntas para ver o resultado.",
+      "finishing": "Gerando seu resultado…",
+      "resultFailed": "Não foi possível gerar o resultado. Sua conversa foi guardada; tente de novo.",
+      "areas": "Suas áreas de interesse",
+      "level": "{{n}} de 5",
+      "courses": "Cursos sugeridos",
+      "careers": "Carreiras",
+      "subjects": "Reforce",
+      "searchUniversities": "Pesquisar faculdades desses cursos",
+      "nextSteps": "Próximos passos",
+      "disclaimer": "Baseado no modelo de interesses de Holland (RIASEC). Use como ponto de partida e converse com sua família, professores e profissionais da área.",
+      "history": "Resultados anteriores"
+    },
+    "riasec": {
+      "R": {
+        "name": "Realista",
+        "desc": "Gosta de atividades práticas, ferramentas, máquinas e resultados concretos."
+      },
+      "I": {
+        "name": "Investigativo",
+        "desc": "Gosta de entender, pesquisar, analisar e resolver problemas complexos."
+      },
+      "A": {
+        "name": "Artístico",
+        "desc": "Gosta de criar, se expressar e trabalhar com ideias originais."
+      },
+      "S": {
+        "name": "Social",
+        "desc": "Gosta de ajudar, ensinar, cuidar e trabalhar com pessoas."
+      },
+      "E": {
+        "name": "Empreendedor",
+        "desc": "Gosta de liderar, convencer, organizar projetos e assumir riscos."
+      },
+      "C": {
+        "name": "Convencional",
+        "desc": "Gosta de organização, dados, rotinas claras e precisão."
+      }
     }
   }
 }

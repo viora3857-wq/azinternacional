@@ -3,6 +3,7 @@ import {
   Award,
   CalendarRange,
   ClipboardCheck,
+  Compass,
   FileImage,
   GraduationCap,
   LayoutDashboard,
@@ -41,6 +42,7 @@ export function AppShell({ me }: { me: Me }) {
           icon: CalendarRange,
         },
         { to: '/exams', label: t('nav.exams'), short: t('nav.examsShort'), icon: ClipboardCheck },
+        { to: '/guidance', label: t('nav.guidance'), short: t('nav.guidanceShort'), icon: Compass },
         { to: '/profile', label: t('nav.profile'), short: t('nav.profileShort'), icon: Award },
       ],
     },
@@ -138,7 +140,7 @@ export function AppShell({ me }: { me: Me }) {
         aria-label={t('nav.main')}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul className="grid grid-cols-7">
+        <ul className="grid grid-cols-8">
           {links.map(({ to, label, short, icon: Icon }) => (
             <li key={to}>
               <NavLink
