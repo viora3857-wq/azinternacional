@@ -8,6 +8,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   LogOut,
+  ShieldCheck,
   Settings,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +50,10 @@ export function AppShell({ me }: { me: Me }) {
     {
       label: t('nav.account'),
       links: [
+        // Só para equipe da escola e dono; o servidor confere o papel em toda rota.
+        ...(me.role === 'admin' || me.role === 'owner'
+          ? [{ to: '/admin', label: t('nav.admin'), short: t('nav.adminShort'), icon: ShieldCheck }]
+          : []),
         {
           to: '/settings',
           label: t('nav.settings'),
@@ -140,7 +145,10 @@ export function AppShell({ me }: { me: Me }) {
         aria-label={t('nav.main')}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul className="grid grid-cols-8">
+        <ul
+          className="grid"
+          style={{ gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))` }}
+        >
           {links.map(({ to, label, short, icon: Icon }) => (
             <li key={to}>
               <NavLink

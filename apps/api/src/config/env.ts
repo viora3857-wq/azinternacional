@@ -79,6 +79,8 @@ const envSchema = z
     /** Teto mensal por aluno (controle de custo). Ex.: 3 milhões ≈ US$ 1 com Flash-Lite. */
     AI_MONTHLY_TOKEN_LIMIT: z.coerce.number().int().min(10_000).default(3_000_000),
     /** Pedidos de IA por minuto somando todos os alunos de uma escola (mesma rede/IP na escola). */
+    /** Preço médio (entrada+saída) por milhão de tokens, só para estimar custo no painel. */
+    AI_PRICE_PER_MILLION_TOKENS_USD: z.coerce.number().min(0).max(1000).optional(),
     AI_SCHOOL_PER_MINUTE: z.coerce.number().int().min(10).max(10_000).default(300),
     AI_TIMEOUT_MS: z.coerce.number().int().min(5000).max(120_000).default(60_000),
   })

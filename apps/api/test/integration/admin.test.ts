@@ -79,3 +79,67 @@ describe('shutdown de sessões (papel verificado no servidor)', () => {
     await admin.c.post('/api/admin/users/nao-e-uuid/shutdown').expect(400);
   });
 });
+
+describe('painel da escola e do dono', () => {
+  // Instância própria: o limite de login por e-mail (por hora) já foi gasto acima com o admin.
+  let ctx: TestCtx;
+  beforeAll(() => {
+    ctx = createTestCtx();
+  });
+  afterAll(() => ctx.close());
+
+  it('admin vê só a própria escola, com números agregados e sem conteúdo', async () => {
+    const { c: student } = await login(ctx, uniqueStudentEmail());
+    const { onboardAdult } = await import('./helpers');
+    await onboardAdult(student);
+    const studentId = (await student.get('/api/me')).body.id;
+    await ctx.pool.query(
+      `insert into private.ai_usage (user_id, day, tokens) values ($1, current_date, 1234)`,
+      [studentId],
+    );
+    const admin = await login(ctx, SEED.admin);
+    const res = await admin.c.get('/api/admin/overview').expect(200);
+    expect(res.body.viewer).toBe('admin');
+    expect(res.body.schools).toHaveLength(1);
+    expect(res.body.students.some((s: { id: string }) => s.id === otherSchoolStudentId)).toBe(
+      false,
+    );
+    const me = res.body.students.find((s: { id: string }) => s.id === studentId);
+    expect(me.aiTokensMonth).toBe(1234);
+    expect(me.active).toBe(true);
+    expect(res.body.totals.aiCostMonthUsd).toBeNull();
+    // Admin não cria escola nem muda papéis.
+    await admin.c.post('/api/admin/schools', { name: 'X', emailDomain: 'x.example' }).expect(403);
+    await admin.c.patch(`/api/admin/users/${studentId}/role`, { role: 'admin' }).expect(403);
+    // Aluno não acessa o painel.
+    await student.get('/api/admin/overview').expect(403);
+  });
+
+  it('owner vê todas as escolas, cria escola e promove aluno a admin', async () => {
+    const owner = await login(ctx, SEED.owner);
+    const all = await owner.c.get('/api/admin/overview').expect(200);
+    expect(all.body.schools.length).toBeGreaterThanOrEqual(2);
+    expect(all.body.students.some((s: { id: string }) => s.id === otherSchoolStudentId)).toBe(true);
+    const filtered = await owner.c.get(`/api/admin/overview?schoolId=${SEED.schoolId}`).expect(200);
+    expect(filtered.body.students.some((s: { id: string }) => s.id === otherSchoolStudentId)).toBe(
+      false,
+    );
+
+    const domain = `nova-${Date.now()}.example`;
+    await owner.c
+      .post('/api/admin/schools', { name: 'Escola Nova', emailDomain: domain.toUpperCase() })
+      .expect(201);
+    await owner.c.post('/api/admin/schools', { name: 'Repetida', emailDomain: domain }).expect(409);
+    await owner.c
+      .post('/api/admin/schools', { name: 'Ruim', emailDomain: 'sem-ponto' })
+      .expect(400);
+
+    const s = await login(ctx, uniqueStudentEmail());
+    const sid = (await s.c.get('/api/me')).body.id;
+    await owner.c.patch(`/api/admin/users/${sid}/role`, { role: 'admin' }).expect(204);
+    await s.c.get('/api/me').expect(401);
+    const { rows } = await ctx.pool.query('select role from public.users where id = $1', [sid]);
+    expect(rows[0].role).toBe('admin');
+    await owner.c.patch(`/api/admin/users/${sid}/role`, { role: 'owner' }).expect(400);
+  });
+});

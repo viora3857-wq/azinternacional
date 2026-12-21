@@ -50,7 +50,9 @@
     "exams": "Exámenes",
     "examsShort": "Exámenes",
     "guidance": "Orientación",
-    "guidanceShort": "Rumbo"
+    "guidanceShort": "Rumbo",
+    "admin": "Panel de la escuela",
+    "adminShort": "Escuela"
   },
   "errors": {
     "title": "Algo salió mal",
@@ -778,5 +780,45 @@
         "desc": "Le gustan el orden, los datos, las rutinas claras y la precisión."
       }
     }
+  },
+  "admin": {
+    "title": "Panel de la escuela",
+    "subtitle": "Uso de la plataforma por los alumnos, en números. Sin acceso a notas, respuestas ni conversaciones.",
+    "totalStudents": "Alumnos",
+    "active7d": "Activos (7 días)",
+    "aiTokens": "Tokens de IA en el mes",
+    "aiCost": "Costo estimado de IA",
+    "aiCostUnset": "Define el precio",
+    "limitNote": "Límite mensual por alumno: {{limit}} tokens. El costo estimado aparece cuando AI_PRICE_PER_MILLION_TOKENS_USD está configurado en la API.",
+    "schools": "Escuelas",
+    "schoolName": "Nombre de la escuela",
+    "schoolDomain": "Dominio del correo",
+    "schoolDomainHint": "Ej.: escuela.edu (alumnos con @escuela.edu podrán registrarse)",
+    "addSchool": "Agregar escuela",
+    "schoolCreated": "Escuela agregada.",
+    "students": "Alumnos y equipo",
+    "search": "Buscar por nombre o correo",
+    "school": "Escuela",
+    "allSchools": "Todas las escuelas",
+    "privacyNote": "Por privacidad, solo ves conteos y promedios, nunca el contenido del alumno.",
+    "none": "No se encontraron alumnos.",
+    "roleAdmin": "admin",
+    "pending": "registro incompleto",
+    "lastSeen": "Último acceso",
+    "never": "nunca",
+    "reportCards": "Boletines",
+    "plans": "Planes",
+    "exams": "Exámenes",
+    "examsAvg": "{{n}} (promedio {{avg}})",
+    "vocational": "Vocacional",
+    "aiUse": "Uso de IA en el mes",
+    "shutdown": "Cerrar sesiones",
+    "shutdownDone": "Sesiones cerradas",
+    "shutdownAria": "Cerrar sesiones: {{name}}",
+    "promote": "Hacer admin",
+    "demote": "Quitar admin",
+    "promoteAria": "Hacer admin: {{name}}",
+    "demoteAria": "Quitar admin: {{name}}",
+    "schoolLine": "· @{{domain}} · {{count}} alumnos"
   }
 }

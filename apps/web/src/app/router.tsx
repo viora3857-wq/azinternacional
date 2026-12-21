@@ -123,6 +123,13 @@ export const router = createBrowserRouter([
               })),
           },
           {
+            path: '/admin',
+            lazy: () =>
+              import('../features/admin/AdminPage').then((m) => ({
+                Component: m.AdminPage,
+              })),
+          },
+          {
             path: '/profile',
             lazy: () =>
               import('../features/academic/ProfilePage').then((m) => ({

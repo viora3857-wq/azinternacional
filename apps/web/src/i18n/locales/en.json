@@ -50,7 +50,9 @@
     "exams": "Exams",
     "examsShort": "Exams",
     "guidance": "Guidance",
-    "guidanceShort": "Guide"
+    "guidanceShort": "Guide",
+    "admin": "School dashboard",
+    "adminShort": "School"
   },
   "errors": {
     "title": "Something went wrong",
@@ -778,5 +780,45 @@
         "desc": "Enjoys organization, data, clear routines and precision."
       }
     }
+  },
+  "admin": {
+    "title": "School dashboard",
+    "subtitle": "How students use the platform, in numbers. No access to grades, answers or conversations.",
+    "totalStudents": "Students",
+    "active7d": "Active (7 days)",
+    "aiTokens": "AI tokens this month",
+    "aiCost": "Estimated AI cost",
+    "aiCostUnset": "Set the price",
+    "limitNote": "Monthly limit per student: {{limit}} tokens. Estimated cost shows when AI_PRICE_PER_MILLION_TOKENS_USD is set on the API.",
+    "schools": "Schools",
+    "schoolName": "School name",
+    "schoolDomain": "Email domain",
+    "schoolDomainHint": "E.g.: school.edu (students with @school.edu can sign up)",
+    "addSchool": "Add school",
+    "schoolCreated": "School added.",
+    "students": "Students and staff",
+    "search": "Search by name or email",
+    "school": "School",
+    "allSchools": "All schools",
+    "privacyNote": "For privacy, you only see counts and averages, never student content.",
+    "none": "No students found.",
+    "roleAdmin": "admin",
+    "pending": "incomplete signup",
+    "lastSeen": "Last seen",
+    "never": "never",
+    "reportCards": "Report cards",
+    "plans": "Plans",
+    "exams": "Exams",
+    "examsAvg": "{{n}} (avg {{avg}})",
+    "vocational": "Career",
+    "aiUse": "AI use this month",
+    "shutdown": "End sessions",
+    "shutdownDone": "Sessions ended",
+    "shutdownAria": "End sessions: {{name}}",
+    "promote": "Make admin",
+    "demote": "Remove admin",
+    "promoteAria": "Make admin: {{name}}",
+    "demoteAria": "Remove admin: {{name}}",
+    "schoolLine": "· @{{domain}} · {{count}} students"
   }
 }

@@ -51,5 +51,192 @@ export function adminRouter(deps: AppDeps): Router {
     res.json({ revoked: count });
   });
 
+  /**
+   * Visão geral da escola (admin) ou de todas/uma escola (owner). Só números agregados:
+   * staff não vê conteúdo (notas, respostas, conversas), por minimização de dados.
+   */
+  r.get('/overview', async (req, res) => {
+    const actor = authOf(req);
+    const { schoolId } = parseInput(z.object({ schoolId: z.uuid().optional() }), req.query);
+    const data = await deps.db.asUser(actor.userId, async (c) => {
+      // RLS: admin enxerga só a própria escola; owner, todas.
+      const schools = (
+        await c.query<SchoolRow>(
+          `select s.id, s.name, s.email_domain, s.created_at,
+                  (select count(*) from public.users u where u.school_id = s.id and u.role = 'student')::int as students
+           from public.schools s order by s.name`,
+        )
+      ).rows;
+      const students = (
+        await c.query<StudentRow>(
+          `select u.id, u.display_name, u.email, u.role, u.school_id, u.created_at, u.onboarded_at, u.disabled_at,
+                  (select count(*) from public.report_cards x where x.user_id = u.id)::int as report_cards,
+                  (select count(*) from public.study_plans x where x.user_id = u.id and x.status = 'ready')::int as plans,
+                  (select count(*) from public.exams x where x.user_id = u.id and x.status = 'graded')::int as exams,
+                  (select round(avg((x.result->>'score')::numeric), 1) from public.exams x
+                    where x.user_id = u.id and x.status = 'graded') as avg_score,
+                  (select count(*) from public.vocational_sessions x where x.user_id = u.id and x.status = 'done')::int as vocational
+           from public.users u
+           where u.role <> 'owner' and ($1::uuid is null or u.school_id = $1)
+           order by u.display_name nulls last, u.email
+           limit 1000`,
+          [schoolId ?? null],
+        )
+      ).rows;
+      return { schools, students };
+    });
+    // Uso de IA e último acesso ficam no schema privado: busca só para os ids que o RLS liberou.
+    const ids = data.students.map((s) => s.id);
+    const extra = ids.length
+      ? await deps.db.system(async (c) => {
+          const usage = await c.query<{ user_id: string; tokens: string }>(
+            `select user_id, sum(tokens) as tokens from private.ai_usage
+             where user_id = any($1::uuid[]) and day >= date_trunc('month', current_date)
+             group by user_id`,
+            [ids],
+          );
+          const seen = await c.query<{ user_id: string; last: Date }>(
+            `select user_id, max(last_seen_at) as last from private.sessions
+             where user_id = any($1::uuid[]) group by user_id`,
+            [ids],
+          );
+          return {
+            usage: new Map(usage.rows.map((r) => [r.user_id, Number(r.tokens)])),
+            seen: new Map(seen.rows.map((r) => [r.user_id, r.last])),
+          };
+        })
+      : { usage: new Map<string, number>(), seen: new Map<string, Date>() };
+
+    const students = data.students.map((s) => ({
+      id: s.id,
+      name: s.display_name,
+      email: s.email,
+      role: s.role,
+      schoolId: s.school_id,
+      createdAt: s.created_at.toISOString(),
+      active: !!s.onboarded_at && !s.disabled_at,
+      lastSeenAt: extra.seen.get(s.id)?.toISOString() ?? null,
+      reportCards: s.report_cards,
+      plans: s.plans,
+      exams: s.exams,
+      avgExamScore: s.avg_score === null ? null : Number(s.avg_score),
+      vocational: s.vocational,
+      aiTokensMonth: extra.usage.get(s.id) ?? 0,
+    }));
+    const aiTokensMonth = students.reduce((n, s) => n + s.aiTokensMonth, 0);
+    const price = deps.config.AI_PRICE_PER_MILLION_TOKENS_USD;
+    res.json({
+      viewer: actor.role,
+      schools: data.schools.map((s) => ({
+        id: s.id,
+        name: s.name,
+        emailDomain: s.email_domain,
+        students: s.students,
+        createdAt: s.created_at.toISOString(),
+      })),
+      students,
+      totals: {
+        students: students.filter((s) => s.role === 'student').length,
+        active7d: students.filter(
+          (s) => s.lastSeenAt && Date.now() - Date.parse(s.lastSeenAt) < 7 * 86_400_000,
+        ).length,
+        aiTokensMonth,
+        // Estimativa: só aparece se o preço médio por milhão estiver configurado.
+        aiCostMonthUsd: price ? Math.round((aiTokensMonth / 1_000_000) * price * 100) / 100 : null,
+        monthlyLimitPerStudent: deps.config.AI_MONTHLY_TOKEN_LIMIT,
+      },
+    });
+  });
+
+  /** Owner cadastra uma escola: alunos com e-mail desse domínio passam a poder se cadastrar. */
+  r.post('/schools', requireRole('owner'), async (req, res) => {
+    const actor = authOf(req);
+    const input = parseInput(schoolCreateSchema, req.body);
+    const row = await deps.db.system(async (c) => {
+      const exists = await c.query('select 1 from public.schools where email_domain = $1', [
+        input.emailDomain,
+      ]);
+      if (exists.rowCount)
+        throw new AppError('VALIDATION_FAILED', { status: 409, fields: ['emailDomain'] });
+      const created = (
+        await c.query<{ id: string }>(
+          'insert into public.schools (name, email_domain) values ($1, $2) returning id',
+          [input.name, input.emailDomain],
+        )
+      ).rows[0]!;
+      await audit(c, {
+        actorId: actor.userId,
+        action: 'admin.school_created',
+        targetType: 'school',
+        targetId: created.id,
+        ipHash: req.ipHash,
+      });
+      return created;
+    });
+    res.status(201).json(row);
+  });
+
+  /** Owner promove aluno a admin da escola (ou rebaixa). Nunca cria nem altera owner. */
+  r.patch('/users/:id/role', requireRole('owner'), async (req, res) => {
+    const actor = authOf(req);
+    const { id } = parseInput(paramsSchema, req.params);
+    const { role } = parseInput(z.object({ role: z.enum(['student', 'admin']) }), req.body);
+    const n = await deps.db.system(async (c) => {
+      const result = await c.query(
+        `update public.users set role = $2 where id = $1 and role <> 'owner' and school_id is not null`,
+        [id, role],
+      );
+      if (result.rowCount) {
+        // Papel muda: sessões antigas caem para valer o novo papel no próximo login.
+        await revokeSessions(c, id, 'admin_shutdown');
+        await audit(c, {
+          actorId: actor.userId,
+          action: 'admin.role_changed',
+          targetType: 'user',
+          targetId: id,
+          ipHash: req.ipHash,
+          metadata: { role },
+        });
+      }
+      return result.rowCount;
+    });
+    if (!n) throw new AppError('NOT_FOUND');
+    res.status(204).end();
+  });
+
   return r;
+}
+
+const schoolCreateSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  emailDomain: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/)
+    .max(120),
+});
+
+interface SchoolRow {
+  id: string;
+  name: string;
+  email_domain: string;
+  created_at: Date;
+  students: number;
+}
+
+interface StudentRow {
+  id: string;
+  display_name: string | null;
+  email: string;
+  role: Role;
+  school_id: string | null;
+  created_at: Date;
+  onboarded_at: Date | null;
+  disabled_at: Date | null;
+  report_cards: number;
+  plans: number;
+  exams: number;
+  avg_score: string | null;
+  vocational: number;
 }

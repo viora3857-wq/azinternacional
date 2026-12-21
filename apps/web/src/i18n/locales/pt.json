@@ -50,7 +50,9 @@
     "exams": "Provas",
     "examsShort": "Provas",
     "guidance": "Orientação",
-    "guidanceShort": "Rumo"
+    "guidanceShort": "Rumo",
+    "admin": "Painel da escola",
+    "adminShort": "Escola"
   },
   "errors": {
     "title": "Algo deu errado",
@@ -778,5 +780,45 @@
         "desc": "Gosta de organização, dados, rotinas claras e precisão."
       }
     }
+  },
+  "admin": {
+    "title": "Painel da escola",
+    "subtitle": "Uso da plataforma pelos alunos, em números. Sem acesso a notas, respostas ou conversas.",
+    "totalStudents": "Alunos",
+    "active7d": "Ativos (7 dias)",
+    "aiTokens": "Tokens de IA no mês",
+    "aiCost": "Custo estimado de IA",
+    "aiCostUnset": "Defina o preço",
+    "limitNote": "Limite mensal por aluno: {{limit}} tokens. O custo estimado aparece quando AI_PRICE_PER_MILLION_TOKENS_USD estiver configurado na API.",
+    "schools": "Escolas",
+    "schoolName": "Nome da escola",
+    "schoolDomain": "Domínio do e-mail",
+    "schoolDomainHint": "Ex.: escola.com.br (alunos com @escola.com.br poderão se cadastrar)",
+    "addSchool": "Adicionar escola",
+    "schoolCreated": "Escola adicionada.",
+    "students": "Alunos e equipe",
+    "search": "Buscar por nome ou e-mail",
+    "school": "Escola",
+    "allSchools": "Todas as escolas",
+    "privacyNote": "Por privacidade, você vê só contagens e médias, nunca o conteúdo do aluno.",
+    "none": "Nenhum aluno encontrado.",
+    "roleAdmin": "admin",
+    "pending": "cadastro incompleto",
+    "lastSeen": "Último acesso",
+    "never": "nunca",
+    "reportCards": "Boletins",
+    "plans": "Planos",
+    "exams": "Provas",
+    "examsAvg": "{{n}} (média {{avg}})",
+    "vocational": "Vocacional",
+    "aiUse": "Uso de IA no mês",
+    "shutdown": "Encerrar sessões",
+    "shutdownDone": "Sessões encerradas",
+    "shutdownAria": "Encerrar sessões: {{name}}",
+    "promote": "Tornar admin",
+    "demote": "Tirar admin",
+    "promoteAria": "Tornar admin: {{name}}",
+    "demoteAria": "Tirar admin: {{name}}",
+    "schoolLine": "· @{{domain}} · {{count}} alunos"
   }
 }
