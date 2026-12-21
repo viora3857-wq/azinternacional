@@ -236,7 +236,10 @@
       "dialogTitle": "Excluir conta definitivamente?",
       "dialogBody": "Para confirmar, digite o e-mail da sua conta: {{email}}",
       "confirmLabel": "E-mail da conta",
-      "confirm": "Excluir definitivamente"
+      "confirm": "Excluir definitivamente",
+      "exportTitle": "Baixar meus dados",
+      "exportBody": "Um arquivo com tudo o que você guardou aqui: conta, consentimentos, boletins, faculdades, planos, provas e orientação vocacional.",
+      "exportButton": "Baixar meus dados (JSON)"
     },
     "password": {
       "titleSet": "Definir senha",

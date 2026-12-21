@@ -74,6 +74,16 @@ export function SettingsPage() {
             </div>
           </Card>
           <Card id="privacy" title={t('settings.privacy.title')} className="scroll-mt-24">
+            <div className="mb-8 flex flex-col gap-2 border-b border-line pb-8">
+              <h3 className="text-base font-semibold">{t('settings.privacy.exportTitle')}</h3>
+              <p className="max-w-[65ch] text-sm text-ink-muted">
+                {t('settings.privacy.exportBody')}
+              </p>
+              {/* Mesma origem + cookie de sessão: o navegador baixa o JSON direto da API. */}
+              <a href="/api/account/export" download className="az-link w-fit font-semibold">
+                {t('settings.privacy.exportButton')}
+              </a>
+            </div>
             <DeleteAccountSection email={me.email} bare />
           </Card>
         </div>

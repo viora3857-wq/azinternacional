@@ -1,3 +1,4 @@
+import { runRetention } from './modules/maintenance/retention';
 import { loadConfig } from './config/env';
 import { createApp } from './app';
 import { FakeAiProvider } from './modules/ai/fake.provider';
@@ -57,6 +58,14 @@ if (ai instanceof FakeAiProvider) {
 
 const app = createApp({ config, db: new Database(pool), email, logger, ai });
 const server = app.listen(config.PORT, () => logger.info({ port: config.PORT }, 'API no ar'));
+
+// Limpeza de registros vencidos (LGPD): ao subir e a cada 6 horas. Falha só gera log.
+const retention = () =>
+  runRetention(pool)
+    .then((counts) => logger.info({ counts }, 'retenção: limpeza concluída'))
+    .catch((err: unknown) => logger.error({ err }, 'retenção: falha na limpeza'));
+void retention();
+setInterval(() => void retention(), 6 * 60 * 60 * 1000).unref();
 
 function shutdown(signal: string) {
   logger.info({ signal }, 'encerrando');

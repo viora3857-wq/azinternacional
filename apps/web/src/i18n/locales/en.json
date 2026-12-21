@@ -236,7 +236,10 @@
       "dialogTitle": "Delete account permanently?",
       "dialogBody": "To confirm, type your account email: {{email}}",
       "confirmLabel": "Account email",
-      "confirm": "Delete permanently"
+      "confirm": "Delete permanently",
+      "exportTitle": "Download my data",
+      "exportBody": "A file with everything you've saved here: account, consents, report cards, universities, plans, exams and career guidance.",
+      "exportButton": "Download my data (JSON)"
     },
     "password": {
       "titleSet": "Set a password",
