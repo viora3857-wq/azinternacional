@@ -7,6 +7,7 @@ import { passwordResetEmail, verifyEmailEmail } from '../email/templates';
 import { finishLogin, type LoginResult } from './auth.service';
 import { consumeEmailToken, createEmailToken } from './email-tokens';
 import { revokeSessions } from './sessions';
+import { schoolForEmail } from './school-lookup';
 
 async function upsertPassword(
   c: Parameters<Parameters<AppDeps['db']['system']>[0]>[0],
@@ -45,20 +46,15 @@ export async function register(
       if (existing.email_verified_at || existing.disabled_at) return null;
       userId = existing.id;
     } else {
-      const domain = input.email.split('@')[1] ?? '';
-      const school = (
-        await c.query<{ id: string }>('select id from public.schools where email_domain = $1', [
-          domain,
-        ])
-      ).rows[0];
-      if (!school) {
+      const schoolId = await schoolForEmail(c, input.email);
+      if (!schoolId) {
         await audit(c, { actorId: null, action: 'auth.register_denied', ipHash });
         return null;
       }
       userId = (
         await c.query<{ id: string }>(
           `insert into public.users (email, role, school_id, locale) values ($1, 'student', $2, $3) returning id`,
-          [input.email, school.id, input.locale],
+          [input.email, schoolId, input.locale],
         )
       ).rows[0]!.id;
       await audit(c, {

@@ -6,6 +6,7 @@ import { AppError } from '../../lib/errors';
 import { verifyTotp } from '../../lib/totp';
 import { audit } from '../audit/audit';
 import { magicLinkEmail } from '../email/templates';
+import { schoolForEmail } from './school-lookup';
 import { createSession, type NewSession } from './sessions';
 
 export const MAGIC_LINK_TTL_MINUTES = 15;
@@ -37,11 +38,7 @@ export async function requestMagicLink(
     if (user) {
       ok = user.disabled_at === null;
     } else {
-      const domain = input.email.split('@')[1] ?? '';
-      const school = await c.query('select 1 from public.schools where email_domain = $1', [
-        domain,
-      ]);
-      ok = school.rowCount === 1;
+      ok = (await schoolForEmail(c, input.email)) !== null;
     }
 
     if (!ok) {
@@ -98,18 +95,13 @@ export async function verifyMagicLink(
     ).rows[0];
 
     if (!user) {
-      const domain = consumed.email.split('@')[1] ?? '';
-      const school = (
-        await c.query<{ id: string }>('select id from public.schools where email_domain = $1', [
-          domain,
-        ])
-      ).rows[0];
-      if (!school) throw new AppError('MAGIC_LINK_INVALID');
+      const schoolId = await schoolForEmail(c, consumed.email);
+      if (!schoolId) throw new AppError('MAGIC_LINK_INVALID');
       user = (
         await c.query<{ id: string; role: Role; disabled_at: Date | null }>(
           `insert into public.users (email, role, school_id) values ($1, 'student', $2)
            returning id, role, disabled_at`,
-          [consumed.email, school.id],
+          [consumed.email, schoolId],
         )
       ).rows[0]!;
       await audit(c, {

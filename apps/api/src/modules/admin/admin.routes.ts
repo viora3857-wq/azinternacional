@@ -1,9 +1,11 @@
-import type { Role } from '@az/shared';
+import { emailSchema, schoolCreateSchema, schoolEmailsAddSchema, type Role } from '@az/shared';
+import { randomInt } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../deps';
 import { AppError, parseInput } from '../../lib/errors';
 import { authOf, requireRole } from '../../middleware/auth';
+import type { DbClient } from '../../db/database';
 import { audit } from '../audit/audit';
 import { revokeSessions } from '../auth/sessions';
 
@@ -125,6 +127,22 @@ export function adminRouter(deps: AppDeps): Router {
     }));
     const aiTokensMonth = students.reduce((n, s) => n + s.aiTokensMonth, 0);
     const price = deps.config.AI_PRICE_PER_MILLION_TOKENS_USD;
+    // Código de desconto e e-mails avulsos: só o owner vê.
+    const ownerExtra =
+      actor.role === 'owner'
+        ? await deps.db.system(async (c) => {
+            const codes = await c.query<{ school_id: string; code: string; percent: number }>(
+              'select school_id, code, percent from private.school_discount_codes',
+            );
+            const emails = await c.query<{ school_id: string; email: string }>(
+              'select school_id, email from public.school_allowed_emails order by email',
+            );
+            const byschool = new Map<string, string[]>();
+            for (const e of emails.rows)
+              byschool.set(e.school_id, [...(byschool.get(e.school_id) ?? []), e.email]);
+            return { codes: new Map(codes.rows.map((r) => [r.school_id, r])), emails: byschool };
+          })
+        : null;
     res.json({
       viewer: actor.role,
       schools: data.schools.map((s) => ({
@@ -132,6 +150,15 @@ export function adminRouter(deps: AppDeps): Router {
         name: s.name,
         emailDomain: s.email_domain,
         students: s.students,
+        ...(ownerExtra && {
+          allowedEmails: ownerExtra.emails.get(s.id) ?? [],
+          discount: ownerExtra.codes.has(s.id)
+            ? {
+                code: ownerExtra.codes.get(s.id)!.code,
+                percent: ownerExtra.codes.get(s.id)!.percent,
+              }
+            : null,
+        }),
         createdAt: s.created_at.toISOString(),
       })),
       students,
@@ -148,22 +175,30 @@ export function adminRouter(deps: AppDeps): Router {
     });
   });
 
-  /** Owner cadastra uma escola: alunos com e-mail desse domínio passam a poder se cadastrar. */
+  /**
+   * Owner cadastra uma escola. Entram por domínio institucional e/ou por e-mails avulsos
+   * (ex.: alunos com Gmail). Gera um código de desconto que só o owner vê.
+   */
   r.post('/schools', requireRole('owner'), async (req, res) => {
     const actor = authOf(req);
     const input = parseInput(schoolCreateSchema, req.body);
     const row = await deps.db.system(async (c) => {
-      const exists = await c.query('select 1 from public.schools where email_domain = $1', [
-        input.emailDomain,
-      ]);
-      if (exists.rowCount)
-        throw new AppError('VALIDATION_FAILED', { status: 409, fields: ['emailDomain'] });
+      if (input.emailDomain) {
+        const exists = await c.query('select 1 from public.schools where email_domain = $1', [
+          input.emailDomain,
+        ]);
+        if (exists.rowCount)
+          throw new AppError('VALIDATION_FAILED', { status: 409, fields: ['emailDomain'] });
+      }
+      await assertEmailsFree(c, input.emails);
       const created = (
         await c.query<{ id: string }>(
           'insert into public.schools (name, email_domain) values ($1, $2) returning id',
-          [input.name, input.emailDomain],
+          [input.name, input.emailDomain ?? null],
         )
       ).rows[0]!;
+      await insertEmails(c, created.id, input.emails);
+      const code = await createDiscountCode(c, created.id, input.discountPercent);
       await audit(c, {
         actorId: actor.userId,
         action: 'admin.school_created',
@@ -171,9 +206,47 @@ export function adminRouter(deps: AppDeps): Router {
         targetId: created.id,
         ipHash: req.ipHash,
       });
-      return created;
+      return { id: created.id, discountCode: code, discountPercent: input.discountPercent };
     });
     res.status(201).json(row);
+  });
+
+  /** Owner libera mais e-mails avulsos para uma escola existente. */
+  r.post('/schools/:id/emails', requireRole('owner'), async (req, res) => {
+    const actor = authOf(req);
+    const { id } = parseInput(paramsSchema, req.params);
+    const { emails } = parseInput(schoolEmailsAddSchema, req.body);
+    await deps.db.system(async (c) => {
+      const school = await c.query('select 1 from public.schools where id = $1', [id]);
+      if (!school.rowCount) throw new AppError('NOT_FOUND');
+      await assertEmailsFree(c, emails, id);
+      await insertEmails(c, id, emails);
+      await audit(c, {
+        actorId: actor.userId,
+        action: 'admin.school_emails_added',
+        targetType: 'school',
+        targetId: id,
+        ipHash: req.ipHash,
+        metadata: { count: emails.length },
+      });
+    });
+    res.status(204).end();
+  });
+
+  /** Owner remove um e-mail avulso (quem já tem conta continua com ela). */
+  r.delete('/schools/:id/emails/:email', requireRole('owner'), async (req, res) => {
+    const { id, email } = parseInput(z.object({ id: z.uuid(), email: emailSchema }), req.params);
+    const n = await deps.db.system(
+      async (c) =>
+        (
+          await c.query(
+            'delete from public.school_allowed_emails where school_id = $1 and email = $2',
+            [id, email],
+          )
+        ).rowCount,
+    );
+    if (!n) throw new AppError('NOT_FOUND');
+    res.status(204).end();
   });
 
   /** Owner promove aluno a admin da escola (ou rebaixa). Nunca cria nem altera owner. */
@@ -207,20 +280,10 @@ export function adminRouter(deps: AppDeps): Router {
   return r;
 }
 
-const schoolCreateSchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  emailDomain: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/)
-    .max(120),
-});
-
 interface SchoolRow {
   id: string;
   name: string;
-  email_domain: string;
+  email_domain: string | null;
   created_at: Date;
   students: number;
 }
@@ -239,4 +302,47 @@ interface StudentRow {
   exams: number;
   avg_score: string | null;
   vocational: number;
+}
+
+/** E-mail avulso pertence a uma escola só; quem já tem conta em outra escola também não pode. */
+async function assertEmailsFree(c: DbClient, emails: string[], schoolId?: string): Promise<void> {
+  if (!emails.length) return;
+  const taken = await c.query<{ email: string }>(
+    `select email from public.school_allowed_emails
+      where email = any($1::text[]) and ($2::uuid is null or school_id <> $2)
+     union
+     select email from public.users
+      where email = any($1::text[]) and school_id is not null and ($2::uuid is null or school_id <> $2)`,
+    [emails, schoolId ?? null],
+  );
+  if (taken.rowCount)
+    throw new AppError('VALIDATION_FAILED', {
+      status: 409,
+      fields: ['emails'],
+    });
+}
+
+async function insertEmails(c: DbClient, schoolId: string, emails: string[]): Promise<void> {
+  if (!emails.length) return;
+  await c.query(
+    `insert into public.school_allowed_emails (email, school_id)
+     select unnest($1::text[]), $2 on conflict (email) do nothing`,
+    [emails, schoolId],
+  );
+}
+
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+async function createDiscountCode(c: DbClient, schoolId: string, percent: number): Promise<string> {
+  for (let i = 0; i < 5; i++) {
+    let code = 'LOFY-';
+    for (let j = 0; j < 8; j++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+    const r = await c.query(
+      `insert into private.school_discount_codes (school_id, code, percent) values ($1, $2, $3)
+       on conflict (code) do nothing`,
+      [schoolId, code, percent],
+    );
+    if (r.rowCount) return code;
+  }
+  throw new AppError('INTERNAL');
 }

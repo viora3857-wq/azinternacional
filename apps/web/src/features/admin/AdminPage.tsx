@@ -1,6 +1,7 @@
+import { schoolCreateSchema, splitEmails, type SchoolCreate } from '@az/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LogOut, Plus, ShieldCheck } from 'lucide-react';
-import { useMemo, useState, type FormEvent } from 'react';
+import { ChevronDown, LogOut, Plus, ShieldCheck } from 'lucide-react';
+import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
 import { useMeContext } from '../../app/me-context';
@@ -12,12 +13,19 @@ import { ErrorMessage, ErrorState } from '../../components/ui/States';
 import { Tag } from '../../components/ui/Tag';
 import { TextField } from '../../components/ui/TextField';
 import { currentLocale } from '../../i18n';
-import { api } from '../../lib/api';
+import { api, ApiError } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 
 interface Overview {
   viewer: 'admin' | 'owner';
-  schools: { id: string; name: string; emailDomain: string; students: number }[];
+  schools: {
+    id: string;
+    name: string;
+    emailDomain: string | null;
+    students: number;
+    allowedEmails?: string[];
+    discount?: { code: string; percent: number } | null;
+  }[];
   students: {
     id: string;
     name: string | null;
@@ -47,54 +55,282 @@ const ALL = '';
 const USD_FORMAT = { style: 'currency', currency: 'USD' } as const;
 const usd = (n: number) => new Intl.NumberFormat(currentLocale(), USD_FORMAT).format(n);
 
+/** Seção recolhível; o estado (aberta/fechada) fica salvo neste navegador. */
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  const { t } = useTranslation();
+  const key = `lofy.admin.section.${id}`;
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(key) !== 'closed';
+    } catch {
+      return true;
+    }
+  });
+  return (
+    <details
+      open={open}
+      onToggle={(e) => {
+        const next = e.currentTarget.open;
+        setOpen(next);
+        try {
+          localStorage.setItem(key, next ? 'open' : 'closed');
+        } catch {
+          /* sem armazenamento: só não lembra */
+        }
+      }}
+      className="group rounded-[var(--radius-ctl)] border border-line bg-surface"
+    >
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <h2 className="m-0 text-[1.25rem]">{title}</h2>
+        <span className="flex items-center gap-1 text-sm text-ink-muted">
+          {open ? t('admin.hide') : t('admin.show')}
+          <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+        </span>
+      </summary>
+      <div className="flex flex-col gap-4 border-t border-line px-4 py-4">{children}</div>
+    </details>
+  );
+}
+
+function errorFields(error: unknown): string[] {
+  return error instanceof ApiError ? error.fields : [];
+}
+
+const MASK = '••••-••••••••';
+const EMAILS_PLACEHOLDER = 'aluno1@gmail.com\naluno2@hotmail.com';
+
 function NewSchool() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [name, setName] = useState('');
   const [domain, setDomain] = useState('');
+  const [emails, setEmails] = useState('');
+  const [percent, setPercent] = useState('10');
+  const [local, setLocal] = useState<string[]>([]);
+  const emailsId = useId();
   const create = useMutation({
-    mutationFn: () => api('/admin/schools', { body: { name, emailDomain: domain } }),
+    mutationFn: (body: SchoolCreate) =>
+      api<{ discountCode: string; discountPercent: number }>('/admin/schools', { body }),
     onSuccess: async () => {
       setName('');
       setDomain('');
+      setEmails('');
+      setPercent('10');
       await qc.invalidateQueries({ queryKey: ['admin'] });
     },
   });
   function submit(e: FormEvent) {
     e.preventDefault();
-    create.mutate();
+    const parsed = schoolCreateSchema.safeParse({
+      name,
+      emailDomain: domain,
+      emails: splitEmails(emails),
+      discountPercent: Number(percent),
+    });
+    if (!parsed.success) {
+      setLocal(parsed.error.issues.map((i) => `${String(i.path[0])}:${i.message}`));
+      return;
+    }
+    setLocal([]);
+    create.mutate({
+      name,
+      emailDomain: domain,
+      emails: splitEmails(emails),
+      discountPercent: Number(percent),
+    });
   }
+  const server = errorFields(create.error);
+  const has = (f: string) => local.some((x) => x.startsWith(`${f}:`)) || server.includes(f);
+  const domainError = local.includes('emailDomain:public_domain')
+    ? t('admin.errPublicDomain')
+    : local.includes('emailDomain:domain_or_emails')
+      ? t('admin.errDomainOrEmails')
+      : server.includes('emailDomain')
+        ? t('admin.errDomainTaken')
+        : has('emailDomain')
+          ? t('admin.errDomain')
+          : undefined;
+  const emailsError = server.includes('emails')
+    ? t('admin.errEmailsTaken')
+    : has('emails')
+      ? t('admin.errEmails')
+      : undefined;
+  const handled = !!domainError || !!emailsError || has('name') || has('discountPercent');
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <h3 className="m-0 text-lg">{t('admin.addSchool')}</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
         <TextField
           label={t('admin.schoolName')}
           value={name}
           maxLength={120}
           onChange={(e) => setName(e.target.value)}
+          error={has('name') ? t('admin.errName') : undefined}
         />
         <TextField
           label={t('admin.schoolDomain')}
           hint={t('admin.schoolDomainHint')}
           value={domain}
-          maxLength={120}
+          maxLength={200}
           onChange={(e) => setDomain(e.target.value)}
+          error={domainError}
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={emailsId} className="text-sm font-semibold">
+          {t('admin.schoolEmails')}
+        </label>
+        <p id={`${emailsId}-hint`} className="text-sm text-ink-muted">
+          {t('admin.schoolEmailsHint')}
+        </p>
+        <textarea
+          id={emailsId}
+          rows={4}
+          value={emails}
+          placeholder={EMAILS_PLACEHOLDER}
+          onChange={(e) => setEmails(e.target.value)}
+          aria-describedby={`${emailsId}-hint`}
+          aria-invalid={emailsError ? true : undefined}
+          className={`rounded-[var(--radius-ctl)] border bg-surface px-3 py-2 text-base text-ink ${emailsError ? 'border-danger' : 'border-line-strong hover:border-ink-muted'}`}
+        />
+        {emailsError && <p className="text-sm font-semibold text-danger">{emailsError}</p>}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[12rem_auto] sm:items-end">
+        <TextField
+          label={t('admin.discount')}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={100}
+          value={percent}
+          onChange={(e) => setPercent(e.target.value)}
+          error={has('discountPercent') ? t('admin.errDiscount') : undefined}
         />
         <Button
           type="submit"
+          className="w-fit"
           loading={create.isPending}
           icon={<Plus className="size-4" aria-hidden />}
         >
           {t('admin.addSchool')}
         </Button>
       </div>
-      {create.error && (
+      <p className="text-sm text-ink-muted">{t('admin.discountNote')}</p>
+      {create.error && !handled && (
         <Alert tone="danger">
           <ErrorMessage error={create.error} />
         </Alert>
       )}
-      {create.isSuccess && <Alert tone="success">{t('admin.schoolCreated')}</Alert>}
+      {create.data && (
+        <Alert tone="success">
+          {t('admin.schoolCreatedCode', {
+            code: create.data.discountCode,
+            percent: create.data.discountPercent,
+          })}
+        </Alert>
+      )}
     </form>
+  );
+}
+
+function SchoolCard({ school }: { school: Overview['schools'][number] }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [more, setMore] = useState('');
+  const [showCode, setShowCode] = useState(false);
+  const id = useId();
+  const add = useMutation({
+    mutationFn: () =>
+      api(`/admin/schools/${school.id}/emails`, { body: { emails: splitEmails(more) } }),
+    onSuccess: async () => {
+      setMore('');
+      await qc.invalidateQueries({ queryKey: ['admin'] });
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (email: string) =>
+      api(`/admin/schools/${school.id}/emails/${encodeURIComponent(email)}`, {
+        method: 'DELETE',
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
+  });
+  const emails = school.allowedEmails ?? [];
+  return (
+    <li className="flex flex-col gap-3 rounded-[var(--radius-ctl)] border border-line bg-surface-2 p-4">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className="font-semibold">{school.name}</span>
+        <span className="text-sm text-ink-muted">
+          {school.emailDomain
+            ? t('admin.schoolLine', { domain: school.emailDomain, count: school.students })
+            : t('admin.schoolLineNoDomain', { count: school.students })}
+        </span>
+      </div>
+      {school.discount && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-ink-muted">{t('admin.discountCode')}</span>
+          <code className="rounded border border-line-strong px-2 py-0.5 font-mono text-primary">
+            {showCode ? school.discount.code : MASK}
+          </code>
+          <span>{t('admin.discountPercent', { percent: school.discount.percent })}</span>
+          <Button variant="ghost" onClick={() => setShowCode((v) => !v)}>
+            {showCode ? t('admin.hideCode') : t('admin.showCode')}
+          </Button>
+        </div>
+      )}
+      <details>
+        <summary className="cursor-pointer text-sm font-semibold">
+          {t('admin.allowedEmails', { count: emails.length })}
+        </summary>
+        <div className="mt-3 flex flex-col gap-3">
+          {emails.length > 0 && (
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+              {emails.map((e) => (
+                <li key={e} className="flex items-center justify-between gap-2">
+                  <span className="break-all">{e}</span>
+                  <Button
+                    variant="ghost"
+                    loading={remove.isPending && remove.variables === e}
+                    onClick={() => remove.mutate(e)}
+                    aria-label={t('admin.removeEmailAria', { email: e })}
+                  >
+                    {t('admin.removeEmail')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <label htmlFor={id} className="text-sm font-semibold">
+            {t('admin.addEmails')}
+          </label>
+          <textarea
+            id={id}
+            rows={2}
+            value={more}
+            placeholder={EMAILS_PLACEHOLDER}
+            onChange={(e) => setMore(e.target.value)}
+            className="rounded-[var(--radius-ctl)] border border-line-strong bg-surface px-3 py-2 text-base text-ink"
+          />
+          <Button
+            variant="secondary"
+            className="w-fit"
+            disabled={!more.trim()}
+            loading={add.isPending}
+            onClick={() => add.mutate()}
+          >
+            {t('admin.addEmailsButton')}
+          </Button>
+          {(add.error || remove.error) && (
+            <Alert tone="danger">
+              {errorFields(add.error).includes('emails') ? (
+                t('admin.errEmailsTaken')
+              ) : (
+                <ErrorMessage error={add.error ?? remove.error} />
+              )}
+            </Alert>
+          )}
+        </div>
+      </details>
+    </li>
   );
 }
 
@@ -175,61 +411,67 @@ export function AdminPage() {
   const d = overview.data;
   const schoolName = new Map(d?.schools.map((s) => [s.id, s.name]));
 
+  const owner = d?.viewer === 'owner' || me.role === 'owner';
+
   return (
-    <>
-      <PageTitle text={t('admin.title')} subtitle={t('admin.subtitle')} />
+    <div
+      className={
+        owner
+          ? 'az-owner -mx-4 rounded-none px-4 py-6 sm:mx-0 sm:rounded-[var(--radius-ctl)] sm:px-6'
+          : ''
+      }
+    >
+      <PageTitle
+        text={owner ? t('admin.ownerTitle') : t('admin.title')}
+        subtitle={t('admin.subtitle')}
+      />
       {overview.isPending && <Skeleton className="h-64 w-full" />}
       {overview.error && (
         <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />
       )}
       {d && (
-        <div className="flex flex-col gap-8">
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[
-              [t('admin.totalStudents'), num(d.totals.students)],
-              [t('admin.active7d'), num(d.totals.active7d)],
-              [t('admin.aiTokens'), num(d.totals.aiTokensMonth)],
-              [
-                t('admin.aiCost'),
-                d.totals.aiCostMonthUsd === null
-                  ? t('admin.aiCostUnset')
-                  : usd(d.totals.aiCostMonthUsd),
-              ],
-            ].map(([k, v]) => (
-              <div
-                key={k}
-                className="flex flex-col gap-1 rounded-[var(--radius-ctl)] border border-line bg-surface p-4"
-              >
-                <dt className="az-label">{k}</dt>
-                <dd className="text-xl font-semibold">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="text-sm text-ink-muted">
-            {t('admin.limitNote', { limit: num(d.totals.monthlyLimitPerStudent) })}
-          </p>
+        <div className="flex flex-col gap-4">
+          <Section id="summary" title={t('admin.summary')}>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                [t('admin.totalStudents'), num(d.totals.students)],
+                [t('admin.active7d'), num(d.totals.active7d)],
+                [t('admin.aiTokens'), num(d.totals.aiTokensMonth)],
+                [
+                  t('admin.aiCost'),
+                  d.totals.aiCostMonthUsd === null
+                    ? t('admin.aiCostUnset')
+                    : usd(d.totals.aiCostMonthUsd),
+                ],
+              ].map(([k, v]) => (
+                <div
+                  key={k}
+                  className="flex flex-col gap-1 rounded-[var(--radius-ctl)] border border-line bg-surface-2 p-4"
+                >
+                  <dt className="az-label">{k}</dt>
+                  <dd className="text-xl font-semibold text-primary">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-sm text-ink-muted">
+              {t('admin.limitNote', { limit: num(d.totals.monthlyLimitPerStudent) })}
+            </p>
+          </Section>
 
           {d.viewer === 'owner' && (
-            <section aria-labelledby="admin-schools" className="flex flex-col gap-4">
-              <h2 id="admin-schools" className="text-[1.375rem]">
-                {t('admin.schools')}
-              </h2>
-              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
-                {d.schools.map((s) => (
-                  <li key={s.id}>
-                    <span className="font-semibold">{s.name}</span>{' '}
-                    {t('admin.schoolLine', { domain: s.emailDomain, count: s.students })}
-                  </li>
-                ))}
-              </ul>
+            <Section id="schools" title={t('admin.schools')}>
+              {d.schools.length > 0 && (
+                <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                  {d.schools.map((s) => (
+                    <SchoolCard key={s.id} school={s} />
+                  ))}
+                </ul>
+              )}
               <NewSchool />
-            </section>
+            </Section>
           )}
 
-          <section aria-labelledby="admin-students" className="flex flex-col gap-4">
-            <h2 id="admin-students" className="text-[1.375rem]">
-              {t('admin.students')}
-            </h2>
+          <Section id="students" title={t('admin.students')}>
             <div className="flex flex-wrap items-end gap-3">
               <TextField
                 className="min-w-0 flex-1"
@@ -305,9 +547,9 @@ export function AdminPage() {
                 ))}
               </ul>
             )}
-          </section>
+          </Section>
         </div>
       )}
-    </>
+    </div>
   );
 }

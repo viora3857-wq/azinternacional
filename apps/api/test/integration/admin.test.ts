@@ -142,4 +142,61 @@ describe('painel da escola e do dono', () => {
     expect(rows[0].role).toBe('admin');
     await owner.c.patch(`/api/admin/users/${sid}/role`, { role: 'owner' }).expect(400);
   });
+
+  it('owner cria escola só com e-mails avulsos; esses e-mails conseguem entrar; código só para owner', async () => {
+    const owner = await login(ctx, SEED.owner);
+    const t = Date.now();
+    const free = `aluno.${t}@gmail.com`;
+    // Domínio público é recusado (liberaria qualquer pessoa).
+    await owner.c
+      .post('/api/admin/schools', { name: 'Pública', emailDomain: 'gmail.com' })
+      .expect(400);
+    // Nem domínio nem e-mails: recusado.
+    await owner.c.post('/api/admin/schools', { name: 'Vazia', emailDomain: '' }).expect(400);
+    // Domínio colado com @, https e barra é normalizado.
+    const created = await owner.c
+      .post('/api/admin/schools', {
+        name: 'Escola Mista',
+        emailDomain: `https://www.Mista-${t}.example/`,
+        emails: [free.toUpperCase()],
+        discountPercent: 15,
+      })
+      .expect(201);
+    expect(created.body.discountCode).toMatch(/^LOFY-[A-Z0-9]{8}$/);
+    expect(created.body.discountPercent).toBe(15);
+    // O mesmo e-mail não pode ir para outra escola.
+    await owner.c.post('/api/admin/schools', { name: 'Outra', emails: [free] }).expect(409);
+
+    const s = await login(ctx, free);
+    expect(s.verify.status).toBeDefined();
+    const { rows } = await ctx.pool.query('select school_id from public.users where email = $1', [
+      free,
+    ]);
+    expect(rows[0].school_id).toBe(created.body.id);
+
+    const view = await owner.c.get('/api/admin/overview').expect(200);
+    const school = view.body.schools.find((x: { id: string }) => x.id === created.body.id);
+    expect(school.emailDomain).toBe(`mista-${t}.example`);
+    expect(school.allowedEmails).toEqual([free]);
+    expect(school.discount).toEqual({ code: created.body.discountCode, percent: 15 });
+
+    const more = `outro.${t}@hotmail.com`;
+    await owner.c
+      .post(`/api/admin/schools/${created.body.id}/emails`, { emails: [more] })
+      .expect(204);
+    await owner.c
+      .delete(`/api/admin/schools/${created.body.id}/emails/${encodeURIComponent(more)}`)
+      .expect(204);
+
+    // Admin nunca recebe código nem lista de e-mails.
+    const admin = await login(ctx, SEED.admin);
+    const adminView = await admin.c.get('/api/admin/overview').expect(200);
+    for (const sc of adminView.body.schools) {
+      expect(sc.discount).toBeUndefined();
+      expect(sc.allowedEmails).toBeUndefined();
+    }
+    await admin.c
+      .post(`/api/admin/schools/${created.body.id}/emails`, { emails: [more] })
+      .expect(403);
+  });
 });

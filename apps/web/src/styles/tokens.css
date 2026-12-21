@@ -100,3 +100,35 @@
   --az-brand-rule: #2a4437;
   --az-seal: #e88a6c;
 }
+
+/*
+ * Painel do owner: preto e dourado suave, nos dois temas.
+ * Sobrescreve só os tokens dentro de .az-owner; o resto do app não muda.
+ */
+.az-owner {
+  color-scheme: dark;
+  --az-bg: #0d0c0a;
+  --az-surface: #15130f;
+  --az-surface-2: #1c1a14;
+  --az-ink: #f2ede1;
+  --az-ink-muted: #bdb39c;
+  --az-border: #2f2a1f;
+  --az-border-strong: #7d6f4f;
+  --az-primary: #d8bb72;
+  --az-primary-hover: #e6cd8f;
+  --az-on-primary: #15120a;
+  --az-accent: #e0b25a;
+  --az-success: #9ad3a8;
+  --az-success-soft: #15241a;
+  --az-warning: #ecc56e;
+  --az-warning-soft: #2a2212;
+  --az-danger: #ff9a8e;
+  --az-danger-soft: #331b18;
+  --az-info: #a9c6e8;
+  --az-info-soft: #18202b;
+  --az-focus: #d8bb72;
+  --az-skeleton: #24201a;
+  background: var(--az-bg);
+  color: var(--az-ink);
+  border: 1px solid #3a3122;
+}
