@@ -9,12 +9,14 @@ export interface AuthContext {
   sessionId: string;
   role: Role;
   status: AccountStatus;
+  schoolId: string | null;
 }
 
 interface SessionRow {
   session_id: string;
   user_id: string;
   role: Role;
+  school_id: string | null;
   onboarded_at: Date | null;
   stale: boolean;
 }
@@ -29,7 +31,7 @@ export function loadSession(deps: AppDeps): RequestHandler {
     const token: unknown = req.cookies?.[deps.config.sessionCookieName];
     if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) return next();
     const { rows } = await deps.db.pool.query<SessionRow>(
-      `select s.id as session_id, u.id as user_id, u.role, u.onboarded_at, s.last_seen_at < now() - interval '5 minutes' as stale
+      `select s.id as session_id, u.id as user_id, u.role, u.school_id, u.onboarded_at, s.last_seen_at < now() - interval '5 minutes' as stale
          from private.sessions s
          join public.users u on u.id = s.user_id
         where s.token_hash = $1 and s.revoked_at is null and s.expires_at > now()
@@ -48,6 +50,7 @@ export function loadSession(deps: AppDeps): RequestHandler {
       sessionId: row.session_id,
       role: row.role,
       status: accountStatus(row),
+      schoolId: row.school_id,
     };
     next();
   };

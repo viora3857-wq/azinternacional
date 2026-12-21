@@ -79,15 +79,26 @@ export function createApp(deps: AppDeps): express.Express {
     pepper: config.HASH_PEPPER,
     prefix: 'ai-u',
   });
-  const aiIp = limiter({
+  // Por escola, e não por IP: numa escola todos saem pelo mesmo IP e dividiriam um teto pequeno.
+  const aiSchool = limiter({
     windowMs: MINUTE,
-    limit: 30,
-    key: 'ip',
+    limit: config.AI_SCHOOL_PER_MINUTE,
+    key: 'school',
     pepper: config.HASH_PEPPER,
-    prefix: 'ai-ip',
+    prefix: 'ai-s',
   });
   const aiLimit: express.RequestHandler = (req, res, next) =>
-    aiIp(req, res, (err) => (err ? next(err) : aiUser(req, res, next)));
+    aiSchool(req, res, (err) => (err ? next(err) : aiUser(req, res, next)));
+  // Uso de IA do próprio aluno (hoje e no mês), para ele acompanhar a cota.
+  api.get('/ai/usage', requireAuth, async (req, res) => {
+    const used = await ai.usage(req.auth!.userId);
+    res.json({
+      today: used.today,
+      dailyLimit: config.AI_DAILY_TOKEN_LIMIT,
+      month: used.month,
+      monthlyLimit: config.AI_MONTHLY_TOKEN_LIMIT,
+    });
+  });
   api.use('/report-cards', requireAuth, reportCardsRouter(deps, ai, aiLimit));
   api.use('/credentials', requireAuth, credentialsRouter(deps));
   api.use('/universities', requireAuth, universitiesRouter(deps, ai, aiLimit));

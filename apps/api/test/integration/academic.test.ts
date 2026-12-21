@@ -171,6 +171,21 @@ describe('busca de faculdades', () => {
     expect(res.body.error.code).toBe('AI_QUOTA_EXCEEDED');
   });
 
+  it('cota mensal: estourou no mês, bloqueia mesmo com o dia livre; uso aparece para o aluno', async () => {
+    const c = await activeStudent();
+    const me = (await c.get('/api/me').expect(200)).body;
+    await ctx.pool.query(
+      `insert into private.ai_usage (user_id, day, tokens)
+       values ($1, date_trunc('month', current_date)::date, $2)`,
+      [me.id, ctx.config.AI_MONTHLY_TOKEN_LIMIT],
+    );
+    const usage = (await c.get('/api/ai/usage').expect(200)).body;
+    expect(usage.month).toBe(ctx.config.AI_MONTHLY_TOKEN_LIMIT);
+    expect(usage.monthlyLimit).toBe(ctx.config.AI_MONTHLY_TOKEN_LIMIT);
+    const res = await c.post('/api/universities/search', { query: 'medicina' }).expect(429);
+    expect(res.body.error.code).toBe('AI_QUOTA_EXCEEDED');
+  });
+
   it('limite por usuário: 10 chamadas de IA por minuto', async () => {
     const c = await activeStudent();
     for (let i = 0; i < 10; i++)

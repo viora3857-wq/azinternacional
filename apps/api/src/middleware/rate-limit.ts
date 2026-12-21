@@ -10,7 +10,7 @@ import { AppError } from '../lib/errors';
 interface LimitOptions {
   windowMs: number;
   limit: number;
-  key: 'ip' | 'user' | 'email';
+  key: 'ip' | 'user' | 'email' | 'school';
   pepper: string;
   prefix: string;
 }
@@ -25,6 +25,11 @@ export function limiter(opts: LimitOptions): RequestHandler {
       const ipKey = `ip:${ipKeyGenerator(req.ip ?? '0.0.0.0')}`;
       if (opts.key === 'user')
         return req.auth ? `${opts.prefix}:u:${req.auth.userId}` : `${opts.prefix}:${ipKey}`;
+      // Escola inteira compartilha um teto (sem escola, cai no do próprio usuário).
+      if (opts.key === 'school') {
+        if (req.auth?.schoolId) return `${opts.prefix}:s:${req.auth.schoolId}`;
+        return req.auth ? `${opts.prefix}:u:${req.auth.userId}` : `${opts.prefix}:${ipKey}`;
+      }
       if (opts.key === 'email') {
         const raw: unknown = req.body?.email;
         if (typeof raw !== 'string') return `${opts.prefix}:${ipKey}`;

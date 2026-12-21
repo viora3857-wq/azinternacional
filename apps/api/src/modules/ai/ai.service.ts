@@ -84,15 +84,9 @@ export class AiService {
 
   async runJson<T>(o: RunJsonOptions<T>): Promise<T> {
     if (!this.provider) throw new AppError('AI_UNAVAILABLE', { status: 503 });
-    const { db, logger, config } = this.deps;
+    const { db, logger } = this.deps;
 
-    const used = await db.pool.query<{ tokens: number }>(
-      'select tokens from private.ai_usage where user_id = $1 and day = current_date',
-      [o.userId],
-    );
-    if ((used.rows[0]?.tokens ?? 0) >= config.AI_DAILY_TOKEN_LIMIT) {
-      throw new AppError('AI_QUOTA_EXCEEDED', { status: 429 });
-    }
+    await this.checkQuota(o.userId);
 
     const model = this.model(o.tier);
     const cacheKey = o.cache
@@ -182,12 +176,20 @@ export class AiService {
     }
   }
 
-  private async checkQuota(userId: string) {
-    const used = await this.deps.db.pool.query<{ tokens: number }>(
-      'select tokens from private.ai_usage where user_id = $1 and day = current_date',
+  /** Uso de hoje e do mês corrente (tokens). */
+  async usage(userId: string): Promise<{ today: number; month: number }> {
+    const r = await this.deps.db.pool.query<{ today: string | null; month: string | null }>(
+      `select sum(tokens) filter (where day = current_date) as today, sum(tokens) as month
+       from private.ai_usage where user_id = $1 and day >= date_trunc('month', current_date)`,
       [userId],
     );
-    if ((used.rows[0]?.tokens ?? 0) >= this.deps.config.AI_DAILY_TOKEN_LIMIT) {
+    return { today: Number(r.rows[0]?.today ?? 0), month: Number(r.rows[0]?.month ?? 0) };
+  }
+
+  private async checkQuota(userId: string) {
+    const { today, month } = await this.usage(userId);
+    const { config } = this.deps;
+    if (today >= config.AI_DAILY_TOKEN_LIMIT || month >= config.AI_MONTHLY_TOKEN_LIMIT) {
       throw new AppError('AI_QUOTA_EXCEEDED', { status: 429 });
     }
   }
