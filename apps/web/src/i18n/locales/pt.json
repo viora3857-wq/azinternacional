@@ -711,6 +711,10 @@
       "submit": "Gerar prova",
       "required": "Preencha este campo.",
       "countError": "Use de 0 a 10 objetivas e de 0 a 5 dissertativas, com pelo menos 1 questão."
+    },
+    "tabs": {
+      "exams": "Provas",
+      "essays": "Redação"
     }
   },
   "guidance": {
@@ -838,5 +842,45 @@
     "promoteAria": "Tornar admin: {{name}}",
     "demoteAria": "Tirar admin: {{name}}",
     "schoolLine": "· @{{domain}} · {{count}} alunos"
+  },
+  "essays": {
+    "intro": "Escreva sua redação e receba nota e comentários por critério. A correção da IA é uma estimativa: não substitui a do professor.",
+    "kind": "Tipo",
+    "kinds": {
+      "enem": "ENEM",
+      "essay_en": "Essay em inglês"
+    },
+    "theme": "Tema",
+    "themeHint": {
+      "enem": "Ex.: Desafios para a valorização da educação no Brasil",
+      "essay_en": "Ex.: Should schools ban phones?"
+    },
+    "themeError": "Escreva o tema (3 a 200 caracteres).",
+    "text": "Sua redação",
+    "lengthHint": "Mínimo de {{min}} caracteres.",
+    "textError": "A redação precisa ter entre {{min}} e {{max}} caracteres.",
+    "submit": "Enviar para correção",
+    "grading": "Corrigindo com IA…",
+    "failed": "Não foi possível corrigir.",
+    "total": "{{score}} / {{max}}",
+    "score": "{{score}} / {{max}}",
+    "criteria": {
+      "c1": "C1 · Norma-padrão",
+      "c2": "C2 · Compreensão do tema e repertório",
+      "c3": "C3 · Argumentação",
+      "c4": "C4 · Coesão",
+      "c5": "C5 · Proposta de intervenção",
+      "ideas": "Ideias e argumentos",
+      "organization": "Organização",
+      "language": "Vocabulário e estilo",
+      "mechanics": "Gramática e ortografia"
+    },
+    "strengths": "Pontos fortes",
+    "improvements": "Como melhorar",
+    "showText": "Ver texto enviado",
+    "delete": "Apagar",
+    "emptyTitle": "Nenhuma redação ainda",
+    "emptyBody": "Envie a primeira para ver sua nota por competência.",
+    "list": "Suas redações"
   }
 }

@@ -15,6 +15,7 @@ import { universitiesRouter } from './modules/academic/universities.routes';
 import { studyRouter } from './modules/study/study.routes';
 import { examsRouter } from './modules/exams/exams.routes';
 import { guidanceRouter } from './modules/guidance/guidance.routes';
+import { essaysRouter } from './modules/essays/essays.routes';
 import { accountRouter } from './modules/account/account.routes';
 import { AiService } from './modules/ai/ai.service';
 import { adminRouter } from './modules/admin/admin.routes';
@@ -105,6 +106,7 @@ export function createApp(deps: AppDeps): express.Express {
   api.use('/study', requireAuth, studyRouter(deps, ai, aiLimit));
   api.use('/exams', requireAuth, examsRouter(deps, ai, aiLimit));
   api.use('/guidance', requireAuth, guidanceRouter(deps, ai, aiLimit));
+  api.use('/essays', requireAuth, essaysRouter(deps, ai, aiLimit));
   api.use(accountRouter(deps));
 
   app.use('/api', api);

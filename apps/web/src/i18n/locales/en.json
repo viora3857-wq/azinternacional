@@ -711,6 +711,10 @@
       "submit": "Generate exam",
       "required": "Fill in this field.",
       "countError": "Use 0 to 10 multiple-choice and 0 to 5 open questions, with at least 1 question."
+    },
+    "tabs": {
+      "exams": "Exams",
+      "essays": "Essays"
     }
   },
   "guidance": {
@@ -838,5 +842,45 @@
     "promoteAria": "Make admin: {{name}}",
     "demoteAria": "Remove admin: {{name}}",
     "schoolLine": "· @{{domain}} · {{count}} students"
+  },
+  "essays": {
+    "intro": "Write your essay and get a score and comments per criterion. AI grading is an estimate, not a substitute for your teacher.",
+    "kind": "Type",
+    "kinds": {
+      "enem": "ENEM (Portuguese)",
+      "essay_en": "English essay"
+    },
+    "theme": "Topic",
+    "themeHint": {
+      "enem": "E.g.: Desafios para a valorização da educação no Brasil",
+      "essay_en": "E.g.: Should schools ban phones?"
+    },
+    "themeError": "Write the topic (3 to 200 characters).",
+    "text": "Your essay",
+    "lengthHint": "At least {{min}} characters.",
+    "textError": "The essay must have {{min}} to {{max}} characters.",
+    "submit": "Submit for grading",
+    "grading": "Grading with AI…",
+    "failed": "Couldn't grade it.",
+    "total": "{{score}} / {{max}}",
+    "score": "{{score}} / {{max}}",
+    "criteria": {
+      "c1": "C1 · Standard Portuguese",
+      "c2": "C2 · Topic and references",
+      "c3": "C3 · Argumentation",
+      "c4": "C4 · Cohesion",
+      "c5": "C5 · Intervention proposal",
+      "ideas": "Ideas and argument",
+      "organization": "Organization",
+      "language": "Vocabulary and style",
+      "mechanics": "Grammar and spelling"
+    },
+    "strengths": "Strengths",
+    "improvements": "How to improve",
+    "showText": "Show submitted text",
+    "delete": "Delete",
+    "emptyTitle": "No essays yet",
+    "emptyBody": "Submit your first one to see your score per criterion.",
+    "list": "Your essays"
   }
 }

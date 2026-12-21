@@ -32,6 +32,7 @@ import { EmptyState, ErrorMessage, ErrorState } from '../../components/ui/States
 import { Tag } from '../../components/ui/Tag';
 import { TextField } from '../../components/ui/TextField';
 import { currentLocale } from '../../i18n';
+import { EssaysTab } from './EssaysTab';
 import { useReportCards } from '../../lib/academic-queries';
 import { api } from '../../lib/api';
 import { examsKey, useExams } from '../../lib/exam-queries';
@@ -487,7 +488,7 @@ function Progress({ graded }: { graded: Graded[] }) {
   );
 }
 
-export function ExamsPage() {
+function ExamsTab() {
   const { t } = useTranslation();
   const exams = useExams();
   const [params] = useSearchParams();
@@ -499,8 +500,6 @@ export function ExamsPage() {
 
   return (
     <>
-      <PageTitle text={t('exams.title')} subtitle={t('exams.subtitle')} />
-
       {exams.isPending && (
         <div className="flex flex-col gap-3" aria-hidden="true">
           <Skeleton className="h-6 w-1/3" />
@@ -560,6 +559,43 @@ export function ExamsPage() {
           </section>
         </div>
       )}
+    </>
+  );
+}
+
+const TABS = ['exams', 'essays'] as const;
+
+export function ExamsPage() {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'essays' ? 'essays' : 'exams';
+  const baseId = useId();
+  return (
+    <>
+      <PageTitle text={t('exams.title')} subtitle={t('exams.subtitle')} />
+      <div
+        role="tablist"
+        aria-label={t('exams.title')}
+        className="mb-6 flex gap-1 border-b border-line"
+      >
+        {TABS.map((k) => (
+          <button
+            key={k}
+            id={`${baseId}-tab-${k}`}
+            role="tab"
+            type="button"
+            aria-selected={tab === k}
+            aria-controls={`${baseId}-panel`}
+            onClick={() => setParams(k === 'essays' ? { tab: k } : {}, { replace: true })}
+            className={`-mb-px min-h-11 border-b-2 px-4 font-semibold ${tab === k ? 'border-primary text-ink' : 'border-transparent text-ink-muted hover:text-ink'}`}
+          >
+            {t(`exams.tabs.${k}`)}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${tab}`}>
+        {tab === 'essays' ? <EssaysTab /> : <ExamsTab />}
+      </div>
     </>
   );
 }

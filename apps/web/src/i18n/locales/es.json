@@ -711,6 +711,10 @@
       "submit": "Generar examen",
       "required": "Completa este campo.",
       "countError": "Usa de 0 a 10 de opción múltiple y de 0 a 5 abiertas, con al menos 1 pregunta."
+    },
+    "tabs": {
+      "exams": "Exámenes",
+      "essays": "Redacción"
     }
   },
   "guidance": {
@@ -838,5 +842,45 @@
     "promoteAria": "Hacer admin: {{name}}",
     "demoteAria": "Quitar admin: {{name}}",
     "schoolLine": "· @{{domain}} · {{count}} alumnos"
+  },
+  "essays": {
+    "intro": "Escribe tu redacción y recibe nota y comentarios por criterio. La corrección de la IA es una estimación: no sustituye a la del profesor.",
+    "kind": "Tipo",
+    "kinds": {
+      "enem": "ENEM (portugués)",
+      "essay_en": "Essay en inglés"
+    },
+    "theme": "Tema",
+    "themeHint": {
+      "enem": "Ej.: Desafios para a valorização da educação no Brasil",
+      "essay_en": "Ej.: Should schools ban phones?"
+    },
+    "themeError": "Escribe el tema (3 a 200 caracteres).",
+    "text": "Tu redacción",
+    "lengthHint": "Mínimo de {{min}} caracteres.",
+    "textError": "La redacción debe tener entre {{min}} y {{max}} caracteres.",
+    "submit": "Enviar a corrección",
+    "grading": "Corrigiendo con IA…",
+    "failed": "No se pudo corregir.",
+    "total": "{{score}} / {{max}}",
+    "score": "{{score}} / {{max}}",
+    "criteria": {
+      "c1": "C1 · Norma estándar",
+      "c2": "C2 · Tema y repertorio",
+      "c3": "C3 · Argumentación",
+      "c4": "C4 · Cohesión",
+      "c5": "C5 · Propuesta de intervención",
+      "ideas": "Ideas y argumentos",
+      "organization": "Organización",
+      "language": "Vocabulario y estilo",
+      "mechanics": "Gramática y ortografía"
+    },
+    "strengths": "Puntos fuertes",
+    "improvements": "Cómo mejorar",
+    "showText": "Ver texto enviado",
+    "delete": "Borrar",
+    "emptyTitle": "Aún no hay redacciones",
+    "emptyBody": "Envía la primera para ver tu nota por criterio.",
+    "list": "Tus redacciones"
   }
 }

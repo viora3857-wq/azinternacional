@@ -146,6 +146,29 @@ const FIXTURES: Record<string, unknown> = {
     ],
     nextSteps: ['Converse com um engenheiro.'],
   },
+  essay_enem: {
+    criteria: [
+      { key: 'c1', score: 160, comment: 'Correção simulada: poucos desvios.' },
+      { key: 'c2', score: 150, comment: 'Repertório pertinente.' },
+      { key: 'c3', score: 120, comment: 'Argumentos poderiam ser mais aprofundados.' },
+      { key: 'c4', score: 160, comment: 'Boa coesão.' },
+      { key: 'c5', score: 80, comment: 'Proposta sem detalhamento.' },
+    ],
+    summary: 'Texto simulado com boa estrutura.',
+    strengths: ['Introdução clara'],
+    improvements: ['Detalhe a proposta de intervenção.'],
+  },
+  essay_essay_en: {
+    criteria: [
+      { key: 'ideas', score: 7, comment: 'Simulated feedback.' },
+      { key: 'organization', score: 8, comment: 'Clear paragraphs.' },
+      { key: 'language', score: 6.5, comment: 'Vary your vocabulary.' },
+      { key: 'mechanics', score: 7.5, comment: 'Few mistakes.' },
+    ],
+    summary: 'Simulated essay feedback.',
+    strengths: ['Clear thesis'],
+    improvements: ['Add examples.'],
+  },
   report_card: {
     readable: true,
     scaleMax: 10,

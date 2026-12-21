@@ -72,3 +72,28 @@ test('entrega com questão em branco pede confirmação', async ({ page, request
   await page.getByRole('button', { name: 'Entregar mesmo assim' }).click();
   await expect(page.getByText('Nota 0')).toBeVisible({ timeout: 15_000 });
 });
+
+test('aluno envia redação ENEM e vê nota por competência', async ({ page, request }) => {
+  await registerAndConfirm(page, request, uniqueEmail('redacao'));
+  await onboard(page, 'Caio Nunes');
+  await page.goto('/exams');
+  await page.getByRole('tab', { name: 'Redação' }).click();
+  await expect(page.getByText('Nenhuma redação ainda')).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByLabel('Tema').fill('Desafios da educação no Brasil');
+  await page.getByLabel('Sua redação').fill('curto');
+  await page.getByRole('button', { name: 'Enviar para correção' }).click();
+  await expect(page.getByText('A redação precisa ter entre 300 e 6.000 caracteres.')).toBeVisible();
+  await page
+    .getByLabel('Sua redação')
+    .fill('A educação transforma a sociedade brasileira. '.repeat(10));
+  await page.getByRole('button', { name: 'Enviar para correção' }).click();
+
+  await expect(page.getByText('680 / 1.000')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('meter', { name: 'C5 · Proposta de intervenção' })).toHaveAttribute(
+    'aria-valuenow',
+    '80',
+  );
+  await expectAccessible(page);
+});

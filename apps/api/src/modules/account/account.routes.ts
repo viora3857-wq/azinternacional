@@ -60,6 +60,7 @@ export function accountRouter(deps: AppDeps): Router {
           'select * from public.study_plans where user_id = $1 order by created_at',
         ),
         exams: await q('select * from public.exams where user_id = $1 order by created_at'),
+        essays: await q('select * from public.essays where user_id = $1 order by created_at'),
         vocational: await q(
           'select * from public.vocational_sessions where user_id = $1 order by created_at',
         ),

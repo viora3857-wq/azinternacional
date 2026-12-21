@@ -11,3 +11,4 @@ export * from './cost';
 export * from './study';
 export * from './exams';
 export * from './external';
+export * from './essays';
