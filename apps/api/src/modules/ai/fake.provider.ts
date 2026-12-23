@@ -180,6 +180,20 @@ const FIXTURES: Record<string, unknown> = {
       { name: 'História', grades: [9, 9, null] },
     ],
   },
+  document: {
+    readable: true,
+    document: {
+      kind: 'olympiad',
+      title: 'Olimpíada de Matemática (simulado)',
+      issuer: 'Instituto Exemplo',
+      result: 'Medalha de prata',
+      hours: null,
+      issuedOn: '12/11/2025',
+      relevance: 'high',
+      relevanceNote: 'Premiação nacional em exatas (simulado).',
+    },
+    official: null,
+  },
   universities: {
     results: [
       {

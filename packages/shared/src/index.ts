@@ -13,3 +13,4 @@ export * from './exams';
 export * from './external';
 export * from './essays';
 export * from './schools';
+export * from './achievements';

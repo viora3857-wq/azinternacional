@@ -5,9 +5,7 @@ import { describe, expect, it } from 'vitest';
 const BLOCKS = {
   light: ':root {',
   dark: ":root[data-theme='dark'] {",
-  'owner claro': '\n.az-owner {',
-  'owner escuro': ":root[data-theme='dark'] .az-owner {",
-  'owner preto': '.az-owner .az-noir {',
+  owner: '\n.az-owner {',
 } as const;
 type Block = keyof typeof BLOCKS;
 
@@ -84,8 +82,8 @@ describe.each(['light', 'dark'] as const)('contraste WCAG AA — tema %s', (them
   });
 });
 
-describe.each(['owner claro', 'owner escuro', 'owner preto'] as const)('contraste: %s', (theme) => {
-  const t = tokens(theme);
+describe('contraste: área do owner', () => {
+  const t = tokens('owner');
   // A área do owner não redefine as cores do painel de marca, que não aparece nela.
   const pairs = PAIRS.filter(([fg, bg]) => bg !== 'brand' && fg !== 'seal');
   it.each(pairs)('%s sobre %s >= %s:1', (fg, bg, min) => {

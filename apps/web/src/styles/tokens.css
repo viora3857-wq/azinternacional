@@ -102,32 +102,34 @@
 }
 
 /*
- * Área do owner: preto, branco e cinza. Vale para todas as telas de quem é owner;
- * alunos e escola não mudam. Só aviso e erro mantêm cor, porque ali a cor informa.
+ * Área do owner: sempre preta, com cinza e branco, seja qual for o tema escolhido.
+ * Alunos e escola não mudam. Verde, amarelo e vermelho só aparecem com significado:
+ * bom, atenção e precisa agir.
  */
 .az-owner {
-  color-scheme: light;
-  --az-bg: #fafafa;
-  --az-surface: #ffffff;
-  --az-surface-2: #f1f1f2;
-  --az-ink: #0a0a0b;
-  --az-ink-muted: #5b5b63;
-  --az-border: #e4e4e7;
-  --az-border-strong: #85858f;
-  --az-primary: #0a0a0b;
-  --az-primary-hover: #2e2e33;
-  --az-on-primary: #ffffff;
-  --az-accent: #5b5b63;
-  --az-success: #3f3f46;
-  --az-success-soft: #f1f1f2;
-  --az-warning: #8a5a00;
-  --az-warning-soft: #f6ecd3;
-  --az-danger: #b42318;
-  --az-danger-soft: #f8e4e0;
-  --az-info: #3f3f46;
-  --az-info-soft: #f1f1f2;
-  --az-focus: #0a0a0b;
-  --az-skeleton: #e9e9eb;
+  color-scheme: dark;
+  --az-bg: #050506;
+  --az-surface: #0d0d0f;
+  --az-surface-2: #17171a;
+  --az-ink: #f4f4f5;
+  --az-ink-muted: #a1a1aa;
+  --az-border: #232327;
+  --az-border-strong: #6b6b75;
+  --az-primary: #f4f4f5;
+  --az-primary-hover: #d4d4d8;
+  --az-on-primary: #050506;
+  --az-accent: #a1a1aa;
+  --az-success: #4ade80;
+  --az-success-soft: #0c2015;
+  --az-warning: #facc15;
+  --az-warning-soft: #241e08;
+  --az-danger: #f87171;
+  --az-danger-soft: #2a1112;
+  --az-info: #d4d4d8;
+  --az-info-soft: #17171a;
+  --az-focus: #f4f4f5;
+  --az-skeleton: #1c1c20;
+  --az-overlay-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.7);
   --font-display: var(--az-owner-font);
   --az-owner-font: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
   --radius-ctl: 8px;
@@ -135,83 +137,8 @@
   background: var(--az-bg);
   color: var(--az-ink);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .az-owner {
-    color-scheme: dark;
-    --az-bg: #0a0a0b;
-    --az-surface: #111113;
-    --az-surface-2: #1c1c1f;
-    --az-ink: #fafafa;
-    --az-ink-muted: #a1a1aa;
-    --az-border: #27272a;
-    --az-border-strong: #71717a;
-    --az-primary: #fafafa;
-    --az-primary-hover: #d4d4d8;
-    --az-on-primary: #0a0a0b;
-    --az-accent: #a1a1aa;
-    --az-success: #d4d4d8;
-    --az-success-soft: #1c1c1f;
-    --az-warning: #f0c46a;
-    --az-warning-soft: #2c2411;
-    --az-danger: #ff8f84;
-    --az-danger-soft: #331b1a;
-    --az-info: #d4d4d8;
-    --az-info-soft: #1c1c1f;
-    --az-focus: #fafafa;
-    --az-skeleton: #232326;
-  }
-}
-
-:root[data-theme='dark'] .az-owner {
-  color-scheme: dark;
-  --az-bg: #0a0a0b;
-  --az-surface: #111113;
-  --az-surface-2: #1c1c1f;
-  --az-ink: #fafafa;
-  --az-ink-muted: #a1a1aa;
-  --az-border: #27272a;
-  --az-border-strong: #71717a;
-  --az-primary: #fafafa;
-  --az-primary-hover: #d4d4d8;
-  --az-on-primary: #0a0a0b;
-  --az-accent: #a1a1aa;
-  --az-success: #d4d4d8;
-  --az-success-soft: #1c1c1f;
-  --az-warning: #f0c46a;
-  --az-warning-soft: #2c2411;
-  --az-danger: #ff8f84;
-  --az-danger-soft: #331b1a;
-  --az-info: #d4d4d8;
-  --az-info-soft: #1c1c1f;
-  --az-focus: #fafafa;
-  --az-skeleton: #232326;
-}
-
-/* Blocos sempre pretos dentro da área do owner: menu lateral e números do resumo. */
-.az-owner .az-noir {
-  color-scheme: dark;
-  --az-bg: #0a0a0b;
-  --az-surface: #111113;
-  --az-surface-2: #1c1c1f;
-  --az-ink: #fafafa;
-  --az-ink-muted: #a1a1aa;
-  --az-border: #27272a;
-  --az-border-strong: #71717a;
-  --az-primary: #fafafa;
-  --az-primary-hover: #d4d4d8;
-  --az-on-primary: #0a0a0b;
-  --az-accent: #a1a1aa;
-  --az-success: #d4d4d8;
-  --az-success-soft: #1c1c1f;
-  --az-warning: #f0c46a;
-  --az-warning-soft: #2c2411;
-  --az-danger: #ff8f84;
-  --az-danger-soft: #331b1a;
-  --az-info: #d4d4d8;
-  --az-info-soft: #1c1c1f;
-  --az-focus: #fafafa;
-  --az-skeleton: #232326;
-  background: var(--az-bg);
-  color: var(--az-ink);
+/* O fundo da página acompanha, para não aparecer branco ao rolar além do fim. */
+:root:has(.az-owner),
+:root:has(.az-owner) body {
+  background: #050506;
 }

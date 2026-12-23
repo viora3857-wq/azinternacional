@@ -53,6 +53,9 @@ export function accountRouter(deps: AppDeps): Router {
         credentials: await q(
           'select * from public.credentials where user_id = $1 order by created_at',
         ),
+        achievements: await q(
+          'select * from public.achievements where user_id = $1 order by created_at',
+        ),
         savedUniversities: await q(
           'select * from public.saved_universities where user_id = $1 order by created_at',
         ),

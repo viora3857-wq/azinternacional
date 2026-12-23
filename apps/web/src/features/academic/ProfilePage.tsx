@@ -18,6 +18,7 @@ import { TextField } from '../../components/ui/TextField';
 import { api } from '../../lib/api';
 import { credentialsKey, savedUniversitiesKey } from '../../lib/academic-queries';
 import { formatDate } from '../../lib/format';
+import { AchievementsSection, type OfficialResult } from './AchievementsSection';
 import type { FieldErrors } from '../../lib/validation';
 
 /** Perfil acadêmico: credenciais verificáveis registradas pelo aluno. */
@@ -28,6 +29,7 @@ export function ProfilePage() {
   const [kind, setKind] = useState<CredentialKind>('ENEM');
   const [score, setScore] = useState('');
   const [takenOn, setTakenOn] = useState('');
+  const [prefilled, setPrefilled] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const range = CREDENTIAL_RANGES[kind];
 
@@ -40,6 +42,7 @@ export function ProfilePage() {
     onSuccess: async () => {
       setScore('');
       setTakenOn('');
+      setPrefilled(false);
       await qc.invalidateQueries({ queryKey: credentialsKey });
       await qc.invalidateQueries({ queryKey: savedUniversitiesKey });
     },
@@ -51,6 +54,19 @@ export function ProfilePage() {
       await qc.invalidateQueries({ queryKey: savedUniversitiesKey });
     },
   });
+
+  /** Comprovante de exame oficial lido na foto: preenche o formulário para o aluno conferir. */
+  function fromPhoto(r: OfficialResult) {
+    add.reset();
+    setErrors({});
+    setKind(r.kind);
+    setScore(String(r.score).replace('.', ','));
+    setTakenOn(r.takenOn ?? '');
+    setPrefilled(true);
+    requestAnimationFrame(() =>
+      document.getElementById('exams-title')?.scrollIntoView({ behavior: 'smooth' }),
+    );
+  }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -72,11 +88,17 @@ export function ProfilePage() {
     <>
       <PageTitle text={t('profile.title')} subtitle={t('profile.subtitle')} />
 
+      <AchievementsSection onOfficial={fromPhoto} />
+
       <form
         onSubmit={onSubmit}
         noValidate
-        className="flex flex-col gap-4 border-t border-line pt-6"
+        className="mt-12 flex flex-col gap-4 border-t border-line pt-6"
       >
+        <h2 id="exams-title" className="text-[1.375rem]">
+          {t('profile.examsTitle')}
+        </h2>
+        {prefilled && <Alert tone="info">{t('profile.prefilled')}</Alert>}
         {add.error && (
           <Alert tone="danger">
             <ErrorMessage error={add.error} />

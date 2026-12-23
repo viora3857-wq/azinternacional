@@ -87,7 +87,7 @@ export function AppShell({ me }: { me: Me }) {
     >
       <SkipLink />
 
-      <aside className="az-noir sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line px-4 py-6 lg:flex">
         <Link to="/dashboard" className="px-2">
           <Logo />
         </Link>

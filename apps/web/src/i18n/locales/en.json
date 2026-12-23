@@ -304,6 +304,7 @@
             "Your password, stored only as an irreversible hash (scrypt). Not even our team can read it.",
             "Technical security data: sign-in sessions, audit records (what was done and when, with no content) and your IP address turned into a code that cannot be reversed without our secret key.",
             "Academic data you provide: report card grades (the photo is used only for the analysis and then discarded, never stored), exam credentials (ENEM, TOEFL, IELTS, Cambridge, SAT: score and date) and the universities you follow.",
+            "Diplomas, certificates and exam results you record: title, institution, result, hours and date. The photo of the document is used only for reading and discarded, never stored.",
             "Study plans you generate (period, subjects, hours, goal and notes) and the tasks you mark as done.",
             "We do not collect national ID numbers (CPF, RG), address, phone or date of birth."
           ]
@@ -319,7 +320,7 @@
           "title": "4. Who we share it with",
           "body": [
             "Only with processors needed to run the service: Supabase (database), Resend (email delivery), Render (API server), Vercel (website) and Cloudflare (network protection).",
-            "Content sent for artificial intelligence analysis (report card photo, university search text, study plan request and topics to explain) goes through the Google Gemini API. We do not send your email or your account name.",
+            "Content sent for artificial intelligence analysis (report card or diploma photo, university search text, study plan request and topics to explain) goes through the Google Gemini API. We do not send your email or your account name.",
             "Some of these processors handle data outside Brazil (international transfer, LGPD art. 33), under contractual protection clauses.",
             "We do not sell data or use it for advertising."
           ]
@@ -542,7 +543,7 @@
   },
   "profile": {
     "title": "Academic profile",
-    "subtitle": "Record your official exam scores (ENEM, TOEFL, IELTS, Cambridge, SAT) to track your progress.",
+    "subtitle": "Keep your diplomas, certificates and official exam scores here. It is the record universities usually ask for.",
     "kind": "Exam",
     "score": "Score",
     "takenOn": "Exam date",
@@ -553,7 +554,9 @@
     "expiresNote": "TOEFL and IELTS are valid for 2 years from the exam date.",
     "verifyNote": "Keep the official proof of each score: your school may check it.",
     "delete": "Delete",
-    "added": "Credential added."
+    "added": "Credential added.",
+    "examsTitle": "Official exams",
+    "prefilled": "We read the score from the photo. Check the exam, score and date before adding."
   },
   "universities": {
     "title": "Universities",
@@ -877,7 +880,10 @@
     "errDomainTaken": "This domain already belongs to another school.",
     "errEmails": "Some email in the list is invalid. Check and try again.",
     "errEmailsTaken": "Some of these emails already belong to another school.",
-    "errDiscount": "Discount between 1 and 100%."
+    "errDiscount": "Discount between 1 and 100%.",
+    "ofStudents": "{{n}}% of accounts",
+    "ofLimit": "{{n}}% of the monthly limit",
+    "legend": "Green: good. Yellow: attention. Red: action needed."
   },
   "essays": {
     "intro": "Write your essay and get a score and comments per criterion. AI grading is an estimate, not a substitute for your teacher.",
@@ -918,5 +924,47 @@
     "emptyTitle": "No essays yet",
     "emptyBody": "Submit your first one to see your score per criterion.",
     "list": "Your essays"
+  },
+  "documents": {
+    "title": "Diplomas and certificates",
+    "subtitle": "Send a photo of a diploma, certificate, olympiad result or exam proof. The AI reads the data and you check it before saving.",
+    "uploadLabel": "Photo of the document",
+    "uploadHint": "JPG, PNG or WEBP, up to 5 MB. If it is a PDF, send a screenshot of the page.",
+    "read": "Read document",
+    "reading": "Reading document…",
+    "manual": "Fill in without a photo",
+    "privacy": "The photo is used only for this reading and then discarded. Reading does not confirm the document is genuine: keep the original.",
+    "wrongType": "Use a JPG, PNG or WEBP photo. If it is a PDF, send a screenshot of the page.",
+    "unreadable": "We did not recognize a diploma or proof in this photo. Try more light and the whole document, or fill in without a photo.",
+    "saved": "Document saved.",
+    "review": "Check the data",
+    "reviewHint": "Fix anything that is wrong. Blank fields are optional, except the name.",
+    "kind": "Type",
+    "name": "Name of the course, exam or award",
+    "nameError": "Enter the name (2 to 160 characters).",
+    "issuer": "Institution",
+    "result": "Result (score, medal or level)",
+    "hours": "Hours",
+    "hoursError": "Use a whole number from 1 to 10000.",
+    "hoursValue": "{{n}} h",
+    "issuedOn": "Date",
+    "dateError": "The date cannot be in the future.",
+    "save": "Save document",
+    "cancel": "Cancel",
+    "emptyTitle": "No documents yet",
+    "emptyBody": "Send a photo of the first one to build your record.",
+    "deleteAria": "Delete: {{title}}",
+    "kinds": {
+      "diploma": "Diploma",
+      "certificate": "Certificate",
+      "olympiad": "Olympiad or award",
+      "exam": "Exam",
+      "other": "Other"
+    },
+    "relevance": {
+      "high": "High weight",
+      "medium": "Medium weight",
+      "low": "Low weight"
+    }
   }
 }

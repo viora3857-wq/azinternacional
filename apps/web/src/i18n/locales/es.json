@@ -304,6 +304,7 @@
             "Tu contraseña, guardada solo como hash irreversible (scrypt). Ni nuestro equipo puede leerla.",
             "Datos técnicos de seguridad: sesiones de acceso, registros de auditoría (qué se hizo y cuándo, sin contenido) y la IP transformada en un código irreversible sin nuestra clave secreta.",
             "Datos académicos que informas: notas de boletines (la foto se usa solo en el análisis y se descarta, nunca se guarda), credenciales de exámenes (ENEM, TOEFL, IELTS, Cambridge, SAT: nota y fecha) y las universidades que sigues.",
+            "Diplomas, certificados y resultados de exámenes que registras: título, institución, resultado, horas y fecha. La foto del documento se usa solo para la lectura y se descarta, nunca se guarda.",
             "Planes de estudio que generas (periodo, materias, horas, objetivo y observaciones) y las tareas que marcas como hechas.",
             "No recopilamos documentos de identidad (CPF, RG), dirección, teléfono ni fecha de nacimiento."
           ]
@@ -319,7 +320,7 @@
           "title": "4. Con quién los compartimos",
           "body": [
             "Solo con encargados necesarios para que el servicio funcione: Supabase (base de datos), Resend (envío de correos), Render (servidor de la API), Vercel (sitio web) y Cloudflare (protección de red).",
-            "El contenido enviado para análisis por inteligencia artificial (foto del boletín, texto de búsqueda de universidades, pedido de plan de estudios y temas para explicar) pasa por la API de Google Gemini. No enviamos tu correo ni el nombre de tu cuenta.",
+            "El contenido enviado para análisis por inteligencia artificial (foto del boletín o del diploma, texto de búsqueda de universidades, pedido de plan de estudios y temas para explicar) pasa por la API de Google Gemini. No enviamos tu correo ni el nombre de tu cuenta.",
             "Algunos de estos encargados procesan datos fuera de Brasil (transferencia internacional, art. 33 de la LGPD), con cláusulas contractuales de protección.",
             "No vendemos datos ni los usamos para publicidad."
           ]
@@ -542,7 +543,7 @@
   },
   "profile": {
     "title": "Perfil académico",
-    "subtitle": "Registra tus notas en exámenes oficiales (ENEM, TOEFL, IELTS, Cambridge, SAT) para seguir tu evolución.",
+    "subtitle": "Guarda aquí tus diplomas, certificados y notas de exámenes oficiales. Es el historial que suelen pedir las universidades.",
     "kind": "Examen",
     "score": "Nota",
     "takenOn": "Fecha del examen",
@@ -553,7 +554,9 @@
     "expiresNote": "TOEFL e IELTS valen 2 años desde la fecha del examen.",
     "verifyNote": "Guarda el comprobante oficial de cada nota: la escuela puede verificarla.",
     "delete": "Eliminar",
-    "added": "Credencial agregada."
+    "added": "Credencial agregada.",
+    "examsTitle": "Exámenes oficiales",
+    "prefilled": "Leímos la nota en la foto. Revisa el examen, la nota y la fecha antes de agregar."
   },
   "universities": {
     "title": "Universidades",
@@ -877,7 +880,10 @@
     "errDomainTaken": "Ese dominio ya pertenece a otra escuela.",
     "errEmails": "Algún correo de la lista no es válido. Revisa e intenta de nuevo.",
     "errEmailsTaken": "Alguno de estos correos ya pertenece a otra escuela.",
-    "errDiscount": "Descuento entre 1 y 100%."
+    "errDiscount": "Descuento entre 1 y 100%.",
+    "ofStudents": "{{n}}% de las cuentas",
+    "ofLimit": "{{n}}% del límite del mes",
+    "legend": "Verde: bien. Amarillo: atención. Rojo: hay que actuar."
   },
   "essays": {
     "intro": "Escribe tu redacción y recibe nota y comentarios por criterio. La corrección de la IA es una estimación: no sustituye a la del profesor.",
@@ -918,5 +924,47 @@
     "emptyTitle": "Aún no hay redacciones",
     "emptyBody": "Envía la primera para ver tu nota por criterio.",
     "list": "Tus redacciones"
+  },
+  "documents": {
+    "title": "Diplomas y certificados",
+    "subtitle": "Envía la foto de un diploma, certificado, resultado de olimpiada o comprobante de examen. La IA lee los datos y tú los revisas antes de guardar.",
+    "uploadLabel": "Foto del documento",
+    "uploadHint": "JPG, PNG o WEBP, hasta 5 MB. Si es PDF, envía una captura de la página.",
+    "read": "Leer documento",
+    "reading": "Leyendo documento…",
+    "manual": "Completar sin foto",
+    "privacy": "La foto se usa solo en esta lectura y luego se descarta. La lectura no confirma que el documento sea verdadero: guarda el original.",
+    "wrongType": "Usa una foto JPG, PNG o WEBP. Si es PDF, envía una captura de la página.",
+    "unreadable": "No reconocimos un diploma o comprobante en esa foto. Prueba con más luz y el documento completo, o completa sin foto.",
+    "saved": "Documento guardado.",
+    "review": "Revisa los datos",
+    "reviewHint": "Corrige lo que esté mal. Los campos en blanco son opcionales, menos el nombre.",
+    "kind": "Tipo",
+    "name": "Nombre del curso, examen o premio",
+    "nameError": "Escribe el nombre (2 a 160 caracteres).",
+    "issuer": "Institución",
+    "result": "Resultado (nota, medalla o nivel)",
+    "hours": "Horas",
+    "hoursError": "Usa un número entero de 1 a 10000.",
+    "hoursValue": "{{n}} h",
+    "issuedOn": "Fecha",
+    "dateError": "La fecha no puede ser futura.",
+    "save": "Guardar documento",
+    "cancel": "Cancelar",
+    "emptyTitle": "Aún no hay documentos",
+    "emptyBody": "Envía la foto del primero para armar tu historial.",
+    "deleteAria": "Eliminar: {{title}}",
+    "kinds": {
+      "diploma": "Diploma",
+      "certificate": "Certificado",
+      "olympiad": "Olimpiada o premio",
+      "exam": "Examen",
+      "other": "Otro"
+    },
+    "relevance": {
+      "high": "Peso alto",
+      "medium": "Peso medio",
+      "low": "Peso bajo"
+    }
   }
 }

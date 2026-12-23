@@ -9,6 +9,7 @@ import { requireSameOrigin } from './middleware/origin';
 import { requireAuth } from './middleware/auth';
 import { limiter, MINUTE } from './middleware/rate-limit';
 import { requestContext } from './middleware/request-context';
+import { achievementsRouter } from './modules/academic/achievements.routes';
 import { credentialsRouter } from './modules/academic/credentials.routes';
 import { reportCardsRouter } from './modules/academic/report-cards.routes';
 import { universitiesRouter } from './modules/academic/universities.routes';
@@ -101,6 +102,7 @@ export function createApp(deps: AppDeps): express.Express {
     });
   });
   api.use('/report-cards', requireAuth, reportCardsRouter(deps, ai, aiLimit));
+  api.use('/achievements', requireAuth, achievementsRouter(deps, ai, aiLimit));
   api.use('/credentials', requireAuth, credentialsRouter(deps));
   api.use('/universities', requireAuth, universitiesRouter(deps, ai, aiLimit));
   api.use('/study', requireAuth, studyRouter(deps, ai, aiLimit));

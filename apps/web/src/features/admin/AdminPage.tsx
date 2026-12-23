@@ -96,6 +96,32 @@ function errorFields(error: unknown): string[] {
   return error instanceof ApiError ? error.fields : [];
 }
 
+type Tone = 'good' | 'warn' | 'bad';
+const TEXT: Record<Tone, string> = {
+  good: 'text-success',
+  warn: 'text-warning',
+  bad: 'text-danger',
+};
+const FILL: Record<Tone, string> = { good: 'bg-success', warn: 'bg-warning', bad: 'bg-danger' };
+const pct = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
+/** Uso do limite: quanto menor, melhor. */
+const usageTone = (p: number): Tone => (p < 50 ? 'good' : p < 80 ? 'warn' : 'bad');
+const activeTone = (p: number): Tone => (p >= 50 ? 'good' : p >= 20 ? 'warn' : 'bad');
+const scoreTone = (n: number): Tone => (n >= 7 ? 'good' : n >= 5 ? 'warn' : 'bad');
+const seenTone = (iso: string | null): Tone => {
+  const days = iso ? (Date.now() - Date.parse(iso)) / 86_400_000 : Infinity;
+  return days <= 7 ? 'good' : days <= 30 ? 'warn' : 'bad';
+};
+
+interface Stat {
+  label: string;
+  value: string;
+  /** Só na visão do owner: cor e explicação do número, com barra proporcional. */
+  tone?: Tone;
+  note?: string;
+  percent?: number;
+}
+
 const MASK = '••••-••••••••';
 const EMAILS_PLACEHOLDER = 'aluno1@gmail.com\naluno2@hotmail.com';
 
@@ -411,6 +437,47 @@ export function AdminPage() {
   const d = overview.data;
   const schoolName = new Map(d?.schools.map((s) => [s.id, s.name]));
 
+  /** Números do resumo. Tokens, custo e cores são só do owner; a escola vê atividade. */
+  function stats(o: Overview): Stat[] {
+    const students = { label: t('admin.totalStudents'), value: num(o.totals.students) };
+    const active: Stat = { label: t('admin.active7d'), value: num(o.totals.active7d) };
+    if (o.viewer !== 'owner') {
+      return [
+        students,
+        active,
+        { label: t('admin.plans'), value: num(o.students.reduce((n, s) => n + s.plans, 0)) },
+        { label: t('admin.exams'), value: num(o.students.reduce((n, s) => n + s.exams, 0)) },
+      ];
+    }
+    // Ativos inclui a equipe; a proporção usa as mesmas pessoas.
+    const activePct = pct(o.totals.active7d, o.students.length);
+    const usedPct = pct(
+      o.totals.aiTokensMonth,
+      o.students.length * o.totals.monthlyLimitPerStudent,
+    );
+    const cost = o.totals.aiCostMonthUsd;
+    const usage = {
+      tone: usageTone(usedPct),
+      note: t('admin.ofLimit', { n: num(usedPct) }),
+      percent: usedPct,
+    };
+    return [
+      students,
+      o.students.length > 0
+        ? {
+            ...active,
+            tone: activeTone(activePct),
+            note: t('admin.ofStudents', { n: num(activePct) }),
+            percent: activePct,
+          }
+        : active,
+      { label: t('admin.aiTokens'), value: num(o.totals.aiTokensMonth), ...usage },
+      cost === null
+        ? { label: t('admin.aiCost'), value: t('admin.aiCostUnset') }
+        : { label: t('admin.aiCost'), value: usd(cost), ...usage },
+    ];
+  }
+
   const owner = d?.viewer === 'owner' || me.role === 'owner';
 
   return (
@@ -427,35 +494,33 @@ export function AdminPage() {
         <div className="flex flex-col gap-4">
           <Section id="summary" title={t('admin.summary')}>
             <dl
-              className={`grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-ctl)] border border-line !bg-line sm:grid-cols-4 ${owner ? 'az-noir' : ''}`}
+              className={`grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-ctl)] border border-line !bg-line sm:grid-cols-4 `}
             >
-              {[
-                [t('admin.totalStudents'), num(d.totals.students)],
-                [t('admin.active7d'), num(d.totals.active7d)],
-                // Tokens e custo interessam só ao dono; a escola vê atividade dos alunos.
-                ...(d.viewer === 'owner'
-                  ? [
-                      [t('admin.aiTokens'), num(d.totals.aiTokensMonth)],
-                      [
-                        t('admin.aiCost'),
-                        d.totals.aiCostMonthUsd === null
-                          ? t('admin.aiCostUnset')
-                          : usd(d.totals.aiCostMonthUsd),
-                      ],
-                    ]
-                  : [
-                      [t('admin.plans'), num(d.students.reduce((n, s) => n + s.plans, 0))],
-                      [t('admin.exams'), num(d.students.reduce((n, s) => n + s.exams, 0))],
-                    ]),
-              ].map(([k, v]) => (
-                <div key={k} className="flex flex-col gap-1 bg-surface p-4">
-                  <dt className="az-label">{k}</dt>
-                  <dd className="text-2xl font-semibold text-ink">{v}</dd>
+              {stats(d).map((x) => (
+                <div key={x.label} className="flex flex-col gap-1 bg-surface p-4">
+                  <dt className="az-label">{x.label}</dt>
+                  <dd className="flex flex-col gap-2">
+                    <span
+                      className={`text-2xl font-semibold ${x.tone ? TEXT[x.tone] : 'text-ink'}`}
+                    >
+                      {x.value}
+                    </span>
+                    {x.note && <span className="text-sm text-ink-muted">{x.note}</span>}
+                    {x.tone && x.percent !== undefined && (
+                      <span className="h-1.5 rounded-full bg-surface-2" aria-hidden>
+                        <span
+                          className={`block h-full rounded-full ${FILL[x.tone]}`}
+                          style={{ width: `${Math.min(100, x.percent)}%` }}
+                        />
+                      </span>
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
             {d.viewer === 'owner' && (
               <p className="text-sm text-ink-muted">
+                {t('admin.legend')}{' '}
                 {t('admin.limitNote', { limit: num(d.totals.monthlyLimitPerStudent) })}
               </p>
             )}
@@ -520,28 +585,35 @@ export function AdminPage() {
                       )}
                     </div>
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
-                      {[
+                      {(
                         [
-                          t('admin.lastSeen'),
-                          s.lastSeenAt ? formatDate(s.lastSeenAt) : t('admin.never'),
-                        ],
-                        [t('admin.reportCards'), num(s.reportCards)],
-                        [t('admin.plans'), num(s.plans)],
-                        [
-                          t('admin.exams'),
-                          s.avgExamScore === null
-                            ? num(s.exams)
-                            : t('admin.examsAvg', { n: num(s.exams), avg: num(s.avgExamScore) }),
-                        ],
-                        [t('admin.vocational'), num(s.vocational)],
-                        [
-                          t('admin.aiUse'),
-                          `${num(Math.round((s.aiTokensMonth / d.totals.monthlyLimitPerStudent) * 100))}%`,
-                        ],
-                      ].map(([k, v]) => (
+                          [
+                            t('admin.lastSeen'),
+                            s.lastSeenAt ? formatDate(s.lastSeenAt) : t('admin.never'),
+                            seenTone(s.lastSeenAt),
+                          ],
+                          [t('admin.reportCards'), num(s.reportCards)],
+                          [t('admin.plans'), num(s.plans)],
+                          [
+                            t('admin.exams'),
+                            s.avgExamScore === null
+                              ? num(s.exams)
+                              : t('admin.examsAvg', { n: num(s.exams), avg: num(s.avgExamScore) }),
+                            s.avgExamScore === null ? undefined : scoreTone(s.avgExamScore),
+                          ],
+                          [t('admin.vocational'), num(s.vocational)],
+                          [
+                            t('admin.aiUse'),
+                            `${num(pct(s.aiTokensMonth, d.totals.monthlyLimitPerStudent))}%`,
+                            usageTone(pct(s.aiTokensMonth, d.totals.monthlyLimitPerStudent)),
+                          ],
+                        ] as [string, string, Tone?][]
+                      ).map(([k, v, tone]) => (
                         <div key={k} className="flex gap-1.5">
                           <dt className="text-ink-muted">{k}:</dt>
-                          <dd className="font-semibold">{v}</dd>
+                          <dd className={`font-semibold ${owner && tone ? TEXT[tone] : ''}`}>
+                            {v}
+                          </dd>
                         </div>
                       ))}
                     </dl>
