@@ -81,7 +81,7 @@ test.describe('Fase 1: cadastro com senha, 2FA, recuperação e exclusão de con
     await expect(
       other.getByRole('heading', { name: 'Esqueci minha senha', level: 1 }),
     ).toBeVisible();
-    await other.getByLabel('E-mail institucional').fill(email);
+    await other.getByLabel('E-mail', { exact: true }).fill(email);
     await other.getByRole('button', { name: 'Enviar link' }).click();
     await expect(other.getByRole('heading', { name: 'Confira seu e-mail' })).toBeVisible();
     await other.goto(await linkFromOutbox(request, email, 'password_reset'));
@@ -135,16 +135,16 @@ test.describe('Fase 1: cadastro com senha, 2FA, recuperação e exclusão de con
     await expectAccessible(page);
   });
 
-  test('landing pública: proposta, estado real dos módulos e acesso claro', async ({ page }) => {
+  test('landing pública: proposta, telas reais e acesso claro', async ({ page }) => {
     await page.goto('/');
     await expect(
       page.getByRole('heading', { name: 'Do ensino médio à universidade, com método.', level: 1 }),
     ).toBeVisible();
-    await expect(page.getByText('Em desenvolvimento').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Para a escola' })).toBeVisible();
     await expectAccessible(page);
     await page.emulateMedia({ colorScheme: 'dark' });
     await expectAccessible(page);
-    await page.getByRole('link', { name: 'Criar conta com o e-mail da escola' }).first().click();
+    await page.getByRole('link', { name: 'Criar conta' }).first().click();
     await expect(page).toHaveURL(/\/register$/);
     await page.goto('/');
     await page.getByLabel('Idioma').selectOption('en');
@@ -190,8 +190,12 @@ test.describe('Fase 1: cadastro com senha, 2FA, recuperação e exclusão de con
     // Navegação por abas embaixo, ao alcance do polegar.
     const tabs = page.getByRole('navigation', { name: 'Navegação principal' });
     await expectAccessible(page);
-    await tabs.getByRole('link', { name: 'Conta' }).click();
+    await tabs.getByRole('button', { name: 'Mais' }).click();
+    const more = page.getByRole('dialog', { name: 'Mais' });
+    await expect(more).toBeVisible();
+    await expectAccessible(page);
+    await more.getByRole('link', { name: 'Configurações' }).click();
+    await expect(more).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Configurações', level: 1 })).toBeVisible();
-    await expect(tabs.getByRole('link', { name: 'Conta' })).toHaveAttribute('aria-current', 'page');
   });
 });

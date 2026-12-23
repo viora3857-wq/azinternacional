@@ -52,7 +52,9 @@
     "guidance": "Orientación",
     "guidanceShort": "Rumbo",
     "admin": "Panel de la escuela",
-    "adminShort": "Escuela"
+    "adminShort": "Escuela",
+    "more": "Más",
+    "close": "Cerrar"
   },
   "errors": {
     "title": "Algo salió mal",
@@ -99,8 +101,8 @@
   "auth": {
     "login": {
       "title": "Entrar",
-      "subtitle": "Usa el correo institucional de tu escuela y tu contraseña.",
-      "emailLabel": "Correo institucional",
+      "subtitle": "Usa el correo de la escuela o el correo que ella habilitó para ti.",
+      "emailLabel": "Correo",
       "passwordLabel": "Contraseña",
       "forgot": "Olvidé mi contraseña",
       "submit": "Entrar",
@@ -127,7 +129,7 @@
     },
     "magic": {
       "title": "Entrar con enlace",
-      "subtitle": "Te enviamos un enlace de acceso a tu correo institucional, sin contraseña.",
+      "subtitle": "Te enviamos un enlace de acceso a tu correo, sin contraseña.",
       "submit": "Enviar enlace de acceso",
       "sentTitle": "Revisa tu correo",
       "sentBody": "Si {{email}} tiene acceso a la plataforma, recibirás un enlace en breve.",
@@ -137,11 +139,11 @@
     },
     "register": {
       "title": "Crear cuenta",
-      "subtitle": "Usa el correo institucional de tu escuela. Te enviaremos un enlace para confirmar que es tuyo.",
+      "subtitle": "Usa el correo de la escuela o el correo que ella habilitó para ti. Te enviaremos un enlace para confirmar que es tuyo.",
       "passwordHint": "Mínimo 10 caracteres. Una frase fácil de recordar es más segura que una contraseña corta y complicada.",
       "submit": "Crear cuenta",
       "sentTitle": "Confirma tu correo",
-      "sentBody": "Si {{email}} es de una escuela registrada, enviamos un enlace de confirmación. Vale 24 horas.",
+      "sentBody": "Si {{email}} es de una escuela registrada o está habilitado, enviamos un enlace de confirmación. Vale por 24 horas.",
       "sentHint": "¿No llegó? Revisa el spam o pide otro enlace.",
       "resend": "Reenviar enlace",
       "haveAccount": "¿Ya tienes cuenta?",
@@ -182,14 +184,6 @@
     "submit": "Completar registro"
   },
   "dashboard": {
-    "recordLabel": "Registro del estudiante",
-    "school": "Escuela",
-    "role": "Función",
-    "email": "Correo",
-    "mfa": "Dos pasos",
-    "confirmed": "Confirmado",
-    "mfaOn": "Activa",
-    "mfaOff": "Desactivada",
     "done": "Completado",
     "pending": "Pendiente",
     "stepsTitle": "Primeros pasos",
@@ -197,12 +191,7 @@
     "stepTerms": "Términos y política de privacidad aceptados",
     "stepMfa": "Protege tu cuenta con verificación en dos pasos",
     "stepMfaAction": "Configurar",
-    "progressTitle": "Evolución de notas",
-    "colSubject": "Asignatura",
-    "colT1": "1.er trim.",
-    "colT2": "2.º trim.",
-    "colT3": "3.er trim.",
-    "colAverage": "Promedio",
+    "progressTitle": "Notas por materia",
     "progressEmpty": "Aún no hay boletines guardados.",
     "stepReportCard": "Sube tu primer boletín",
     "stepReportCardAction": "Subir boletín",
@@ -210,7 +199,7 @@
     "today": {
       "title": "Para hoy",
       "planNext": "Próximas tareas de tu plan ({{percent}}% completado):",
-      "practice": "practicar con examen",
+      "practice": "Practicar con examen",
       "openPlan": "Abrir plan de estudios",
       "planDone": "Completaste todas las tareas del plan. ¿Creamos el siguiente?",
       "noPlan": "Aún no tienes un plan de estudios.",
@@ -222,7 +211,14 @@
       "makeExam": "Hacer un examen de {{subject}}",
       "empty": "Todo al día. Sube un boletín o crea un plan para recibir sugerencias.",
       "aiUsage": "Uso de IA: {{day}}% del límite de hoy · {{month}}% del límite del mes."
-    }
+    },
+    "chartNote": "Promedio de cada materia, de 0 a {{max}}. La que más atención necesita aparece primero.",
+    "showTable": "Ver notas por período",
+    "deltaUp": "subió {{n}}",
+    "deltaDown": "bajó {{n}}",
+    "deltaSame": "sin cambios",
+    "deltaNote": "La variación compara la primera y la última nota del boletín.",
+    "greeting": "Hola, {{name}}"
   },
   "settings": {
     "title": "Configuración",
@@ -323,7 +319,7 @@
           "title": "4. Con quién los compartimos",
           "body": [
             "Solo con encargados necesarios para que el servicio funcione: Supabase (base de datos), Resend (envío de correos), Render (servidor de la API), Vercel (sitio web) y Cloudflare (protección de red).",
-            "El contenido enviado para análisis por inteligencia artificial (foto del boletín, texto de búsqueda de universidades, pedido de plan de estudios y temas para explicar) pasa por OpenRouter y los modelos de IA usados, sin tu correo ni tu nombre.",
+            "El contenido enviado para análisis por inteligencia artificial (foto del boletín, texto de búsqueda de universidades, pedido de plan de estudios y temas para explicar) pasa por la API de Google Gemini. No enviamos tu correo ni el nombre de tu cuenta.",
             "Algunos de estos encargados procesan datos fuera de Brasil (transferencia internacional, art. 33 de la LGPD), con cláusulas contractuales de protección.",
             "No vendemos datos ni los usamos para publicidad."
           ]
@@ -423,13 +419,7 @@
   },
   "modules": {
     "title": "Módulos",
-    "available": "Disponible",
-    "inDevelopment": "En desarrollo",
     "items": [
-      {
-        "title": "Cuentas, seguridad y privacidad",
-        "body": "Registro con el correo de la escuela, contraseña con confirmación, verificación en dos pasos y eliminación de datos por el propio estudiante."
-      },
       {
         "title": "Análisis del boletín",
         "body": "Envío de la foto del boletín, lectura de notas, promedio y puntos fuertes y débiles. La foto se borra tras el análisis."
@@ -449,6 +439,10 @@
       {
         "title": "Exámenes externos y orientación vocacional",
         "body": "Búsqueda de exámenes como TOEFL y SAT, y una conversación guiada para descubrir carreras y profesiones."
+      },
+      {
+        "title": "Cuentas, seguridad y privacidad",
+        "body": "Registro con el correo de la escuela, contraseña con confirmación, verificación en dos pasos y eliminación de datos por el propio estudiante."
       }
     ]
   },
@@ -460,11 +454,11 @@
     "title": "Orientación académica para la secundaria",
     "label": "Plataforma de la escuela para sus estudiantes",
     "headline": "De la secundaria a la universidad, con método.",
-    "lead": "LOFY reúne en un solo registro lo que el estudiante necesita para llegar a la universidad, en Brasil o en el exterior: notas, metas, exámenes y decisiones.",
-    "ctaRegister": "Crear cuenta con el correo de la escuela",
+    "lead": "Boletín, plan de estudios, exámenes corregidos y orientación para la universidad, en Brasil o en el exterior, en un solo lugar.",
+    "ctaRegister": "Crear cuenta",
     "ctaLogin": "Ya tengo cuenta",
-    "statusTitle": "Lo que existe hoy",
-    "statusBody": "La plataforma se construye por módulos. Aquí mostramos exactamente lo que ya funciona y lo que aún está en desarrollo.",
+    "statusTitle": "Lo que encuentra el estudiante",
+    "statusBody": "Seis herramientas conectadas: el boletín muestra dónde mejorar, el plan organiza la semana y los exámenes miden el avance.",
     "principlesTitle": "Cómo trabajamos",
     "principles": [
       {
@@ -480,8 +474,23 @@
         "body": "Promedios, puntos fuertes y costos se calculan con reglas fijas, sin IA, y el cálculo aparece en pantalla."
       }
     ],
-    "closingTitle": "¿Tu escuela ya está registrada?",
-    "closingBody": "El acceso es con el correo institucional. Si el dominio de tu escuela está registrado, creas la cuenta en un minuto."
+    "closingTitle": "¿Tu escuela ya usa LOFY?",
+    "closingBody": "Entra con el correo de la escuela o con el correo que la escuela habilitó para ti.",
+    "ctaSchool": "Lo quiero en mi escuela",
+    "mailSubject": "Quiero LOFY en mi escuela",
+    "shotDashboard": "Pantalla del panel del estudiante: tareas de hoy y promedio por materia.",
+    "shotStudy": "Pantalla del plan de estudios: tareas de la semana con explicación, diapositivas y examen.",
+    "shotSchool": "Pantalla del panel de la escuela: número de estudiantes, uso de la plataforma y actividad de cada estudiante.",
+    "shotNote": "Pantallas reales del sistema (en portugués), con datos ficticios.",
+    "studyTitle": "Un plan que se vuelve práctica",
+    "studyBody": "Cada tarea de la semana abre una explicación, diapositivas de repaso y un examen sobre el mismo tema.",
+    "schoolTitle": "Para la escuela",
+    "schoolBody": "La coordinación acompaña el uso sin invadir la privacidad del estudiante.",
+    "schoolItems": [
+      "Mira quién está activo, cuántos planes y exámenes hizo cada estudiante y su promedio en los exámenes.",
+      "Habilita el acceso por el dominio de la escuela o por una lista de correos.",
+      "Las notas del boletín, las respuestas y las conversaciones no aparecen en el panel."
+    ]
   },
   "ai": {
     "notice": "Contenido generado por inteligencia artificial. Puede contener errores: verifica la información. Notas de corte y precios son estimaciones."

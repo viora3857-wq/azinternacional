@@ -434,7 +434,7 @@ function PlanCard({
                             </span>
                           </label>
                         </div>
-                        <div className="flex shrink-0 gap-2 pl-8 sm:pl-0">
+                        <div className="flex shrink-0 flex-wrap gap-2 pl-8 sm:pl-0">
                           <Button
                             variant="secondary"
                             onClick={() => onOpen(task, 'explain')}
@@ -453,7 +453,7 @@ function PlanCard({
                           </Button>
                           <Link
                             to={`/exams?${new URLSearchParams({ subject: task.subject, topic: task.topic }).toString()}`}
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-ctl)] border border-line-strong px-3 text-sm font-semibold hover:bg-surface-2"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ctl)] border border-line-strong bg-surface px-4 py-2 text-[0.95rem] font-semibold hover:bg-surface-2"
                             aria-label={t('study.examAria', { topic: task.topic })}
                           >
                             <ClipboardCheck className="size-4" aria-hidden />

@@ -43,10 +43,13 @@ test.describe('Fase 2: boletim, faculdades e custo', () => {
     await expect(first).toBeVisible();
     await expect(first.getByText('Faculdade de graça')).toBeVisible();
     await first.getByRole('button', { name: 'Acompanhar' }).click();
+    // Agora ela está em duas listas (resultado e acompanhadas): basta conferir a primeira.
+    await expect(first).toHaveCount(2);
+    const followed = first.first();
     await expect(page.getByTestId('probability')).toHaveCount(0);
-    await expect(first.getByText('ENEM (peso maior em Matemática)')).toBeVisible();
-    await expect(first.getByText('OBMEP')).toBeVisible();
-    await expect(first.getByText('Auxílio permanência')).toBeVisible();
+    await expect(followed.getByText('ENEM (peso maior em Matemática)')).toBeVisible();
+    await expect(followed.getByText('OBMEP')).toBeVisible();
+    await expect(followed.getByText('Auxílio permanência')).toBeVisible();
     await expect(page.getByText('Instituição pública: sem mensalidade.')).toBeVisible();
     await expectAccessible(page);
 

@@ -436,13 +436,21 @@ export function AdminPage() {
               {[
                 [t('admin.totalStudents'), num(d.totals.students)],
                 [t('admin.active7d'), num(d.totals.active7d)],
-                [t('admin.aiTokens'), num(d.totals.aiTokensMonth)],
-                [
-                  t('admin.aiCost'),
-                  d.totals.aiCostMonthUsd === null
-                    ? t('admin.aiCostUnset')
-                    : usd(d.totals.aiCostMonthUsd),
-                ],
+                // Tokens e custo interessam só ao dono; a escola vê atividade dos alunos.
+                ...(d.viewer === 'owner'
+                  ? [
+                      [t('admin.aiTokens'), num(d.totals.aiTokensMonth)],
+                      [
+                        t('admin.aiCost'),
+                        d.totals.aiCostMonthUsd === null
+                          ? t('admin.aiCostUnset')
+                          : usd(d.totals.aiCostMonthUsd),
+                      ],
+                    ]
+                  : [
+                      [t('admin.plans'), num(d.students.reduce((n, s) => n + s.plans, 0))],
+                      [t('admin.exams'), num(d.students.reduce((n, s) => n + s.exams, 0))],
+                    ]),
               ].map(([k, v]) => (
                 <div
                   key={k}
@@ -453,9 +461,11 @@ export function AdminPage() {
                 </div>
               ))}
             </dl>
-            <p className="text-sm text-ink-muted">
-              {t('admin.limitNote', { limit: num(d.totals.monthlyLimitPerStudent) })}
-            </p>
+            {d.viewer === 'owner' && (
+              <p className="text-sm text-ink-muted">
+                {t('admin.limitNote', { limit: num(d.totals.monthlyLimitPerStudent) })}
+              </p>
+            )}
           </Section>
 
           {d.viewer === 'owner' && (

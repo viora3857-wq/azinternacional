@@ -8,16 +8,23 @@ import {
   GraduationCap,
   LayoutDashboard,
   LogOut,
+  Menu,
   ShieldCheck,
   Settings,
 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { usePersistLocale, useSignOut } from '../../lib/session-hooks';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { Logo, Wordmark } from '../Logo';
+import { Button } from '../ui/Button';
+import { Dialog } from '../ui/Dialog';
 import { LegalFooter } from './LegalFooter';
 import { SkipLink } from './SkipLink';
+
+/** Abas fixas no celular; o resto fica em "Mais". */
+const MOBILE_TABS = ['/dashboard', '/report-card', '/study', '/exams'];
 
 /**
  * Área logada. Desktop: menu lateral fixo, agrupado pela jornada do aluno.
@@ -64,6 +71,15 @@ export function AppShell({ me }: { me: Me }) {
     },
   ];
   const links = groups.flatMap((g) => g.links);
+  const tabs = links.filter((l) => MOBILE_TABS.includes(l.to));
+  const rest = links.filter((l) => !MOBILE_TABS.includes(l.to));
+  const { pathname } = useLocation();
+  const inRest = rest.some((l) => pathname.startsWith(l.to));
+  const [moreOpen, setMoreOpen] = useState(false);
+  const tabClass = (active: boolean) =>
+    `flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-center text-xs leading-tight font-semibold ${
+      active ? 'text-primary shadow-[inset_0_2px_0_var(--az-primary)]' : 'text-ink-muted'
+    }`;
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -145,28 +161,48 @@ export function AppShell({ me }: { me: Me }) {
         aria-label={t('nav.main')}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul
-          className="grid"
-          style={{ gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))` }}
-        >
-          {links.map(({ to, label, short, icon: Icon }) => (
+        <ul className="grid grid-cols-5">
+          {tabs.map(({ to, label, short, icon: Icon }) => (
             <li key={to}>
-              <NavLink
-                to={to}
-                className={({ isActive }) =>
-                  `flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.625rem] leading-tight font-semibold ${
-                    isActive
-                      ? 'text-primary shadow-[inset_0_2px_0_var(--az-primary)]'
-                      : 'text-ink-muted'
-                  }`
-                }
-              >
+              <NavLink to={to} className={({ isActive }) => tabClass(isActive)}>
                 <Icon className="size-5" aria-hidden />
                 {short ?? label}
               </NavLink>
             </li>
           ))}
+          <li>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              className={tabClass(inRest)}
+              onClick={() => setMoreOpen(true)}
+            >
+              <Menu className="size-5" aria-hidden />
+              {t('nav.more')}
+            </button>
+          </li>
         </ul>
+        <Dialog open={moreOpen} onClose={() => setMoreOpen(false)} title={t('nav.more')}>
+          <ul className="flex flex-col">
+            {rest.map(({ to, label, icon: Icon }) => (
+              <li key={to} className="border-t border-line">
+                <NavLink
+                  to={to}
+                  onClick={() => setMoreOpen(false)}
+                  className={({ isActive }) =>
+                    `flex min-h-12 items-center gap-3 font-semibold ${isActive ? 'text-primary' : 'text-ink'}`
+                  }
+                >
+                  <Icon className="size-5" aria-hidden />
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+          <Button variant="secondary" block className="mt-4" onClick={() => setMoreOpen(false)}>
+            {t('nav.close')}
+          </Button>
+        </Dialog>
       </nav>
     </div>
   );

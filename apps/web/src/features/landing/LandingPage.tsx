@@ -2,27 +2,41 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { AVAILABLE_MODULES } from '../../components/layout/BrandPanel';
 import { LegalFooter } from '../../components/layout/LegalFooter';
 import { SkipLink } from '../../components/layout/SkipLink';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { Logo } from '../../components/Logo';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
-import { Tag } from '../../components/ui/Tag';
 import { useMe } from '../../lib/queries';
 
 const btn =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-ctl)] px-5 text-[0.95rem] font-semibold transition-colors duration-150';
 
+/** E-mail público para escolas interessadas. Sem ele configurado, o botão não aparece. */
+const CONTACT_EMAIL = String(import.meta.env.VITE_CONTACT_EMAIL ?? '').trim();
+
+function Shot({ src, alt }: { src: string; alt: string }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={1600}
+      height={1100}
+      loading="lazy"
+      className="h-auto w-full rounded-[var(--radius-panel)] border border-line-strong"
+    />
+  );
+}
+
 /**
- * Página pública. Descreve o produto e o estado real de cada módulo:
- * nada aqui simula uma funcionalidade que ainda não existe.
+ * Página pública. As imagens são telas reais do sistema com dados fictícios, e a página diz isso.
  */
 export function LandingPage() {
   const { t } = useTranslation();
   const me = useMe();
   const loggedIn = !!me.data;
   const modules = t('modules.items', { returnObjects: true });
+  const schoolItems = t('landing.schoolItems', { returnObjects: true });
   const principles = t('landing.principles', { returnObjects: true });
 
   useEffect(() => {
@@ -49,6 +63,15 @@ export function LandingPage() {
     </>
   );
 
+  const schoolCta = CONTACT_EMAIL && (
+    <a
+      href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t('landing.mailSubject'))}`}
+      className={`${btn} border border-line-strong bg-surface text-ink hover:bg-surface-2`}
+    >
+      {t('landing.ctaSchool')}
+    </a>
+  );
+
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
@@ -70,9 +93,9 @@ export function LandingPage() {
       </header>
 
       <main id="main" className="flex-1">
-        {/* Abertura: proposta à esquerda, índice real de módulos à direita. */}
+        {/* Abertura: proposta à esquerda, tela do painel à direita. */}
         <section className="bg-brand text-on-brand">
-          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-20">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-8 lg:grid-cols-2 lg:py-20">
             <div className="flex flex-col gap-6">
               <p className="font-mono text-xs tracking-[0.06em] text-on-brand-muted uppercase">
                 {t('landing.label')}
@@ -85,58 +108,56 @@ export function LandingPage() {
                 {ctas}
               </div>
             </div>
-            <div className="self-end">
-              <p className="mb-2 font-mono text-xs tracking-[0.06em] text-on-brand-muted uppercase">
-                {t('modules.title')}
-              </p>
-              <ol className="m-0 list-none p-0">
-                {modules.map((m, i) => (
-                  <li
-                    key={m.title}
-                    className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-baseline gap-2 border-t border-brand-rule py-2.5 text-sm"
-                  >
-                    <span className="font-mono text-xs text-on-brand-muted">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span>{m.title}</span>
-                    <span
-                      className={`font-mono text-xs whitespace-nowrap ${i < AVAILABLE_MODULES ? '' : 'text-on-brand-muted'}`}
-                    >
-                      {i < AVAILABLE_MODULES ? t('modules.available') : t('modules.inDevelopment')}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <figure className="m-0 self-center">
+              <Shot src="/shots/dashboard.webp" alt={t('landing.shotDashboard')} />
+              <figcaption className="mt-2 text-sm text-on-brand-muted">
+                {t('landing.shotNote')}
+              </figcaption>
+            </figure>
           </div>
         </section>
 
-        {/* O que existe hoje: cada módulo com descrição e estado. */}
+        {/* Ferramentas do aluno. */}
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
             <div>
               <h2 className="text-[2rem] leading-tight">{t('landing.statusTitle')}</h2>
               <p className="mt-3 max-w-[44ch] text-ink-muted">{t('landing.statusBody')}</p>
             </div>
-            <ol className="m-0 grid list-none gap-x-10 p-0 sm:grid-cols-2">
-              {modules.map((m, i) => (
+            <ul className="m-0 grid list-none gap-x-10 p-0 sm:grid-cols-2">
+              {modules.map((m) => (
                 <li key={m.title} className="flex flex-col gap-2 border-t border-line py-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-lg leading-snug">
-                      <span className="az-num mr-2 text-sm text-ink-muted">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      {m.title}
-                    </h3>
-                    <Tag tone={i < AVAILABLE_MODULES ? 'success' : 'neutral'}>
-                      {i < AVAILABLE_MODULES ? t('modules.available') : t('modules.inDevelopment')}
-                    </Tag>
-                  </div>
+                  <h3 className="text-lg leading-snug">{m.title}</h3>
                   <p className="text-[0.95rem] text-ink-muted">{m.body}</p>
                 </li>
               ))}
-            </ol>
+            </ul>
           </div>
+        </section>
+
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <Shot src="/shots/study.webp" alt={t('landing.shotStudy')} />
+          <div>
+            <h2 className="text-[2rem] leading-tight">{t('landing.studyTitle')}</h2>
+            <p className="mt-3 max-w-[48ch] text-ink-muted">{t('landing.studyBody')}</p>
+          </div>
+        </section>
+
+        {/* O que a coordenação vê. */}
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="flex flex-col items-start gap-4">
+            <h2 className="text-[2rem] leading-tight">{t('landing.schoolTitle')}</h2>
+            <p className="max-w-[48ch] text-ink-muted">{t('landing.schoolBody')}</p>
+            <ul className="m-0 flex list-none flex-col p-0">
+              {schoolItems.map((text) => (
+                <li key={text} className="border-t border-line py-3">
+                  {text}
+                </li>
+              ))}
+            </ul>
+            {schoolCta}
+          </div>
+          <Shot src="/shots/school.webp" alt={t('landing.shotSchool')} />
         </section>
 
         {/* Princípios. */}

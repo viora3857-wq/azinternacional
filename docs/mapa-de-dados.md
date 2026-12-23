@@ -47,13 +47,13 @@ não registram IP, cookies, query string, corpo de requisição nem e-mail (reda
 
 ## Operadores (compartilhamento)
 
-| Operador                       | Uso                                                                     | Transferência internacional                                         |
-| ------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Supabase                       | Banco Postgres                                                          | Depende da região escolhida no projeto (escolher `sa-east-1` evita) |
-| Resend                         | Envio de e-mail transacional (destinatário, assunto, corpo)             | Sim (EUA)                                                           |
-| Cloudflare                     | Proxy/DNS/proteção (vê IP e tráfego)                                    | Sim                                                                 |
-| Hospedagem da API e do front   | Executa o código                                                        | Depende do provedor                                                 |
-| OpenRouter + modelos (Fase 2+) | IA: boletim, faculdades, planos, explicações e slides (sem e-mail/nome) | Sim (EUA)                                                           |
+| Operador                     | Uso                                                                     | Transferência internacional                                         |
+| ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Supabase                     | Banco Postgres                                                          | Depende da região escolhida no projeto (escolher `sa-east-1` evita) |
+| Resend                       | Envio de e-mail transacional (destinatário, assunto, corpo)             | Sim (EUA)                                                           |
+| Cloudflare                   | Proxy/DNS/proteção (vê IP e tráfego)                                    | Sim                                                                 |
+| Hospedagem da API e do front | Executa o código                                                        | Depende do provedor                                                 |
+| Google Gemini API (Fase 2+)  | IA: boletim, faculdades, planos, explicações e slides (sem e-mail/nome) | Sim (EUA)                                                           |
 
 ## Exclusão
 

@@ -2,35 +2,17 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Logo } from '../Logo';
 
-/** Quantos módulos já estão disponíveis (os primeiros da lista). Atualize quando uma fase entrar no ar. */
-export const AVAILABLE_MODULES = 6;
-
-/**
- * Índice de módulos com o estado real de cada um. É informação, não enfeite:
- * mostra o que existe e o que está em desenvolvimento.
- */
-export function ModuleIndex({ tone = 'brand' }: { tone?: 'brand' | 'page' }) {
+/** Lista das ferramentas da plataforma, mostrada ao lado do login. */
+function ModuleIndex() {
   const { t } = useTranslation();
-  const items = t('modules.items', { returnObjects: true });
-  const rule = tone === 'brand' ? 'border-brand-rule' : 'border-line';
-  const muted = tone === 'brand' ? 'text-on-brand-muted' : 'text-ink-muted';
   return (
-    <ol className="m-0 list-none p-0 text-sm">
-      {items.map((m, i) => (
-        <li
-          key={m.title}
-          className={`grid grid-cols-[2rem_minmax(0,1fr)_auto] items-baseline gap-2 border-t py-2.5 ${rule}`}
-        >
-          <span className={`font-mono text-xs ${muted}`}>{String(i + 1).padStart(2, '0')}</span>
-          <span>{m.title}</span>
-          <span
-            className={`font-mono text-xs whitespace-nowrap ${i < AVAILABLE_MODULES ? '' : muted}`}
-          >
-            {i < AVAILABLE_MODULES ? t('modules.available') : t('modules.inDevelopment')}
-          </span>
+    <ul className="m-0 list-none p-0 text-sm">
+      {t('modules.items', { returnObjects: true }).map((m) => (
+        <li key={m.title} className="border-t border-brand-rule py-2.5">
+          {m.title}
         </li>
       ))}
-    </ol>
+    </ul>
   );
 }
 

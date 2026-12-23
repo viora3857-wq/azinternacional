@@ -59,7 +59,7 @@ export const PASSWORD = 'uma frase longa de teste';
 /** Cria conta com senha e confirma o e-mail. Termina na tela de onboarding. */
 export async function registerAndConfirm(page: Page, request: APIRequestContext, email: string) {
   await page.goto('/register');
-  await page.getByLabel('E-mail institucional').fill(email);
+  await page.getByLabel('E-mail', { exact: true }).fill(email);
   await page.getByLabel('Senha', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await expect(page.getByRole('heading', { name: 'Confirme seu e-mail' })).toBeVisible();
@@ -77,14 +77,14 @@ export async function onboard(page: Page, name: string) {
 
 export async function loginWithPassword(page: Page, email: string, password: string) {
   await page.goto('/login');
-  await page.getByLabel('E-mail institucional').fill(email);
+  await page.getByLabel('E-mail', { exact: true }).fill(email);
   await page.getByLabel('Senha', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 }
 
 export async function requestLogin(page: Page, email: string) {
   await page.goto('/login/link');
-  await page.getByLabel('E-mail institucional').fill(email);
+  await page.getByLabel('E-mail', { exact: true }).fill(email);
   await page.getByRole('button', { name: 'Enviar link de acesso' }).click();
   await expect(page.getByRole('heading', { name: 'Confira seu e-mail' })).toBeVisible();
 }

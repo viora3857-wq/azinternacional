@@ -15,9 +15,9 @@ describe('LoginPage', () => {
     const fetchFn = vi.fn();
     vi.stubGlobal('fetch', fetchFn);
     renderWithProviders(<LoginPage />);
-    await userEvent.type(screen.getByLabelText('E-mail institucional'), 'nao-e-email');
+    await userEvent.type(screen.getByLabelText('E-mail'), 'nao-e-email');
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-    const input = screen.getByLabelText('E-mail institucional');
+    const input = screen.getByLabelText('E-mail');
     expect(await screen.findByText('Digite um e-mail válido.')).toBeInTheDocument();
     expect(screen.getByText('Digite sua senha.')).toBeInTheDocument();
     expect(input).toHaveAttribute('aria-invalid', 'true');
@@ -30,7 +30,7 @@ describe('LoginPage', () => {
       vi.fn(async () => json({ error: { code: 'INVALID_CREDENTIALS' } }, 401)),
     );
     renderWithProviders(<LoginPage />);
-    await userEvent.type(screen.getByLabelText('E-mail institucional'), 'a@escola.example');
+    await userEvent.type(screen.getByLabelText('E-mail'), 'a@escola.example');
     await userEvent.type(screen.getByLabelText('Senha'), 'qualquer-coisa');
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos.');
@@ -43,7 +43,7 @@ describe('LoginPage', () => {
       .mockResolvedValueOnce(json({ ok: true }, 202));
     vi.stubGlobal('fetch', fetchFn);
     renderWithProviders(<LoginPage />);
-    await userEvent.type(screen.getByLabelText('E-mail institucional'), 'a@escola.example');
+    await userEvent.type(screen.getByLabelText('E-mail'), 'a@escola.example');
     await userEvent.type(screen.getByLabelText('Senha'), 'senha-correta-1');
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     await userEvent.click(
@@ -70,7 +70,7 @@ describe('LoginPage', () => {
   it('troca de idioma traduz a tela', async () => {
     renderWithProviders(<LoginPage />);
     await i18n.changeLanguage('es');
-    expect(await screen.findByLabelText('Correo institucional')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Correo')).toBeInTheDocument();
     expect(screen.getByLabelText('Contraseña')).toBeInTheDocument();
   });
 });
@@ -82,7 +82,7 @@ describe('MagicLinkPage', () => {
       vi.fn(async () => json({ ok: true }, 202)),
     );
     renderWithProviders(<MagicLinkPage />);
-    await userEvent.type(screen.getByLabelText('E-mail institucional'), 'Ana@Escola.Example');
+    await userEvent.type(screen.getByLabelText('E-mail'), 'Ana@Escola.Example');
     await userEvent.click(screen.getByRole('button', { name: 'Enviar link de acesso' }));
     expect(await screen.findByRole('heading', { name: 'Confira seu e-mail' })).toBeInTheDocument();
     expect(screen.getByText(/Se ana@escola\.example tiver acesso/)).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('MagicLinkPage', () => {
       vi.fn(async () => json({ error: { code: 'RATE_LIMITED', requestId: 'abc' } }, 429)),
     );
     renderWithProviders(<MagicLinkPage />);
-    await userEvent.type(screen.getByLabelText('E-mail institucional'), 'a@escola.example');
+    await userEvent.type(screen.getByLabelText('E-mail'), 'a@escola.example');
     await userEvent.click(screen.getByRole('button', { name: 'Enviar link de acesso' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Muitas tentativas seguidas');
     expect(screen.getByRole('alert')).toHaveTextContent('Código para suporte: abc');

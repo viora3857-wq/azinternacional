@@ -45,8 +45,8 @@ test('aluno gera plano de estudos, marca progresso e abre explicação e slides'
   // Painel "Para hoje" mostra a próxima tarefa e leva à prova já preenchida.
   await page.goto('/dashboard');
   await expect(page.getByRole('heading', { name: 'Para hoje' })).toBeVisible();
-  await expect(page.getByText('Matemática: Funções do 1º grau')).toBeVisible();
-  await page.getByRole('link', { name: 'treinar com prova' }).first().click();
+  await expect(page.getByText('Funções do 1º grau')).toBeVisible();
+  await page.getByRole('link', { name: 'Treinar com prova' }).first().click();
   await expect(page.getByLabel('Tema')).toHaveValue('Funções do 1º grau');
   await expect(page.getByLabel('Matéria')).toHaveValue('Matemática');
   await expectAccessible(page);
@@ -69,4 +69,18 @@ test('aluno gera plano de estudos, marca progresso e abre explicação e slides'
   await expectAccessible(page);
   await dialog.getByRole('button', { name: 'Fechar' }).click();
   await expect(dialog).toBeHidden();
+});
+
+test('@mobile botões do plano cabem na tela', async ({ page, request }) => {
+  await registerAndConfirm(page, request, uniqueEmail('fase3m'));
+  await onboard(page, 'Nina Rocha');
+  await page.goto('/study');
+  await page.getByLabel('Período').fill('1º semestre de 2027');
+  await page.getByLabel('Adicionar matéria').fill('Física');
+  await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  await page.getByRole('button', { name: 'Gerar plano com IA' }).click();
+  const exam = page.getByRole('link', { name: 'Prova de Velocidade média' });
+  await expect(exam).toBeVisible();
+  const box = await exam.boundingBox();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

@@ -52,7 +52,9 @@
     "guidance": "Guidance",
     "guidanceShort": "Guide",
     "admin": "School dashboard",
-    "adminShort": "School"
+    "adminShort": "School",
+    "more": "More",
+    "close": "Close"
   },
   "errors": {
     "title": "Something went wrong",
@@ -99,8 +101,8 @@
   "auth": {
     "login": {
       "title": "Sign in",
-      "subtitle": "Use your school email and your password.",
-      "emailLabel": "School email",
+      "subtitle": "Use your school email or the email your school allowed for you.",
+      "emailLabel": "Email",
       "passwordLabel": "Password",
       "forgot": "Forgot my password",
       "submit": "Sign in",
@@ -127,7 +129,7 @@
     },
     "magic": {
       "title": "Sign in with a link",
-      "subtitle": "We send a sign-in link to your school email, no password needed.",
+      "subtitle": "We send a sign-in link to your email, no password needed.",
       "submit": "Send sign-in link",
       "sentTitle": "Check your email",
       "sentBody": "If {{email}} has access to the platform, you will receive a link shortly.",
@@ -137,11 +139,11 @@
     },
     "register": {
       "title": "Create account",
-      "subtitle": "Use your school email. We will send a link to confirm it is yours.",
+      "subtitle": "Use your school email or the email your school allowed for you. We will send a link to confirm it is yours.",
       "passwordHint": "At least 10 characters. A phrase you can remember is safer than a short, complicated password.",
       "submit": "Create account",
       "sentTitle": "Confirm your email",
-      "sentBody": "If {{email}} belongs to a registered school, we sent a confirmation link. It is valid for 24 hours.",
+      "sentBody": "If {{email}} belongs to a registered school or was allowed by one, we sent a confirmation link. It is valid for 24 hours.",
       "sentHint": "Did not arrive? Check spam or request another link.",
       "resend": "Resend link",
       "haveAccount": "Already have an account?",
@@ -182,14 +184,6 @@
     "submit": "Finish"
   },
   "dashboard": {
-    "recordLabel": "Student record",
-    "school": "School",
-    "role": "Role",
-    "email": "Email",
-    "mfa": "Two-step",
-    "confirmed": "Confirmed",
-    "mfaOn": "On",
-    "mfaOff": "Off",
     "done": "Done",
     "pending": "Pending",
     "stepsTitle": "First steps",
@@ -197,12 +191,7 @@
     "stepTerms": "Terms and privacy policy accepted",
     "stepMfa": "Protect your account with two-step verification",
     "stepMfaAction": "Set up",
-    "progressTitle": "Grade trends",
-    "colSubject": "Subject",
-    "colT1": "Term 1",
-    "colT2": "Term 2",
-    "colT3": "Term 3",
-    "colAverage": "Average",
+    "progressTitle": "Grades by subject",
     "progressEmpty": "No report cards saved yet.",
     "stepReportCard": "Upload your first report card",
     "stepReportCardAction": "Upload report card",
@@ -210,7 +199,7 @@
     "today": {
       "title": "For today",
       "planNext": "Next tasks in your plan ({{percent}}% done):",
-      "practice": "practice with an exam",
+      "practice": "Practice with an exam",
       "openPlan": "Open study plan",
       "planDone": "You finished every task in your plan. How about the next one?",
       "noPlan": "You don't have a study plan yet.",
@@ -222,7 +211,14 @@
       "makeExam": "Take a {{subject}} exam",
       "empty": "All caught up. Upload a report card or create a plan to get suggestions.",
       "aiUsage": "AI use: {{day}}% of today's limit · {{month}}% of this month's limit."
-    }
+    },
+    "chartNote": "Average of each subject, from 0 to {{max}}. The one that needs the most attention comes first.",
+    "showTable": "See grades by term",
+    "deltaUp": "up {{n}}",
+    "deltaDown": "down {{n}}",
+    "deltaSame": "no change",
+    "deltaNote": "The change compares the first and the last grade in the report card.",
+    "greeting": "Hello, {{name}}"
   },
   "settings": {
     "title": "Settings",
@@ -323,7 +319,7 @@
           "title": "4. Who we share it with",
           "body": [
             "Only with processors needed to run the service: Supabase (database), Resend (email delivery), Render (API server), Vercel (website) and Cloudflare (network protection).",
-            "Content sent for artificial intelligence analysis (report card photo, university search text, study plan request and topics to explain) goes through OpenRouter and the AI models used, without your email or name.",
+            "Content sent for artificial intelligence analysis (report card photo, university search text, study plan request and topics to explain) goes through the Google Gemini API. We do not send your email or your account name.",
             "Some of these processors handle data outside Brazil (international transfer, LGPD art. 33), under contractual protection clauses.",
             "We do not sell data or use it for advertising."
           ]
@@ -423,13 +419,7 @@
   },
   "modules": {
     "title": "Modules",
-    "available": "Available",
-    "inDevelopment": "In development",
     "items": [
-      {
-        "title": "Accounts, security and privacy",
-        "body": "Sign-up with the school email, password with email confirmation, two-step verification and data deletion by the student."
-      },
       {
         "title": "Report card analysis",
         "body": "Upload a photo of the report card, read grades, average, strengths and weaknesses. The photo is deleted after analysis."
@@ -449,6 +439,10 @@
       {
         "title": "External tests and career guidance",
         "body": "Search for tests such as TOEFL and SAT, and a guided conversation to discover programs and careers."
+      },
+      {
+        "title": "Accounts, security and privacy",
+        "body": "Sign-up with the school email, password with email confirmation, two-step verification and data deletion by the student."
       }
     ]
   },
@@ -460,11 +454,11 @@
     "title": "Academic guidance for high school",
     "label": "A school platform for its students",
     "headline": "From high school to university, with method.",
-    "lead": "LOFY brings together in one record what a student needs to get into university, in Brazil or abroad: grades, goals, exams and decisions.",
-    "ctaRegister": "Create an account with your school email",
+    "lead": "Report card, study plan, graded exams and university guidance, in Brazil or abroad, all in one place.",
+    "ctaRegister": "Create account",
     "ctaLogin": "I already have an account",
-    "statusTitle": "What exists today",
-    "statusBody": "The platform is being built module by module. Here you see exactly what already works and what is still in development.",
+    "statusTitle": "What students get",
+    "statusBody": "Six connected tools: the report card shows where to improve, the plan organizes the week and the exams measure progress.",
     "principlesTitle": "How we work",
     "principles": [
       {
@@ -480,8 +474,23 @@
         "body": "Averages, strengths and costs are calculated by fixed rules, without AI, and the math is shown on screen."
       }
     ],
-    "closingTitle": "Is your school registered?",
-    "closingBody": "Access uses the school email. If your school domain is registered, you can create your account in a minute."
+    "closingTitle": "Does your school already use LOFY?",
+    "closingBody": "Sign in with your school email or with the email your school allowed for you.",
+    "ctaSchool": "I want it at my school",
+    "mailSubject": "I want LOFY at my school",
+    "shotDashboard": "Student dashboard screen: today's tasks and average by subject.",
+    "shotStudy": "Study plan screen: weekly tasks with explanation, slides and exam.",
+    "shotSchool": "School dashboard screen: number of students, platform use and activity of each student.",
+    "shotNote": "Real screens of the system (in Portuguese), with fictional data.",
+    "studyTitle": "A plan that turns into practice",
+    "studyBody": "Each task of the week opens an explanation, review slides and an exam on the same topic.",
+    "schoolTitle": "For the school",
+    "schoolBody": "Coordinators follow usage without invading student privacy.",
+    "schoolItems": [
+      "See who is active, how many plans and exams each student completed and their exam average.",
+      "Give access by school domain or by a list of emails.",
+      "Report card grades, answers and student conversations do not appear in the dashboard."
+    ]
   },
   "ai": {
     "notice": "Content generated by artificial intelligence. It may contain errors: check the information. Cut-off scores and prices are estimates."

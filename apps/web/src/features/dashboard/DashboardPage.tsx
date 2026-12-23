@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useMeContext } from '../../app/me-context';
-import { ModuleIndex } from '../../components/layout/BrandPanel';
 import { PageTitle } from '../../components/ui/PageTitle';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { ErrorState } from '../../components/ui/States';
@@ -15,8 +14,14 @@ import { api } from '../../lib/api';
 import { useExams } from '../../lib/exam-queries';
 import { useStudyPlans } from '../../lib/study-queries';
 import { ReportCardTable } from '../academic/ReportCardPage';
+import { GradesChart } from './GradesChart';
 
 const num = (n: number) => new Intl.NumberFormat(currentLocale()).format(n);
+const action =
+  'inline-flex min-h-11 w-fit shrink-0 items-center rounded-[var(--radius-ctl)] border px-4 py-2 text-[0.95rem] font-semibold transition-colors duration-150';
+const primaryAction = `${action} border-transparent bg-primary text-on-primary hover:bg-primary-hover`;
+const secondaryAction = `${action} border-line-strong bg-surface text-ink hover:bg-surface-2`;
+const row = 'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between';
 const examLink = (subject: string, topic = '') =>
   `/exams?${new URLSearchParams({ subject, ...(topic ? { topic } : {}) }).toString()}`;
 
@@ -45,9 +50,10 @@ function Today() {
     return [];
   })();
   const toAnswer = exams.data?.items.filter((e) => e.status === 'ready').length ?? 0;
-  const weak =
-    cards.data?.items[0]?.analysis.subjects.find((s) => s.strength === 'weak') ??
-    cards.data?.items[0]?.analysis.subjects.find((s) => s.strength === 'medium');
+  // A de menor média, a mesma que abre o gráfico; se todas vão bem, não sugere nada.
+  const weak = cards.data?.items[0]?.analysis.subjects
+    .filter((s) => s.average !== null && s.strength !== 'strong')
+    .sort((x, y) => x.average! - y.average!)[0];
 
   const items: { key: string; body: ReactNode }[] = [];
   if (plan && plan.status === 'ready') {
@@ -56,21 +62,34 @@ function Today() {
       key: 'plan',
       body:
         nextTasks.length > 0 ? (
-          <div className="flex flex-col gap-1.5">
-            <span>{t('dashboard.today.planNext', { percent: p.percent })}</span>
-            <ul className="list-disc pl-5 text-sm">
-              {nextTasks.map((x) => (
-                <li key={x.key}>
-                  {x.task.subject}: {x.task.topic}{' '}
-                  <Link to={examLink(x.task.subject, x.task.topic)} className="az-link">
+          <div className="flex flex-col gap-3">
+            <div className={row}>
+              <span className="text-ink-muted">
+                {t('dashboard.today.planNext', { percent: p.percent })}
+              </span>
+              <Link to="/study" className="az-link w-fit shrink-0">
+                {t('dashboard.today.openPlan')}
+              </Link>
+            </div>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {nextTasks.map((x, i) => (
+                <li
+                  key={x.key}
+                  className={`${row} rounded-[var(--radius-ctl)] border border-line bg-bg px-4 py-3`}
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-lg font-semibold">{x.task.topic}</span>
+                    <span className="text-sm text-ink-muted">{x.task.subject}</span>
+                  </span>
+                  <Link
+                    to={examLink(x.task.subject, x.task.topic)}
+                    className={i === 0 ? primaryAction : secondaryAction}
+                  >
                     {t('dashboard.today.practice')}
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link to="/study" className="az-link w-fit">
-              {t('dashboard.today.openPlan')}
-            </Link>
           </div>
         ) : (
           <span>{t('dashboard.today.planDone')}</span>
@@ -80,12 +99,12 @@ function Today() {
     items.push({
       key: 'plan',
       body: (
-        <span>
-          {t('dashboard.today.noPlan')}{' '}
-          <Link to="/study" className="az-link">
+        <div className={row}>
+          <span className="text-lg">{t('dashboard.today.noPlan')}</span>
+          <Link to="/study" className={primaryAction}>
             {t('dashboard.today.createPlan')}
           </Link>
-        </span>
+        </div>
       ),
     });
   }
@@ -93,31 +112,34 @@ function Today() {
     items.push({
       key: 'exams',
       body: (
-        <span>
-          {t('dashboard.today.examsToAnswer', { count: toAnswer })}{' '}
-          <Link to="/exams" className="az-link">
+        <div className={row}>
+          <span className="text-lg">{t('dashboard.today.examsToAnswer', { count: toAnswer })}</span>
+          <Link to="/exams" className={secondaryAction}>
             {t('dashboard.today.answer')}
           </Link>
-        </span>
+        </div>
       ),
     });
   if (weak)
     items.push({
       key: 'weak',
       body: (
-        <span>
-          {t('dashboard.today.weak', { subject: weak.name })}{' '}
-          <Link to={examLink(weak.name)} className="az-link">
-            {t('dashboard.today.makeExam')}
+        <div className={row}>
+          <span className="text-lg">{t('dashboard.today.weak', { subject: weak.name })}</span>
+          <Link to={examLink(weak.name)} className={secondaryAction}>
+            {t('dashboard.today.makeExam', { subject: weak.name })}
           </Link>
-        </span>
+        </div>
       ),
     });
 
   const loading = plans.isPending || exams.isPending || cards.isPending;
   return (
-    <section aria-labelledby="today-title" className="mt-10">
-      <h2 id="today-title" className="mb-3 text-[1.375rem]">
+    <section
+      aria-labelledby="today-title"
+      className="rounded-[var(--radius-panel)] border border-line bg-surface p-5 shadow-[inset_0_3px_0_var(--az-primary)] sm:p-6"
+    >
+      <h2 id="today-title" className="mb-4 text-[1.75rem]">
         {t('dashboard.today.title')}
       </h2>
       {loading ? (
@@ -127,7 +149,7 @@ function Today() {
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
           {items.map((i) => (
-            <li key={i.key} className="border-t border-line py-3">
+            <li key={i.key} className="border-t border-line py-4 first:border-t-0 first:pt-0">
               {i.body}
             </li>
           ))}
@@ -147,31 +169,12 @@ function Today() {
   );
 }
 
-/**
- * Painel em formato de dossiê: identificação como dados, primeiros passos numerados
- * e a tabela de notas com as colunas que virão, sem números inventados.
- */
+/** Painel: primeiro o que fazer hoje, depois as notas e o que falta configurar. */
 export function DashboardPage() {
   const { t } = useTranslation();
   const me = useMeContext();
   const name = me.displayName ?? me.email;
-
-  const meta: { label: string; value: ReactNode }[] = [
-    ...(me.school ? [{ label: t('dashboard.school'), value: me.school.name }] : []),
-    { label: t('dashboard.role'), value: t(`settings.roles.${me.role}`) },
-    {
-      label: t('dashboard.email'),
-      value: <span className="text-success">{t('dashboard.confirmed')}</span>,
-    },
-    {
-      label: t('dashboard.mfa'),
-      value: me.mfaEnabled ? (
-        <span className="text-success">{t('dashboard.mfaOn')}</span>
-      ) : (
-        <span className="text-warning">{t('dashboard.mfaOff')}</span>
-      ),
-    },
-  ];
+  const about = [me.school?.name, t(`settings.roles.${me.role}`)].filter(Boolean).join(' · ');
 
   const cards = useReportCards();
   const latest = cards.data?.items[0];
@@ -193,54 +196,17 @@ export function DashboardPage() {
     },
   ];
 
-  const cols = ['colT1', 'colT2', 'colT3', 'colAverage'] as const;
+  const pending = steps.some((s) => !s.done);
 
   return (
     <>
-      <div className="border-b-2 border-ink pb-6">
-        <PageTitle text={name} label={t('dashboard.recordLabel')} />
-        <dl className="-mt-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {meta.map((m) => (
-            <div key={m.label} className="border-l border-line pl-3">
-              <dt className="az-label">{m.label}</dt>
-              <dd className="mt-1 text-[0.95rem]">{m.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <PageTitle text={t('dashboard.greeting', { name })} subtitle={about} />
 
       {me.role === 'student' && <Today />}
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <section aria-labelledby="steps-title">
-          <h2 id="steps-title" className="mb-3 text-[1.375rem]">
-            {t('dashboard.stepsTitle')}
-          </h2>
-          <ol className="m-0 list-none p-0">
-            {steps.map((s, i) => (
-              <li
-                key={s.text}
-                className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-3 border-t border-line py-4"
-              >
-                <span className="az-num pt-0.5 text-xs text-ink-muted">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="flex flex-col gap-1">
-                  {s.text}
-                  {s.link && (
-                    <Link to={s.link.to} className="az-link w-fit">
-                      {s.link.label}
-                    </Link>
-                  )}
-                </span>
-                <Tag tone={s.done ? 'success' : 'warning'}>
-                  {s.done ? t('dashboard.done') : t('dashboard.pending')}
-                </Tag>
-              </li>
-            ))}
-          </ol>
-        </section>
-
+      <div
+        className={`mt-10 grid gap-12 ${pending ? 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : ''}`}
+      >
         <section aria-labelledby="progress-title">
           <h2 id="progress-title" className="mb-3 text-[1.375rem]">
             {t('dashboard.progressTitle')}
@@ -250,49 +216,58 @@ export function DashboardPage() {
           {latest && (
             <>
               <p className="az-label mb-2">{t('dashboard.latest', { label: latest.label })}</p>
-              <ReportCardTable card={latest} />
+              <GradesChart card={latest} />
+              <details className="mt-4">
+                <summary className="w-fit cursor-pointer font-semibold">
+                  {t('dashboard.showTable')}
+                </summary>
+                <div className="mt-3">
+                  <ReportCardTable card={latest} />
+                </div>
+              </details>
             </>
           )}
           {cards.data && !latest && (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr>
-                    <th className="az-label border-b border-line-strong px-2 py-2 text-left">
-                      {t('dashboard.colSubject')}
-                    </th>
-                    {cols.map((c) => (
-                      <th
-                        key={c}
-                        className="az-label border-b border-line-strong px-2 py-2 text-right whitespace-nowrap"
-                      >
-                        {t(`dashboard.${c}`)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colSpan={5} className="border-b border-line px-2 py-6 text-ink-muted">
-                      {t('dashboard.progressEmpty')}{' '}
-                      <Link to="/report-card" className="az-link">
-                        {t('dashboard.stepReportCardAction')}
-                      </Link>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div className="flex flex-col gap-4 rounded-[var(--radius-panel)] border border-dashed border-line-strong p-5">
+              <p className="text-ink-muted">{t('dashboard.progressEmpty')}</p>
+              <Link to="/report-card" className={secondaryAction}>
+                {t('dashboard.stepReportCardAction')}
+              </Link>
             </div>
           )}
         </section>
-      </div>
 
-      <section aria-labelledby="modules-title" className="mt-12">
-        <h2 id="modules-title" className="mb-3 text-[1.375rem]">
-          {t('modules.title')}
-        </h2>
-        <ModuleIndex tone="page" />
-      </section>
+        {pending && (
+          <section aria-labelledby="steps-title">
+            <h2 id="steps-title" className="mb-3 text-[1.375rem]">
+              {t('dashboard.stepsTitle')}
+            </h2>
+            <ol className="m-0 list-none p-0">
+              {steps.map((s, i) => (
+                <li
+                  key={s.text}
+                  className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-3 border-t border-line py-4"
+                >
+                  <span className="az-num pt-0.5 text-xs text-ink-muted">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="flex flex-col gap-1">
+                    {s.text}
+                    {s.link && (
+                      <Link to={s.link.to} className="az-link w-fit">
+                        {s.link.label}
+                      </Link>
+                    )}
+                  </span>
+                  <Tag tone={s.done ? 'success' : 'warning'}>
+                    {s.done ? t('dashboard.done') : t('dashboard.pending')}
+                  </Tag>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
     </>
   );
 }
