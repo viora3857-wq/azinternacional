@@ -167,7 +167,7 @@ export function LandingPage() {
             <ol className="mt-8 grid list-none gap-8 p-0 md:grid-cols-3">
               {principles.map((p, i) => (
                 <li key={p.title} className="flex flex-col gap-2 border-t-2 border-primary pt-4">
-                  <span className="az-num text-sm text-accent">{`§ ${i + 1}`}</span>
+                  <span className="az-num text-sm text-ink-muted">{`§ ${i + 1}`}</span>
                   <h3 className="text-xl leading-snug">{p.title}</h3>
                   <p className="text-[0.95rem] text-ink-muted">{p.body}</p>
                 </li>

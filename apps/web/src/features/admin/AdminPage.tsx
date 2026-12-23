@@ -414,13 +414,7 @@ export function AdminPage() {
   const owner = d?.viewer === 'owner' || me.role === 'owner';
 
   return (
-    <div
-      className={
-        owner
-          ? 'az-owner -mx-4 rounded-none px-4 py-6 sm:mx-0 sm:rounded-[var(--radius-ctl)] sm:px-6'
-          : ''
-      }
-    >
+    <>
       <PageTitle
         text={owner ? t('admin.ownerTitle') : t('admin.title')}
         subtitle={t('admin.subtitle')}
@@ -432,7 +426,9 @@ export function AdminPage() {
       {d && (
         <div className="flex flex-col gap-4">
           <Section id="summary" title={t('admin.summary')}>
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <dl
+              className={`grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-ctl)] border border-line !bg-line sm:grid-cols-4 ${owner ? 'az-noir' : ''}`}
+            >
               {[
                 [t('admin.totalStudents'), num(d.totals.students)],
                 [t('admin.active7d'), num(d.totals.active7d)],
@@ -452,12 +448,9 @@ export function AdminPage() {
                       [t('admin.exams'), num(d.students.reduce((n, s) => n + s.exams, 0))],
                     ]),
               ].map(([k, v]) => (
-                <div
-                  key={k}
-                  className="flex flex-col gap-1 rounded-[var(--radius-ctl)] border border-line bg-surface-2 p-4"
-                >
+                <div key={k} className="flex flex-col gap-1 bg-surface p-4">
                   <dt className="az-label">{k}</dt>
-                  <dd className="text-xl font-semibold text-primary">{v}</dd>
+                  <dd className="text-2xl font-semibold text-ink">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -560,6 +553,6 @@ export function AdminPage() {
           </Section>
         </div>
       )}
-    </div>
+    </>
   );
 }

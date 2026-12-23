@@ -1,18 +1,18 @@
 /*
- * Design tokens "Registro" — AZ Internacional.
+ * Design tokens "Registro" — LOFY.
  * Única fonte de cor da interface: componentes usam só tokens semânticos.
  * O tema escuro é "biblioteca à noite": carvão esverdeado e sálvia, com paleta própria
  * (não é inversão do claro). Contraste verificado em src/styles/__tests__/contrast.test.ts.
  */
 :root {
   color-scheme: light;
-  --az-bg: #f6f4ee;
+  --az-bg: #f8f9f8;
   --az-surface: #ffffff;
-  --az-surface-2: #ece8df;
+  --az-surface-2: #eef0ef;
   --az-ink: #16201c;
   --az-ink-muted: #55605a;
-  --az-border: #d9d3c6;
-  --az-border-strong: #8b8577;
+  --az-border: #dde1df;
+  --az-border-strong: #7f8884;
   --az-primary: #1f4d3a;
   --az-primary-hover: #183d2e;
   --az-on-primary: #ffffff;
@@ -26,11 +26,11 @@
   --az-info: #2b5c8a;
   --az-info-soft: #e4ecf4;
   --az-focus: #1f4d3a;
-  --az-skeleton: #e4dfd3;
+  --az-skeleton: #e6e9e7;
   --az-overlay-shadow: 0 24px 48px -16px rgb(22 32 28 / 0.28);
   /* Painel de marca: verde-biblioteca com texto papel. */
   --az-brand: #1f4d3a;
-  --az-on-brand: #f6f4ee;
+  --az-on-brand: #f8f9f8;
   --az-on-brand-muted: #c9d6cf;
   --az-brand-rule: #3f6a57;
   --az-seal: #b23a22;
@@ -102,33 +102,116 @@
 }
 
 /*
- * Painel do owner: preto e dourado suave, nos dois temas.
- * Sobrescreve só os tokens dentro de .az-owner; o resto do app não muda.
+ * Área do owner: preto, branco e cinza. Vale para todas as telas de quem é owner;
+ * alunos e escola não mudam. Só aviso e erro mantêm cor, porque ali a cor informa.
  */
 .az-owner {
-  color-scheme: dark;
-  --az-bg: #0d0c0a;
-  --az-surface: #15130f;
-  --az-surface-2: #1c1a14;
-  --az-ink: #f2ede1;
-  --az-ink-muted: #bdb39c;
-  --az-border: #2f2a1f;
-  --az-border-strong: #7d6f4f;
-  --az-primary: #d8bb72;
-  --az-primary-hover: #e6cd8f;
-  --az-on-primary: #15120a;
-  --az-accent: #e0b25a;
-  --az-success: #9ad3a8;
-  --az-success-soft: #15241a;
-  --az-warning: #ecc56e;
-  --az-warning-soft: #2a2212;
-  --az-danger: #ff9a8e;
-  --az-danger-soft: #331b18;
-  --az-info: #a9c6e8;
-  --az-info-soft: #18202b;
-  --az-focus: #d8bb72;
-  --az-skeleton: #24201a;
+  color-scheme: light;
+  --az-bg: #fafafa;
+  --az-surface: #ffffff;
+  --az-surface-2: #f1f1f2;
+  --az-ink: #0a0a0b;
+  --az-ink-muted: #5b5b63;
+  --az-border: #e4e4e7;
+  --az-border-strong: #85858f;
+  --az-primary: #0a0a0b;
+  --az-primary-hover: #2e2e33;
+  --az-on-primary: #ffffff;
+  --az-accent: #5b5b63;
+  --az-success: #3f3f46;
+  --az-success-soft: #f1f1f2;
+  --az-warning: #8a5a00;
+  --az-warning-soft: #f6ecd3;
+  --az-danger: #b42318;
+  --az-danger-soft: #f8e4e0;
+  --az-info: #3f3f46;
+  --az-info-soft: #f1f1f2;
+  --az-focus: #0a0a0b;
+  --az-skeleton: #e9e9eb;
+  --font-display: var(--az-owner-font);
+  --az-owner-font: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+  --radius-ctl: 8px;
+  --radius-panel: 12px;
   background: var(--az-bg);
   color: var(--az-ink);
-  border: 1px solid #3a3122;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .az-owner {
+    color-scheme: dark;
+    --az-bg: #0a0a0b;
+    --az-surface: #111113;
+    --az-surface-2: #1c1c1f;
+    --az-ink: #fafafa;
+    --az-ink-muted: #a1a1aa;
+    --az-border: #27272a;
+    --az-border-strong: #71717a;
+    --az-primary: #fafafa;
+    --az-primary-hover: #d4d4d8;
+    --az-on-primary: #0a0a0b;
+    --az-accent: #a1a1aa;
+    --az-success: #d4d4d8;
+    --az-success-soft: #1c1c1f;
+    --az-warning: #f0c46a;
+    --az-warning-soft: #2c2411;
+    --az-danger: #ff8f84;
+    --az-danger-soft: #331b1a;
+    --az-info: #d4d4d8;
+    --az-info-soft: #1c1c1f;
+    --az-focus: #fafafa;
+    --az-skeleton: #232326;
+  }
+}
+
+:root[data-theme='dark'] .az-owner {
+  color-scheme: dark;
+  --az-bg: #0a0a0b;
+  --az-surface: #111113;
+  --az-surface-2: #1c1c1f;
+  --az-ink: #fafafa;
+  --az-ink-muted: #a1a1aa;
+  --az-border: #27272a;
+  --az-border-strong: #71717a;
+  --az-primary: #fafafa;
+  --az-primary-hover: #d4d4d8;
+  --az-on-primary: #0a0a0b;
+  --az-accent: #a1a1aa;
+  --az-success: #d4d4d8;
+  --az-success-soft: #1c1c1f;
+  --az-warning: #f0c46a;
+  --az-warning-soft: #2c2411;
+  --az-danger: #ff8f84;
+  --az-danger-soft: #331b1a;
+  --az-info: #d4d4d8;
+  --az-info-soft: #1c1c1f;
+  --az-focus: #fafafa;
+  --az-skeleton: #232326;
+}
+
+/* Blocos sempre pretos dentro da área do owner: menu lateral e números do resumo. */
+.az-owner .az-noir {
+  color-scheme: dark;
+  --az-bg: #0a0a0b;
+  --az-surface: #111113;
+  --az-surface-2: #1c1c1f;
+  --az-ink: #fafafa;
+  --az-ink-muted: #a1a1aa;
+  --az-border: #27272a;
+  --az-border-strong: #71717a;
+  --az-primary: #fafafa;
+  --az-primary-hover: #d4d4d8;
+  --az-on-primary: #0a0a0b;
+  --az-accent: #a1a1aa;
+  --az-success: #d4d4d8;
+  --az-success-soft: #1c1c1f;
+  --az-warning: #f0c46a;
+  --az-warning-soft: #2c2411;
+  --az-danger: #ff8f84;
+  --az-danger-soft: #331b1a;
+  --az-info: #d4d4d8;
+  --az-info-soft: #1c1c1f;
+  --az-focus: #fafafa;
+  --az-skeleton: #232326;
+  background: var(--az-bg);
+  color: var(--az-ink);
 }

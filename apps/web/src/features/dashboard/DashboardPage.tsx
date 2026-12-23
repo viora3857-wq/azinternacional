@@ -259,7 +259,7 @@ export function DashboardPage() {
                       </Link>
                     )}
                   </span>
-                  <Tag tone={s.done ? 'success' : 'warning'}>
+                  <Tag tone={s.done ? 'neutral' : 'warning'}>
                     {s.done ? t('dashboard.done') : t('dashboard.pending')}
                   </Tag>
                 </li>

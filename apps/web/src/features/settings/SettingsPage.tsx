@@ -46,7 +46,7 @@ export function SettingsPage() {
             {sections.map((s, i) => (
               <li key={s.id}>
                 <a href={`#${s.id}`} className="flex gap-2 py-1 text-ink-muted hover:text-ink">
-                  <span className="az-num text-xs text-accent">{`§ ${i + 1}`}</span>
+                  <span className="az-num text-xs text-ink-muted">{`§ ${i + 1}`}</span>
                   {s.label}
                 </a>
               </li>

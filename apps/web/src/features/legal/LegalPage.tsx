@@ -39,7 +39,7 @@ export function LegalPage({ doc }: { doc: 'privacy' | 'terms' }) {
               id={`s${i + 1}`}
               className="grid scroll-mt-8 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-t border-line py-6 sm:grid-cols-[3.5rem_minmax(0,1fr)]"
             >
-              <span className="az-num pt-1.5 text-sm text-accent" aria-hidden="true">
+              <span className="az-num pt-1.5 text-sm text-ink-muted" aria-hidden="true">
                 {s.n ? `§ ${s.n}` : ''}
               </span>
               <div className="flex max-w-[68ch] flex-col gap-3">

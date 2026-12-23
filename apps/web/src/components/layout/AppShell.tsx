@@ -82,10 +82,12 @@ export function AppShell({ me }: { me: Me }) {
     }`;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div
+      className={`min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] ${me.role === 'owner' ? 'az-owner' : ''}`}
+    >
       <SkipLink />
 
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line px-4 py-6 lg:flex">
+      <aside className="az-noir sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line px-4 py-6 lg:flex">
         <Link to="/dashboard" className="px-2">
           <Logo />
         </Link>

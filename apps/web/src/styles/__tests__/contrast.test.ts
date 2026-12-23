@@ -2,11 +2,19 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+const BLOCKS = {
+  light: ':root {',
+  dark: ":root[data-theme='dark'] {",
+  'owner claro': '\n.az-owner {',
+  'owner escuro': ":root[data-theme='dark'] .az-owner {",
+  'owner preto': '.az-owner .az-noir {',
+} as const;
+type Block = keyof typeof BLOCKS;
+
 /** Lê os tokens de um bloco do tokens.css. */
-function tokens(block: 'light' | 'dark'): Record<string, string> {
+function tokens(block: Block): Record<string, string> {
   const css = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8');
-  const start =
-    block === 'light' ? css.indexOf(':root {') : css.indexOf(":root[data-theme='dark']");
+  const start = css.indexOf(BLOCKS[block]);
   const body = css.slice(start, css.indexOf('}', start));
   return Object.fromEntries(
     [...body.matchAll(/--az-([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]),
@@ -72,6 +80,15 @@ describe.each(['light', 'dark'] as const)('contraste WCAG AA — tema %s', (them
     }
   });
   it.each(PAIRS)('%s sobre %s >= %s:1', (fg, bg, min) => {
+    expect(contrast(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(min);
+  });
+});
+
+describe.each(['owner claro', 'owner escuro', 'owner preto'] as const)('contraste: %s', (theme) => {
+  const t = tokens(theme);
+  // A área do owner não redefine as cores do painel de marca, que não aparece nela.
+  const pairs = PAIRS.filter(([fg, bg]) => bg !== 'brand' && fg !== 'seal');
+  it.each(pairs)('%s sobre %s >= %s:1', (fg, bg, min) => {
     expect(contrast(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(min);
   });
 });
