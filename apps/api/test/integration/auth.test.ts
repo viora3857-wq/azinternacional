@@ -144,6 +144,23 @@ describe('rate limit por IP', () => {
   });
 });
 
+describe('limite geral', () => {
+  it('é por pessoa: um aluno no limite não trava o colega na mesma rede', async () => {
+    const own = createTestCtx();
+    try {
+      const a = await login(own, uniqueStudentEmail());
+      const b = await login(own, uniqueStudentEmail());
+      const codes = await Promise.all(
+        Array.from({ length: 305 }, async () => (await a.c.get('/api/me')).status),
+      );
+      expect(codes).toContain(429);
+      await b.c.get('/api/me').expect(200);
+    } finally {
+      await own.close();
+    }
+  });
+});
+
 describe('sessão', () => {
   it('sem cookie: 401', async () => {
     const res = await client(ctx.app).get('/api/me').expect(401);

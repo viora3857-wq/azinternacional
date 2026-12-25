@@ -45,7 +45,8 @@ const envSchema = z
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
 
     /** Pedidos às rotas públicas de auth/consentimento por IP a cada 15 min. */
-    AUTH_RATE_LIMIT_PER_15MIN: z.coerce.number().int().min(1).default(30),
+    // Por IP, e uma escola inteira usa o mesmo. Força bruta é barrada pelo limite por e-mail.
+    AUTH_RATE_LIMIT_PER_15MIN: z.coerce.number().int().min(1).default(300),
 
     SESSION_TTL_HOURS: z.coerce
       .number()

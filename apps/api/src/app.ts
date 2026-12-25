@@ -55,10 +55,11 @@ export function createApp(deps: AppDeps): express.Express {
   app.use(cookieParser());
 
   const api = express.Router();
+  // Por IP o teto é alto: numa escola todos os alunos saem pela mesma rede.
   api.use(
     limiter({
       windowMs: MINUTE,
-      limit: 300,
+      limit: 3000,
       key: 'ip',
       pepper: config.HASH_PEPPER,
       prefix: 'global',
@@ -67,6 +68,16 @@ export function createApp(deps: AppDeps): express.Express {
   api.use('/health', healthRouter(deps));
   api.use(requireSameOrigin(config.appOrigin, logger));
   api.use(loadSession(deps));
+  // O teto normal é por pessoa; sem login, vale por IP.
+  api.use(
+    limiter({
+      windowMs: MINUTE,
+      limit: 300,
+      key: 'user',
+      pepper: config.HASH_PEPPER,
+      prefix: 'global-u',
+    }),
+  );
   api.use('/auth', authRouter(deps));
   api.use('/admin', adminRouter(deps));
   if (!config.isProduction && deps.email instanceof DevOutboxProvider) {
