@@ -319,6 +319,8 @@
         {
           "title": "4. Who we share it with",
           "body": [
+            "Your school sees your name, email, class, last access, activity counts, AI use and exam average, plus group averages by subject. It only sees a diploma or certificate when you ask for a check.",
+            "The school may provide your email and class to give you access. That record stays until the school removes it, even if you delete your account.",
             "Only with processors needed to run the service: Supabase (database), Resend (email delivery), Render (API server), Vercel (website) and Cloudflare (network protection).",
             "Content sent for artificial intelligence analysis (report card or diploma photo, university search text, study plan request and topics to explain) goes through the Google Gemini API. We do not send your email or your account name.",
             "Some of these processors handle data outside Brazil (international transfer, LGPD art. 33), under contractual protection clauses.",
@@ -817,7 +819,7 @@
   },
   "admin": {
     "title": "School dashboard",
-    "subtitle": "How students use the platform, in numbers. No access to grades, answers or conversations.",
+    "subtitle": "How students use the platform, in numbers. No access to answers or conversations.",
     "totalStudents": "Students",
     "active7d": "Active (7 days)",
     "aiTokens": "AI tokens this month",
@@ -834,7 +836,7 @@
     "search": "Search by name or email",
     "school": "School",
     "allSchools": "All schools",
-    "privacyNote": "For privacy, you only see counts and averages, never student content.",
+    "privacyNote": "For privacy, you only see counts and averages. Documents appear only when the student asks for a check.",
     "none": "No students found.",
     "roleAdmin": "admin",
     "pending": "incomplete signup",
@@ -870,7 +872,6 @@
     "hideCode": "Hide code",
     "allowedEmails": "Allowed emails ({{count}})",
     "addEmails": "Allow more emails (one per line)",
-    "addEmailsButton": "Allow emails",
     "removeEmail": "Remove",
     "removeEmailAria": "Remove {{email}}",
     "errName": "Enter the school name (2 to 120 characters).",
@@ -965,6 +966,68 @@
       "high": "High weight",
       "medium": "Medium weight",
       "low": "Low weight"
+    },
+    "verification": {
+      "requested": "Waiting for the school",
+      "verified": "Verified by the school",
+      "rejected": "Not confirmed"
+    },
+    "ask": "Ask for a check",
+    "askAria": "Ask for a check: {{title}}",
+    "askNote": "When you ask for a check, your school can see that document. Take the original so they can compare."
+  },
+  "school": {
+    "access": "Give students access",
+    "className": "Class",
+    "allClasses": "All classes",
+    "changeClass": "Change class",
+    "changeClassAria": "Change class: {{name}}",
+    "saveClass": "Save class",
+    "download": "Download Excel",
+    "downloadError": "We could not create the spreadsheet. Try again.",
+    "sheet": {
+      "name": "Name",
+      "email": "Email",
+      "status": "Status",
+      "active": "active",
+      "average": "Average (0 to 10)",
+      "aiUse": "AI use (%)",
+      "subject": "Subject",
+      "weak": "Students below 6"
+    },
+    "import": {
+      "title": "Student spreadsheet",
+      "hint": "Excel (.xlsx) or CSV with the columns Email and Class. We only use those two; the rest is ignored and the file never leaves your computer.",
+      "choose": "Choose spreadsheet",
+      "template": "Download template",
+      "templateFile": "students-template.xlsx",
+      "check": "Check emails",
+      "ready": "{{n}} students found, {{withClass}} with a class",
+      "invalid": "{{n}} rows ignored because of an invalid email: {{list}}",
+      "confirm": "Give access",
+      "done": "{{added}} added, {{updated}} already registered.",
+      "skipped": "{{n}} were not added because they belong to another school: {{list}}",
+      "empty": "We found no valid emails. Check that there is an Email column.",
+      "tooMany": "The limit is {{max}} students per school. Contact LOFY to raise it.",
+      "wrongType": "Use an .xlsx or .csv file. If it is an old .xls, save it as .xlsx.",
+      "tooBig": "The spreadsheet is larger than 2 MB.",
+      "unreadable": "We could not read this spreadsheet. Save it again as .xlsx and retry."
+    },
+    "subjects": {
+      "title": "Class subjects",
+      "hint": "Average from 0 to 10 using the latest report card and exams taken on the platform, weakest first.",
+      "empty": "Not enough data yet. A subject appears when at least {{min}} students have a grade in it.",
+      "line": "{{weak}} of {{n}} students below 6",
+      "hidden": "{{n}} subjects hidden because they have fewer than {{min}} students."
+    },
+    "verify": {
+      "title": "Diplomas to check",
+      "hint": "Students who asked for a check. Compare with the original document before confirming: LOFY does not keep the photo.",
+      "empty": "No requests right now.",
+      "approve": "Matches",
+      "reject": "Does not match",
+      "approveAria": "Matches: {{title}}",
+      "rejectAria": "Does not match: {{title}}"
     }
   }
 }

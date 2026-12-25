@@ -25,7 +25,7 @@ Devolva JSON: {"readable": boolean, "document": {"kind": "diploma"|"certificate"
 - Nunca inclua nome do aluno, CPF, RG, número de inscrição, data de nascimento ou qualquer outro dado pessoal em nenhum campo.`;
 
 const COLUMNS = `id, kind, title, issuer, result, hours, to_char(issued_on, 'YYYY-MM-DD') as "issuedOn",
-  relevance, relevance_note as "relevanceNote", created_at as "createdAt"`;
+  relevance, relevance_note as "relevanceNote", verification, created_at as "createdAt"`;
 
 /** Diplomas, certificados e resultados: leitura por foto, revisão do aluno e lista. */
 export function achievementsRouter(deps: AppDeps, ai: AiService, aiLimit: RequestHandler): Router {
@@ -106,6 +106,28 @@ export function achievementsRouter(deps: AppDeps, ai: AiService, aiLimit: Reques
       ).rows[0]!;
     });
     res.status(201).json(row);
+  });
+
+  /** O aluno autoriza a escola a ver este documento e conferir com o original. */
+  r.post('/:id/verification', async (req, res) => {
+    const auth = authOf(req);
+    const { id } = parseInput(z.object({ id: z.uuid() }), req.params);
+    await deps.db.system(async (c) => {
+      const done = await c.query(
+        `update public.achievements set verification = 'requested', verified_at = null, verified_by = null
+          where id = $1 and user_id = $2 and verification in ('none', 'rejected')`,
+        [id, auth.userId],
+      );
+      if (!done.rowCount) throw new AppError('NOT_FOUND');
+      await audit(c, {
+        actorId: auth.userId,
+        action: 'document.verification_requested',
+        targetType: 'achievement',
+        targetId: id,
+        ipHash: req.ipHash,
+      });
+    });
+    res.status(204).end();
   });
 
   r.delete('/:id', async (req, res) => {

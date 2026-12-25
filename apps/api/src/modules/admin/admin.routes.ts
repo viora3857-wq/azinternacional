@@ -1,4 +1,4 @@
-import { emailSchema, schoolCreateSchema, schoolEmailsAddSchema, type Role } from '@az/shared';
+import { emailSchema, schoolCreateSchema, type Role } from '@az/shared';
 import { randomInt } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -7,6 +7,7 @@ import { AppError, parseInput } from '../../lib/errors';
 import { authOf, requireRole } from '../../middleware/auth';
 import type { DbClient } from '../../db/database';
 import { audit } from '../audit/audit';
+import { assertManagesSchool, schoolToolsRouter } from './school-tools.routes';
 import { revokeSessions } from '../auth/sessions';
 
 const paramsSchema = z.object({ id: z.uuid() });
@@ -21,6 +22,7 @@ export function canShutdown(actor: Role, target: Role): boolean {
 export function adminRouter(deps: AppDeps): Router {
   const r = Router();
   r.use(requireRole('admin', 'owner'));
+  r.use(schoolToolsRouter(deps));
 
   /** "Dar shutdown": invalida todas as sessões do usuário. */
   r.post('/users/:id/shutdown', async (req, res) => {
@@ -71,7 +73,7 @@ export function adminRouter(deps: AppDeps): Router {
       ).rows;
       const students = (
         await c.query<StudentRow>(
-          `select u.id, u.display_name, u.email, u.role, u.school_id, u.created_at, u.onboarded_at, u.disabled_at,
+          `select u.id, u.display_name, u.email, u.role, u.school_id, u.class_name, u.created_at, u.onboarded_at, u.disabled_at,
                   (select count(*) from public.report_cards x where x.user_id = u.id)::int as report_cards,
                   (select count(*) from public.study_plans x where x.user_id = u.id and x.status = 'ready')::int as plans,
                   (select count(*) from public.exams x where x.user_id = u.id and x.status = 'graded')::int as exams,
@@ -115,6 +117,7 @@ export function adminRouter(deps: AppDeps): Router {
       email: s.email,
       role: s.role,
       schoolId: s.school_id,
+      className: s.class_name,
       createdAt: s.created_at.toISOString(),
       active: !!s.onboarded_at && !s.disabled_at,
       lastSeenAt: extra.seen.get(s.id)?.toISOString() ?? null,
@@ -127,22 +130,26 @@ export function adminRouter(deps: AppDeps): Router {
     }));
     const aiTokensMonth = students.reduce((n, s) => n + s.aiTokensMonth, 0);
     const price = deps.config.AI_PRICE_PER_MILLION_TOKENS_USD;
-    // Código de desconto e e-mails avulsos: só o owner vê.
-    const ownerExtra =
-      actor.role === 'owner'
-        ? await deps.db.system(async (c) => {
-            const codes = await c.query<{ school_id: string; code: string; percent: number }>(
+    // E-mails liberados: owner vê todos; admin, os da própria escola. Código de desconto: só o owner.
+    const isOwner = actor.role === 'owner';
+    const extras = await deps.db.system(async (c) => {
+      const emails = await c.query<{ school_id: string; email: string }>(
+        `select school_id, email from public.school_allowed_emails
+          where $1::boolean or school_id = $2 order by email`,
+        [isOwner, actor.schoolId],
+      );
+      const codes = isOwner
+        ? (
+            await c.query<{ school_id: string; code: string; percent: number }>(
               'select school_id, code, percent from private.school_discount_codes',
-            );
-            const emails = await c.query<{ school_id: string; email: string }>(
-              'select school_id, email from public.school_allowed_emails order by email',
-            );
-            const byschool = new Map<string, string[]>();
-            for (const e of emails.rows)
-              byschool.set(e.school_id, [...(byschool.get(e.school_id) ?? []), e.email]);
-            return { codes: new Map(codes.rows.map((r) => [r.school_id, r])), emails: byschool };
-          })
-        : null;
+            )
+          ).rows
+        : [];
+      const bySchool = new Map<string, string[]>();
+      for (const e of emails.rows)
+        bySchool.set(e.school_id, [...(bySchool.get(e.school_id) ?? []), e.email]);
+      return { codes: new Map(codes.map((r) => [r.school_id, r])), emails: bySchool };
+    });
     res.json({
       viewer: actor.role,
       schools: data.schools.map((s) => ({
@@ -150,13 +157,10 @@ export function adminRouter(deps: AppDeps): Router {
         name: s.name,
         emailDomain: s.email_domain,
         students: s.students,
-        ...(ownerExtra && {
-          allowedEmails: ownerExtra.emails.get(s.id) ?? [],
-          discount: ownerExtra.codes.has(s.id)
-            ? {
-                code: ownerExtra.codes.get(s.id)!.code,
-                percent: ownerExtra.codes.get(s.id)!.percent,
-              }
+        allowedEmails: extras.emails.get(s.id) ?? [],
+        ...(isOwner && {
+          discount: extras.codes.has(s.id)
+            ? { code: extras.codes.get(s.id)!.code, percent: extras.codes.get(s.id)!.percent }
             : null,
         }),
         createdAt: s.created_at.toISOString(),
@@ -211,41 +215,25 @@ export function adminRouter(deps: AppDeps): Router {
     res.status(201).json(row);
   });
 
-  /** Owner libera mais e-mails avulsos para uma escola existente. */
-  r.post('/schools/:id/emails', requireRole('owner'), async (req, res) => {
+  /** Remove um e-mail liberado (quem já tem conta continua com ela). */
+  r.delete('/schools/:id/emails/:email', async (req, res) => {
     const actor = authOf(req);
-    const { id } = parseInput(paramsSchema, req.params);
-    const { emails } = parseInput(schoolEmailsAddSchema, req.body);
+    const { id, email } = parseInput(z.object({ id: z.uuid(), email: emailSchema }), req.params);
+    assertManagesSchool(actor, id);
     await deps.db.system(async (c) => {
-      const school = await c.query('select 1 from public.schools where id = $1', [id]);
-      if (!school.rowCount) throw new AppError('NOT_FOUND');
-      await assertEmailsFree(c, emails, id);
-      await insertEmails(c, id, emails);
+      const done = await c.query(
+        'delete from public.school_allowed_emails where school_id = $1 and email = $2',
+        [id, email],
+      );
+      if (!done.rowCount) throw new AppError('NOT_FOUND');
       await audit(c, {
         actorId: actor.userId,
-        action: 'admin.school_emails_added',
+        action: 'admin.school_email_removed',
         targetType: 'school',
         targetId: id,
         ipHash: req.ipHash,
-        metadata: { count: emails.length },
       });
     });
-    res.status(204).end();
-  });
-
-  /** Owner remove um e-mail avulso (quem já tem conta continua com ela). */
-  r.delete('/schools/:id/emails/:email', requireRole('owner'), async (req, res) => {
-    const { id, email } = parseInput(z.object({ id: z.uuid(), email: emailSchema }), req.params);
-    const n = await deps.db.system(
-      async (c) =>
-        (
-          await c.query(
-            'delete from public.school_allowed_emails where school_id = $1 and email = $2',
-            [id, email],
-          )
-        ).rowCount,
-    );
-    if (!n) throw new AppError('NOT_FOUND');
     res.status(204).end();
   });
 
@@ -294,6 +282,7 @@ interface StudentRow {
   email: string;
   role: Role;
   school_id: string | null;
+  class_name: string | null;
   created_at: Date;
   onboarded_at: Date | null;
   disabled_at: Date | null;
@@ -305,15 +294,13 @@ interface StudentRow {
 }
 
 /** E-mail avulso pertence a uma escola só; quem já tem conta em outra escola também não pode. */
-async function assertEmailsFree(c: DbClient, emails: string[], schoolId?: string): Promise<void> {
+async function assertEmailsFree(c: DbClient, emails: string[]): Promise<void> {
   if (!emails.length) return;
   const taken = await c.query<{ email: string }>(
-    `select email from public.school_allowed_emails
-      where email = any($1::text[]) and ($2::uuid is null or school_id <> $2)
+    `select email from public.school_allowed_emails where email = any($1::text[])
      union
-     select email from public.users
-      where email = any($1::text[]) and school_id is not null and ($2::uuid is null or school_id <> $2)`,
-    [emails, schoolId ?? null],
+     select email from public.users where email = any($1::text[]) and school_id is not null`,
+    [emails],
   );
   if (taken.rowCount)
     throw new AppError('VALIDATION_FAILED', {

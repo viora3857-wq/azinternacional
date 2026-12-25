@@ -319,6 +319,8 @@
         {
           "title": "4. Con quién los compartimos",
           "body": [
+            "Tu escuela ve tu nombre, correo, grupo, último acceso, cantidades de actividades, uso de IA y promedio de exámenes, además de promedios por materia del grupo. Solo ve un diploma o certificado cuando pides la revisión.",
+            "La escuela puede informar tu correo y tu grupo para darte acceso. Ese registro permanece hasta que la escuela lo elimine, aunque borres tu cuenta.",
             "Solo con encargados necesarios para que el servicio funcione: Supabase (base de datos), Resend (envío de correos), Render (servidor de la API), Vercel (sitio web) y Cloudflare (protección de red).",
             "El contenido enviado para análisis por inteligencia artificial (foto del boletín o del diploma, texto de búsqueda de universidades, pedido de plan de estudios y temas para explicar) pasa por la API de Google Gemini. No enviamos tu correo ni el nombre de tu cuenta.",
             "Algunos de estos encargados procesan datos fuera de Brasil (transferencia internacional, art. 33 de la LGPD), con cláusulas contractuales de protección.",
@@ -817,7 +819,7 @@
   },
   "admin": {
     "title": "Panel de la escuela",
-    "subtitle": "Uso de la plataforma por los alumnos, en números. Sin acceso a notas, respuestas ni conversaciones.",
+    "subtitle": "Uso de la plataforma por los estudiantes, en números. Sin acceso a respuestas ni conversaciones.",
     "totalStudents": "Alumnos",
     "active7d": "Activos (7 días)",
     "aiTokens": "Tokens de IA en el mes",
@@ -834,7 +836,7 @@
     "search": "Buscar por nombre o correo",
     "school": "Escuela",
     "allSchools": "Todas las escuelas",
-    "privacyNote": "Por privacidad, solo ves conteos y promedios, nunca el contenido del alumno.",
+    "privacyNote": "Por privacidad, solo ves cantidades y promedios. Los documentos aparecen solo cuando el estudiante pide revisión.",
     "none": "No se encontraron alumnos.",
     "roleAdmin": "admin",
     "pending": "registro incompleto",
@@ -870,7 +872,6 @@
     "hideCode": "Ocultar código",
     "allowedEmails": "Correos permitidos ({{count}})",
     "addEmails": "Permitir más correos (uno por línea)",
-    "addEmailsButton": "Permitir correos",
     "removeEmail": "Quitar",
     "removeEmailAria": "Quitar {{email}}",
     "errName": "Escribe el nombre de la escuela (2 a 120 caracteres).",
@@ -965,6 +966,68 @@
       "high": "Peso alto",
       "medium": "Peso medio",
       "low": "Peso bajo"
+    },
+    "verification": {
+      "requested": "Esperando a la escuela",
+      "verified": "Verificado por la escuela",
+      "rejected": "No confirmado"
+    },
+    "ask": "Pedir revisión",
+    "askAria": "Pedir revisión: {{title}}",
+    "askNote": "Al pedir revisión, tu escuela podrá ver ese documento. Lleva el original para que lo compare."
+  },
+  "school": {
+    "access": "Dar acceso a estudiantes",
+    "className": "Grupo",
+    "allClasses": "Todos los grupos",
+    "changeClass": "Cambiar grupo",
+    "changeClassAria": "Cambiar grupo: {{name}}",
+    "saveClass": "Guardar grupo",
+    "download": "Descargar Excel",
+    "downloadError": "No fue posible generar la planilla. Inténtalo de nuevo.",
+    "sheet": {
+      "name": "Nombre",
+      "email": "Correo",
+      "status": "Estado",
+      "active": "activo",
+      "average": "Promedio (0 a 10)",
+      "aiUse": "Uso de IA (%)",
+      "subject": "Materia",
+      "weak": "Estudiantes por debajo de 6"
+    },
+    "import": {
+      "title": "Planilla de estudiantes",
+      "hint": "Excel (.xlsx) o CSV con las columnas Correo y Grupo. Usamos solo esas dos; el resto se ignora y el archivo no sale de tu computadora.",
+      "choose": "Elegir planilla",
+      "template": "Descargar modelo",
+      "templateFile": "modelo-estudiantes.xlsx",
+      "check": "Revisar correos",
+      "ready": "{{n}} estudiantes encontrados, {{withClass}} con grupo",
+      "invalid": "{{n}} filas ignoradas por correo inválido: {{list}}",
+      "confirm": "Dar acceso",
+      "done": "{{added}} agregados, {{updated}} ya registrados.",
+      "skipped": "{{n}} no entraron porque pertenecen a otra escuela: {{list}}",
+      "empty": "No encontramos correos válidos. Revisa que haya una columna Correo.",
+      "tooMany": "El límite es de {{max}} estudiantes por escuela. Habla con LOFY para ampliarlo.",
+      "wrongType": "Usa un archivo .xlsx o .csv. Si es un .xls antiguo, guárdalo como .xlsx.",
+      "tooBig": "La planilla supera los 2 MB.",
+      "unreadable": "No pudimos leer esa planilla. Guárdala de nuevo como .xlsx e inténtalo otra vez."
+    },
+    "subjects": {
+      "title": "Materias del grupo",
+      "hint": "Promedio de 0 a 10 con el boletín más reciente y los exámenes hechos en la plataforma, de la más débil a la más fuerte.",
+      "empty": "Aún no hay datos suficientes. Una materia aparece cuando al menos {{min}} estudiantes tienen nota en ella.",
+      "line": "{{weak}} de {{n}} estudiantes por debajo de 6",
+      "hidden": "{{n}} materias ocultas por tener menos de {{min}} estudiantes."
+    },
+    "verify": {
+      "title": "Diplomas por revisar",
+      "hint": "Estudiantes que pidieron revisión. Compara con el documento original antes de confirmar: LOFY no guarda la foto.",
+      "empty": "No hay solicitudes por ahora.",
+      "approve": "Coincide",
+      "reject": "No coincide",
+      "approveAria": "Coincide: {{title}}",
+      "rejectAria": "No coincide: {{title}}"
     }
   }
 }

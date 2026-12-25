@@ -319,6 +319,8 @@
         {
           "title": "4. Com quem compartilhamos",
           "body": [
+            "Sua escola vê seu nome, e-mail, turma, último acesso, quantidades de atividades, uso de IA e média das provas, além de médias por matéria do grupo. Ela só vê um diploma ou certificado quando você pede a conferência.",
+            "A escola pode informar seu e-mail e sua turma para liberar o acesso. Esse registro fica até a escola removê-lo, mesmo que você exclua a conta.",
             "Somente com operadores necessários para o serviço funcionar: Supabase (banco de dados), Resend (envio de e-mails), Render (servidor da API), Vercel (site) e Cloudflare (proteção de rede).",
             "O conteúdo enviado para análise por inteligência artificial (foto do boletim ou do diploma, texto da busca de faculdades, pedido de plano de estudos e tópicos para explicação) passa pela API do Google Gemini. Não enviamos seu e-mail nem o nome da sua conta.",
             "Alguns desses operadores processam dados fora do Brasil (transferência internacional, art. 33 da LGPD), com cláusulas contratuais de proteção.",
@@ -817,7 +819,7 @@
   },
   "admin": {
     "title": "Painel da escola",
-    "subtitle": "Uso da plataforma pelos alunos, em números. Sem acesso a notas, respostas ou conversas.",
+    "subtitle": "Uso da plataforma pelos alunos, em números. Sem acesso a respostas ou conversas.",
     "totalStudents": "Alunos",
     "active7d": "Ativos (7 dias)",
     "aiTokens": "Tokens de IA no mês",
@@ -834,7 +836,7 @@
     "search": "Buscar por nome ou e-mail",
     "school": "Escola",
     "allSchools": "Todas as escolas",
-    "privacyNote": "Por privacidade, você vê só contagens e médias, nunca o conteúdo do aluno.",
+    "privacyNote": "Por privacidade, você vê só contagens e médias. Documentos aparecem só quando o aluno pede conferência.",
     "none": "Nenhum aluno encontrado.",
     "roleAdmin": "admin",
     "pending": "cadastro incompleto",
@@ -870,7 +872,6 @@
     "hideCode": "Esconder código",
     "allowedEmails": "E-mails liberados ({{count}})",
     "addEmails": "Liberar mais e-mails (um por linha)",
-    "addEmailsButton": "Liberar e-mails",
     "removeEmail": "Remover",
     "removeEmailAria": "Remover {{email}}",
     "errName": "Escreva o nome da escola (2 a 120 caracteres).",
@@ -965,6 +966,68 @@
       "high": "Peso alto",
       "medium": "Peso médio",
       "low": "Peso baixo"
+    },
+    "verification": {
+      "requested": "Aguardando a escola",
+      "verified": "Verificado pela escola",
+      "rejected": "Não confirmado"
+    },
+    "ask": "Pedir conferência",
+    "askAria": "Pedir conferência: {{title}}",
+    "askNote": "Ao pedir conferência, sua escola passa a ver esse documento. Leve o original para ela comparar."
+  },
+  "school": {
+    "access": "Liberar alunos",
+    "className": "Turma",
+    "allClasses": "Todas as turmas",
+    "changeClass": "Mudar turma",
+    "changeClassAria": "Mudar turma: {{name}}",
+    "saveClass": "Salvar turma",
+    "download": "Baixar Excel",
+    "downloadError": "Não foi possível gerar a planilha. Tente de novo.",
+    "sheet": {
+      "name": "Nome",
+      "email": "E-mail",
+      "status": "Situação",
+      "active": "ativo",
+      "average": "Média (0 a 10)",
+      "aiUse": "Uso de IA (%)",
+      "subject": "Matéria",
+      "weak": "Alunos abaixo de 6"
+    },
+    "import": {
+      "title": "Planilha de alunos",
+      "hint": "Excel (.xlsx) ou CSV com as colunas E-mail e Turma. Usamos só essas duas; o resto é ignorado e o arquivo não sai do seu computador.",
+      "choose": "Escolher planilha",
+      "template": "Baixar modelo",
+      "templateFile": "modelo-alunos.xlsx",
+      "check": "Conferir e-mails",
+      "ready": "{{n}} alunos encontrados, {{withClass}} com turma",
+      "invalid": "{{n}} linhas ignoradas por e-mail inválido: {{list}}",
+      "confirm": "Liberar alunos",
+      "done": "{{added}} liberados, {{updated}} já cadastrados.",
+      "skipped": "{{n}} não entraram porque pertencem a outra escola: {{list}}",
+      "empty": "Não encontramos e-mails válidos. Confira se há uma coluna E-mail.",
+      "tooMany": "O limite é de {{max}} alunos liberados por escola. Fale com a LOFY para aumentar.",
+      "wrongType": "Use um arquivo .xlsx ou .csv. Se for .xls antigo, salve como .xlsx.",
+      "tooBig": "A planilha passa de 2 MB.",
+      "unreadable": "Não conseguimos ler essa planilha. Salve de novo como .xlsx e tente outra vez."
+    },
+    "subjects": {
+      "title": "Matérias da turma",
+      "hint": "Média de 0 a 10 com o boletim mais recente e as provas feitas na plataforma, da mais fraca para a mais forte.",
+      "empty": "Ainda não há dados suficientes. Uma matéria aparece quando pelo menos {{min}} alunos têm nota nela.",
+      "line": "{{weak}} de {{n}} alunos abaixo de 6",
+      "hidden": "{{n}} matérias ocultas por terem menos de {{min}} alunos."
+    },
+    "verify": {
+      "title": "Diplomas para conferir",
+      "hint": "Alunos que pediram conferência. Compare com o documento original antes de confirmar: a LOFY não guarda a foto.",
+      "empty": "Nenhum pedido no momento.",
+      "approve": "Confere",
+      "reject": "Não confere",
+      "approveAria": "Confere: {{title}}",
+      "rejectAria": "Não confere: {{title}}"
     }
   }
 }

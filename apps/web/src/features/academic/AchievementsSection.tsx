@@ -8,7 +8,7 @@ import {
   type Relevance,
 } from '@az/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileBadge, Trash2, Upload } from 'lucide-react';
+import { BadgeCheck, FileBadge, Trash2, Upload } from 'lucide-react';
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AiNotice } from '../../components/ui/AiNotice';
@@ -30,6 +30,12 @@ const TONE: Record<Relevance, 'success' | 'warning' | 'neutral'> = {
   medium: 'warning',
   low: 'neutral',
 };
+
+const VERIFICATION_TONE = {
+  requested: 'neutral',
+  verified: 'success',
+  rejected: 'danger',
+} as const;
 
 export type OfficialResult = NonNullable<
   Extract<DocumentExtraction, { readable: true }>['official']
@@ -117,6 +123,11 @@ export function AchievementsSection({ onOfficial }: { onOfficial: (r: OfficialRe
     onSuccess: () => qc.invalidateQueries({ queryKey: achievementsKey }),
   });
 
+  const verify = useMutation({
+    mutationFn: (id: string) => api<void>(`/achievements/${id}/verification`, { body: {} }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: achievementsKey }),
+  });
+
   function onFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -193,9 +204,9 @@ export function AchievementsSection({ onOfficial }: { onOfficial: (r: OfficialRe
 
       <div className="mt-4 flex flex-col gap-3 empty:hidden" aria-live="polite">
         {fileError && <Alert tone="danger">{fileError}</Alert>}
-        {(analyze.error ?? remove.error) && (
+        {(analyze.error ?? remove.error ?? verify.error) && (
           <Alert tone="danger">
-            <ErrorMessage error={analyze.error ?? remove.error} />
+            <ErrorMessage error={analyze.error ?? remove.error ?? verify.error} />
           </Alert>
         )}
         {analyze.data?.readable === false && (
@@ -310,6 +321,9 @@ export function AchievementsSection({ onOfficial }: { onOfficial: (r: OfficialRe
           />
         )}
         {list.data && list.data.items.length > 0 && (
+          <p className="mb-3 max-w-[70ch] text-sm text-ink-muted">{t('documents.askNote')}</p>
+        )}
+        {list.data && list.data.items.length > 0 && (
           <ul className="m-0 flex list-none flex-col p-0">
             {list.data.items.map((a) => (
               <li
@@ -320,6 +334,11 @@ export function AchievementsSection({ onOfficial }: { onOfficial: (r: OfficialRe
                   <p className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">{a.title}</span>
                     {a.relevance && <RelevanceTag value={a.relevance} />}
+                    {a.verification !== 'none' && (
+                      <Tag tone={VERIFICATION_TONE[a.verification]}>
+                        {t(`documents.verification.${a.verification}`)}
+                      </Tag>
+                    )}
                   </p>
                   <p className="text-sm text-ink-muted">
                     {[
@@ -334,15 +353,28 @@ export function AchievementsSection({ onOfficial }: { onOfficial: (r: OfficialRe
                   </p>
                   {a.relevanceNote && <p className="text-sm">{a.relevanceNote}</p>}
                 </div>
-                <Button
-                  variant="ghost"
-                  onClick={() => remove.mutate(a.id)}
-                  loading={remove.isPending && remove.variables === a.id}
-                  icon={<Trash2 className="size-4" aria-hidden />}
-                  aria-label={t('documents.deleteAria', { title: a.title })}
-                >
-                  {t('profile.delete')}
-                </Button>
+                <div className="flex shrink-0 flex-col items-end">
+                  {(a.verification === 'none' || a.verification === 'rejected') && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => verify.mutate(a.id)}
+                      loading={verify.isPending && verify.variables === a.id}
+                      icon={<BadgeCheck className="size-4" aria-hidden />}
+                      aria-label={t('documents.askAria', { title: a.title })}
+                    >
+                      {t('documents.ask')}
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    onClick={() => remove.mutate(a.id)}
+                    loading={remove.isPending && remove.variables === a.id}
+                    icon={<Trash2 className="size-4" aria-hidden />}
+                    aria-label={t('documents.deleteAria', { title: a.title })}
+                  >
+                    {t('profile.delete')}
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>

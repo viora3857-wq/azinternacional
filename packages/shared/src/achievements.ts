@@ -24,8 +24,11 @@ const fields = {
 export const achievementInputSchema = z.object(fields);
 export type AchievementInput = z.infer<typeof achievementInputSchema>;
 
+export type Verification = 'none' | 'requested' | 'verified' | 'rejected';
+
 export interface AchievementRecord extends AchievementInput {
   id: string;
+  verification: Verification;
   createdAt: string;
 }
 

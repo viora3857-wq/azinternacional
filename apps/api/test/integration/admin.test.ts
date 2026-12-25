@@ -182,21 +182,29 @@ describe('painel da escola e do dono', () => {
 
     const more = `outro.${t}@hotmail.com`;
     await owner.c
-      .post(`/api/admin/schools/${created.body.id}/emails`, { emails: [more] })
-      .expect(204);
+      .post(`/api/admin/schools/${created.body.id}/roster`, {
+        rows: [{ email: more, className: null }],
+      })
+      .expect(200);
     await owner.c
       .delete(`/api/admin/schools/${created.body.id}/emails/${encodeURIComponent(more)}`)
       .expect(204);
 
-    // Admin nunca recebe código nem lista de e-mails.
+    // Admin nunca recebe código; e-mails, só os da própria escola.
     const admin = await login(ctx, SEED.admin);
     const adminView = await admin.c.get('/api/admin/overview').expect(200);
     for (const sc of adminView.body.schools) {
       expect(sc.discount).toBeUndefined();
-      expect(sc.allowedEmails).toBeUndefined();
+      expect(sc.id).toBe(SEED.schoolId);
+      expect(sc.allowedEmails).not.toContain(free);
     }
     await admin.c
-      .post(`/api/admin/schools/${created.body.id}/emails`, { emails: [more] })
+      .post(`/api/admin/schools/${created.body.id}/roster`, {
+        rows: [{ email: more, className: null }],
+      })
+      .expect(403);
+    await admin.c
+      .delete(`/api/admin/schools/${created.body.id}/emails/${encodeURIComponent(free)}`)
       .expect(403);
   });
 });

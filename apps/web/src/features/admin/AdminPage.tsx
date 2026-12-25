@@ -1,6 +1,6 @@
 import { schoolCreateSchema, splitEmails, type SchoolCreate } from '@az/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, LogOut, Plus, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Download, LogOut, Plus, ShieldCheck } from 'lucide-react';
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
@@ -15,6 +15,9 @@ import { TextField } from '../../components/ui/TextField';
 import { currentLocale } from '../../i18n';
 import { api, ApiError } from '../../lib/api';
 import { formatDate } from '../../lib/format';
+import { downloadWorkbook } from '../../lib/spreadsheet';
+import { ClassEditor, RosterManager, SubjectsPanel, VerificationsPanel } from './SchoolTools';
+import { useSubjects, type SubjectsData } from './useSubjects';
 
 interface Overview {
   viewer: 'admin' | 'owner';
@@ -23,7 +26,7 @@ interface Overview {
     name: string;
     emailDomain: string | null;
     students: number;
-    allowedEmails?: string[];
+    allowedEmails: string[];
     discount?: { code: string; percent: number } | null;
   }[];
   students: {
@@ -32,6 +35,7 @@ interface Overview {
     email: string;
     role: 'student' | 'admin';
     schoolId: string | null;
+    className: string | null;
     active: boolean;
     lastSeenAt: string | null;
     reportCards: number;
@@ -261,26 +265,7 @@ function NewSchool() {
 
 function SchoolCard({ school }: { school: Overview['schools'][number] }) {
   const { t } = useTranslation();
-  const qc = useQueryClient();
-  const [more, setMore] = useState('');
   const [showCode, setShowCode] = useState(false);
-  const id = useId();
-  const add = useMutation({
-    mutationFn: () =>
-      api(`/admin/schools/${school.id}/emails`, { body: { emails: splitEmails(more) } }),
-    onSuccess: async () => {
-      setMore('');
-      await qc.invalidateQueries({ queryKey: ['admin'] });
-    },
-  });
-  const remove = useMutation({
-    mutationFn: (email: string) =>
-      api(`/admin/schools/${school.id}/emails/${encodeURIComponent(email)}`, {
-        method: 'DELETE',
-      }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
-  });
-  const emails = school.allowedEmails ?? [];
   return (
     <li className="flex flex-col gap-3 rounded-[var(--radius-ctl)] border border-line bg-surface-2 p-4">
       <div className="flex flex-wrap items-baseline gap-2">
@@ -304,56 +289,9 @@ function SchoolCard({ school }: { school: Overview['schools'][number] }) {
         </div>
       )}
       <details>
-        <summary className="cursor-pointer text-sm font-semibold">
-          {t('admin.allowedEmails', { count: emails.length })}
-        </summary>
-        <div className="mt-3 flex flex-col gap-3">
-          {emails.length > 0 && (
-            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
-              {emails.map((e) => (
-                <li key={e} className="flex items-center justify-between gap-2">
-                  <span className="break-all">{e}</span>
-                  <Button
-                    variant="ghost"
-                    loading={remove.isPending && remove.variables === e}
-                    onClick={() => remove.mutate(e)}
-                    aria-label={t('admin.removeEmailAria', { email: e })}
-                  >
-                    {t('admin.removeEmail')}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <label htmlFor={id} className="text-sm font-semibold">
-            {t('admin.addEmails')}
-          </label>
-          <textarea
-            id={id}
-            rows={2}
-            value={more}
-            placeholder={EMAILS_PLACEHOLDER}
-            onChange={(e) => setMore(e.target.value)}
-            className="rounded-[var(--radius-ctl)] border border-line-strong bg-surface px-3 py-2 text-base text-ink"
-          />
-          <Button
-            variant="secondary"
-            className="w-fit"
-            disabled={!more.trim()}
-            loading={add.isPending}
-            onClick={() => add.mutate()}
-          >
-            {t('admin.addEmailsButton')}
-          </Button>
-          {(add.error || remove.error) && (
-            <Alert tone="danger">
-              {errorFields(add.error).includes('emails') ? (
-                t('admin.errEmailsTaken')
-              ) : (
-                <ErrorMessage error={add.error ?? remove.error} />
-              )}
-            </Alert>
-          )}
+        <summary className="cursor-pointer text-sm font-semibold">{t('school.access')}</summary>
+        <div className="mt-3">
+          <RosterManager schoolId={school.id} emails={school.allowedEmails} />
         </div>
       </details>
     </li>
@@ -379,7 +317,8 @@ function StudentActions({
   });
   const who = student.name ?? student.email;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-end gap-2">
+      <ClassEditor userId={student.id} who={who} className={student.className} />
       <Button
         variant="ghost"
         loading={shutdown.isPending}
@@ -417,6 +356,7 @@ export function AdminPage() {
   const { t } = useTranslation();
   const me = useMeContext();
   const [schoolId, setSchoolId] = useState(ALL);
+  const [classFilter, setClassFilter] = useState(ALL);
   const [filter, setFilter] = useState('');
   const isStaff = me.role === 'admin' || me.role === 'owner';
   const overview = useQuery({
@@ -427,11 +367,26 @@ export function AdminPage() {
         `/admin/overview${schoolId ? `?schoolId=${encodeURIComponent(schoolId)}` : ''}`,
       ),
   });
+  const subjects = useSubjects(schoolId, classFilter, isStaff);
   const rows = useMemo(() => {
     const f = filter.trim().toLowerCase();
-    const list = overview.data?.students ?? [];
-    return f ? list.filter((s) => `${s.name ?? ''} ${s.email}`.toLowerCase().includes(f)) : list;
-  }, [overview.data, filter]);
+    return (overview.data?.students ?? []).filter(
+      (s) =>
+        (!classFilter || s.className === classFilter) &&
+        (!f || `${s.name ?? ''} ${s.email}`.toLowerCase().includes(f)),
+    );
+  }, [overview.data, filter, classFilter]);
+  const classes = useMemo(
+    () =>
+      [...new Set((overview.data?.students ?? []).flatMap((s) => s.className ?? []))].sort((a, b) =>
+        a.localeCompare(b, undefined, { numeric: true }),
+      ),
+    [overview.data],
+  );
+  const download = useMutation({
+    mutationFn: (input: { overview: Overview; subjects: SubjectsData }) =>
+      exportStudents(input.overview, input.subjects),
+  });
 
   if (!isStaff) return <Navigate to="/dashboard" replace />;
   const d = overview.data;
@@ -478,6 +433,57 @@ export function AdminPage() {
     ];
   }
 
+  /** Baixa o que está na tela (com os filtros), mais uma aba com as matérias. */
+  async function exportStudents(o: Overview, subj: SubjectsData) {
+    const date = (iso: string | null) => (iso ? formatDate(iso) : t('admin.never'));
+    const isOwner = o.viewer === 'owner';
+    await downloadWorkbook(`lofy-${new Date().toISOString().slice(0, 10)}.xlsx`, [
+      {
+        name: t('admin.students'),
+        header: [
+          t('school.sheet.name'),
+          t('school.sheet.email'),
+          t('school.className'),
+          ...(isOwner ? [t('admin.school')] : []),
+          t('school.sheet.status'),
+          t('admin.lastSeen'),
+          t('admin.reportCards'),
+          t('admin.plans'),
+          t('admin.exams'),
+          t('school.sheet.average'),
+          t('admin.vocational'),
+          t('school.sheet.aiUse'),
+        ],
+        rows: rows.map((s) => [
+          s.name,
+          s.email,
+          s.className,
+          ...(isOwner ? [(s.schoolId && schoolName.get(s.schoolId)) || null] : []),
+          s.active ? t('school.sheet.active') : t('admin.pending'),
+          date(s.lastSeenAt),
+          s.reportCards,
+          s.plans,
+          s.exams,
+          s.avgExamScore,
+          s.vocational,
+          pct(s.aiTokensMonth, o.totals.monthlyLimitPerStudent),
+        ]),
+        widths: [26, 34, 12, ...(isOwner ? [24] : []), 20, 24, 10, 10, 10, 16, 12, 18],
+      },
+      {
+        name: t('school.subjects.title'),
+        header: [
+          t('school.sheet.subject'),
+          t('school.sheet.average'),
+          t('admin.totalStudents'),
+          t('school.sheet.weak'),
+        ],
+        rows: subj.items.map((x) => [x.subject, x.average, x.students, x.weak]),
+        widths: [28, 16, 12, 22],
+      },
+    ]);
+  }
+
   const owner = d?.viewer === 'owner' || me.role === 'owner';
 
   return (
@@ -494,7 +500,7 @@ export function AdminPage() {
         <div className="flex flex-col gap-4">
           <Section id="summary" title={t('admin.summary')}>
             <dl
-              className={`grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-ctl)] border border-line !bg-line sm:grid-cols-4 `}
+              className={`grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-ctl)] border border-line !bg-line sm:grid-cols-4`}
             >
               {stats(d).map((x) => (
                 <div key={x.label} className="flex flex-col gap-1 bg-surface p-4">
@@ -539,20 +545,27 @@ export function AdminPage() {
             </Section>
           )}
 
-          <Section id="students" title={t('admin.students')}>
-            <div className="flex flex-wrap items-end gap-3">
-              <TextField
-                className="min-w-0 flex-1"
-                label={t('admin.search')}
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-              />
+          {d.viewer === 'admin' && d.schools[0] && (
+            <Section id="access" title={t('school.access')}>
+              <RosterManager schoolId={d.schools[0].id} emails={d.schools[0].allowedEmails} />
+            </Section>
+          )}
+
+          <Section id="verify" title={t('school.verify.title')}>
+            <VerificationsPanel />
+          </Section>
+
+          {(classes.length > 0 || d.viewer === 'owner') && (
+            <div className="flex flex-wrap gap-3">
               {d.viewer === 'owner' && (
                 <label className="flex flex-col gap-1.5 text-sm font-semibold">
                   {t('admin.school')}
                   <select
                     value={schoolId}
-                    onChange={(e) => setSchoolId(e.target.value)}
+                    onChange={(e) => {
+                      setSchoolId(e.target.value);
+                      setClassFilter(ALL);
+                    }}
                     className="min-h-11 rounded-[var(--radius-ctl)] border border-line-strong bg-surface px-3 text-base font-normal"
                   >
                     <option value={ALL}>{t('admin.allSchools')}</option>
@@ -564,7 +577,49 @@ export function AdminPage() {
                   </select>
                 </label>
               )}
+              <label className="flex flex-col gap-1.5 text-sm font-semibold">
+                {t('school.className')}
+                <select
+                  value={classFilter}
+                  onChange={(e) => setClassFilter(e.target.value)}
+                  className="min-h-11 rounded-[var(--radius-ctl)] border border-line-strong bg-surface px-3 text-base font-normal"
+                >
+                  <option value={ALL}>{t('school.allClasses')}</option>
+                  {classes.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
+          )}
+
+          <Section id="subjects" title={t('school.subjects.title')}>
+            <SubjectsPanel query={subjects} />
+          </Section>
+
+          <Section id="students" title={t('admin.students')}>
+            <div className="flex flex-wrap items-end gap-3">
+              <TextField
+                className="min-w-0 flex-1"
+                label={t('admin.search')}
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              />
+              <Button
+                variant="secondary"
+                disabled={rows.length === 0 || !subjects.data}
+                loading={download.isPending}
+                onClick={() =>
+                  subjects.data && download.mutate({ overview: d, subjects: subjects.data })
+                }
+                icon={<Download className="size-4" aria-hidden />}
+              >
+                {t('school.download')}
+              </Button>
+            </div>
+            {download.error && <Alert tone="danger">{t('school.downloadError')}</Alert>}
             <p className="text-sm text-ink-muted">{t('admin.privacyNote')}</p>
             {rows.length === 0 ? (
               <p className="text-ink-muted">{t('admin.none')}</p>
@@ -578,6 +633,7 @@ export function AdminPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{s.name ?? '—'}</span>
                       <span className="text-sm text-ink-muted">{s.email}</span>
+                      {s.className && <Tag>{s.className}</Tag>}
                       {s.role === 'admin' && <Tag tone="primary">{t('admin.roleAdmin')}</Tag>}
                       {!s.active && <Tag tone="warning">{t('admin.pending')}</Tag>}
                       {d.viewer === 'owner' && s.schoolId && (

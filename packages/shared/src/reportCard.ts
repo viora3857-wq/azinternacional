@@ -105,7 +105,8 @@ export interface ReportCardRecord {
   createdAt: string;
 }
 
-const nameKey = (s: string) =>
+/** Compara nomes sem acento, caixa ou espaço extra. */
+export const nameKey = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 export type MergeResult =

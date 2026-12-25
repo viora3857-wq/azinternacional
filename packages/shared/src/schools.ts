@@ -78,5 +78,3 @@ export const schoolCreateSchema = z
     message: 'domain_or_emails',
   });
 export type SchoolCreate = z.input<typeof schoolCreateSchema>;
-
-export const schoolEmailsAddSchema = z.object({ emails: schoolEmailsSchema.min(1) });

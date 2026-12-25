@@ -36,7 +36,7 @@ export function accountRouter(deps: AppDeps): Router {
     const data = await deps.db.asUser(auth.userId, async (c) => {
       const q = async (sql: string) => (await c.query(sql, [auth.userId])).rows;
       const [user] = await q(
-        `select u.email, u.display_name, u.role, u.locale, u.onboarded_at, u.created_at,
+        `select u.email, u.display_name, u.role, u.class_name, u.locale, u.onboarded_at, u.created_at,
                 s.name as school
          from public.users u left join public.schools s on s.id = u.school_id where u.id = $1`,
       );
