@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Outlet } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
 import { DocumentLayout, PublicLayout } from '../components/layout/PublicLayout';
 import { PageSkeleton } from '../components/ui/Skeleton';
@@ -10,6 +10,7 @@ import { RegisterPage } from '../features/auth/RegisterPage';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
 import { TokenLoginPage } from '../features/auth/TokenLoginPage';
 import { NotFoundPage } from '../features/misc/NotFoundPage';
+import { ConsentPage } from '../features/onboarding/ConsentPage';
 import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 import { SessionGate, StatusGate } from './gates';
 import { RouteError } from './RouteError';
@@ -74,6 +75,21 @@ export const router = createBrowserRouter([
                 {(me) => <OnboardingPage me={me} />}
               </StatusGate>
             ),
+          },
+          {
+            path: '/consent',
+            element: <StatusGate need="consent_required">{() => <ConsentPage />}</StatusGate>,
+          },
+        ],
+      },
+      {
+        // Sem menu: a página é feita para imprimir ou salvar em PDF.
+        element: <StatusGate need="active">{() => <Outlet />}</StatusGate>,
+        children: [
+          {
+            path: '/admin/report',
+            lazy: () =>
+              import('../features/admin/ReportPage').then((m) => ({ Component: m.ReportPage })),
           },
         ],
       },

@@ -88,7 +88,8 @@
     "AI_QUOTA_EXCEEDED": "You reached the daily artificial intelligence limit. It resets tomorrow.",
     "AI_BUSY": "The artificial intelligence service is overloaded. Try again in a moment.",
     "AI_FAILED": "Artificial intelligence could not produce a valid answer after 3 attempts. Try again.",
-    "UPLOAD_INVALID": "Upload a JPG, PNG or WEBP photo."
+    "UPLOAD_INVALID": "Upload a JPG, PNG or WEBP photo.",
+    "CONSENT_REQUIRED": "We updated our terms. Accept the new version to continue."
   },
   "validation": {
     "email": "Enter a valid email.",
@@ -231,7 +232,8 @@
     "roles": {
       "student": "Student",
       "admin": "Administrator",
-      "owner": "Owner"
+      "owner": "Owner",
+      "teacher": "Teacher"
     },
     "appearance": {
       "title": "Appearance"
@@ -302,7 +304,7 @@
           "body": [
             "Your school email or an email approved by the school, display name, preferred language and the record of your acceptance of these documents (date and version).",
             "Your password, stored only as an irreversible hash (scrypt). Not even our team can read it.",
-            "Technical security data: sign-in sessions, audit records (what was done and when, with no content) and your IP address turned into a code that cannot be reversed without our secret key.",
+            "Technical security data: sign-in sessions, date of last access, audit records (what was done and when, with no content) and your IP address turned into a code that cannot be reversed without our secret key.",
             "Academic data you provide: report card grades (the photo is used only for the analysis and then discarded, never stored), exam credentials (ENEM, TOEFL, IELTS, Cambridge, SAT: score and date) and the universities you follow.",
             "Diplomas, certificates and exam results you record: title, institution, result, hours and date. The photo of the document is used only for reading and discarded, never stored.",
             "Study plans you generate (period, subjects, hours, goal and notes) and the tasks you mark as done.",
@@ -320,7 +322,7 @@
         {
           "title": "4. Who we share it with",
           "body": [
-            "Your school sees your name, email, class, last access, activity counts, AI use and exam average, plus group averages by subject. It only sees a diploma or certificate when you ask for a check.",
+            "Your school sees your name, email, class, last access, activity counts, AI use and exam average, plus group averages by subject. It only sees a diploma or certificate when you ask for a check. Teachers chosen by the school see the same data, only for students in their classes, and do not see documents.",
             "The school may provide your email and class to give you access. That record stays until the school removes it, even if you delete your account.",
             "Only with processors needed to run the service: Supabase (database), Resend (email delivery), Render (API server), Vercel (website) and Cloudflare (network protection).",
             "Content sent for artificial intelligence analysis (report card or diploma photo, university search text, study plan request, topics to explain, exam requests and written answers, essays and the career guidance chat) goes through the Google Gemini API. We do not send your email or your account name.",
@@ -493,7 +495,8 @@
     "schoolItems": [
       "Give a whole class access with an Excel file, by school domain or by a list of emails.",
       "See each class's weakest subjects, who is active and the exam average.",
-      "Download the report in Excel and check the diplomas students submit.",
+      "Download the monthly report in PDF, the data in Excel, and check student diplomas.",
+      "Each teacher follows only their own classes, and the school sees who stopped signing in.",
       "Student answers, essays and conversations do not appear in the dashboard."
     ]
   },
@@ -886,7 +889,10 @@
     "errDiscount": "Discount between 1 and 100%.",
     "ofStudents": "{{n}}% of accounts",
     "ofLimit": "{{n}}% of the monthly limit",
-    "legend": "Green: good. Yellow: attention. Red: action needed."
+    "legend": "Green: good. Yellow: attention. Red: action needed.",
+    "teacherTitle": "My classes",
+    "roleTeacher": "teacher",
+    "teacherPrivacy": "For privacy, you only see counts and averages."
   },
   "essays": {
     "intro": "Write your essay and get a score and comments per criterion. AI grading is an estimate, not a substitute for your teacher.",
@@ -1030,6 +1036,61 @@
       "reject": "Does not match",
       "approveAria": "Matches: {{title}}",
       "rejectAria": "Does not match: {{title}}"
+    },
+    "logo": {
+      "title": "School identity",
+      "hint": "The logo appears in the menu for everyone at the school and in the report. PNG, JPG or WebP.",
+      "choose": "Choose logo",
+      "change": "Change logo",
+      "remove": "Remove logo",
+      "alt": "Logo: {{name}}",
+      "invalid": "We could not read this image. Use PNG, JPG or WebP."
+    },
+    "inactive": {
+      "title": "Inactive students",
+      "hint": "No access for more than {{days}} days.",
+      "none": "No inactive students. Everyone signed in within the last {{days}} days.",
+      "line": "last access on {{date}}",
+      "never": "never signed in",
+      "count": "{{n}} of {{total}} students"
+    },
+    "teacher": {
+      "edit": "Set as teacher",
+      "editClasses": "Teacher's classes",
+      "editAria": "Set as teacher: {{name}}",
+      "editClassesAria": "Teacher's classes: {{name}}",
+      "classes": "Classes followed",
+      "hint": "The teacher only sees numbers for students in these classes. This person will need to sign in again.",
+      "noClasses": "First set the students' classes. Then choose here which ones the teacher follows.",
+      "save": "Save classes",
+      "stop": "Back to student",
+      "teaches": "Classes: {{list}}"
+    },
+    "report": {
+      "open": "Monthly report",
+      "title": "Monthly report",
+      "month": "Month",
+      "print": "Print or save as PDF",
+      "printHint": "In the print window, choose \"Save as PDF\".",
+      "back": "Back to dashboard",
+      "chooseSchool": "Choose a school to see the report.",
+      "used": "Used it this month",
+      "inactive": "Inactive for more than {{days}} days",
+      "students": "Students",
+      "exams": "Exams taken",
+      "plans": "Plans created",
+      "essays": "Essays graded",
+      "reportCards": "Report cards sent",
+      "classes": "By class",
+      "noClass": "No class",
+      "average": "Exam average",
+      "averageNote": "The average appears from 3 graded students on, so nobody is identified.",
+      "subjects": "Subjects, weakest to strongest",
+      "subjectsNote": "Current status: latest report card and all exams taken on the platform.",
+      "inactiveNote": "\"Inactive\" shows today's status, not the chosen month's.",
+      "generated": "Generated on {{date}}",
+      "private": "Group numbers only. No student is identified.",
+      "empty": "No students registered yet."
     }
   },
   "demo": {
@@ -1043,6 +1104,12 @@
     "create": "Create demo",
     "reset": "Restore data",
     "remove": "Delete demo",
-    "onlyExample": "In the demo, use only emails ending in .example. No real student can be added here."
+    "onlyExample": "In the demo, use only emails ending in .example. No real student can be added here.",
+    "asTeacher": "View as teacher"
+  },
+  "consent": {
+    "title": "We updated our documents",
+    "subtitle": "Read what changed and accept to keep using LOFY. Your data is still saved.",
+    "submit": "Accept and continue"
   }
 }

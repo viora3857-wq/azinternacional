@@ -51,7 +51,9 @@ describe('boletim', () => {
     const { rows } = await ctx.pool.query(
       `select table_schema, table_name, column_name from information_schema.columns
         where table_schema in ('public','private') and data_type = 'bytea' and table_name not in
-        ('magic_link_tokens','sessions','mfa_challenges','email_tokens')`,
+        ('magic_link_tokens','sessions','mfa_challenges','email_tokens')
+          -- Logo da escola: única imagem guardada, não é dado de aluno.
+          and (table_name, column_name) <> ('schools', 'logo')`,
     );
     expect(rows).toEqual([]);
   });

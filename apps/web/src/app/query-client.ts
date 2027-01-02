@@ -16,7 +16,7 @@ export function createQueryClient(): QueryClient {
     defaultOptions: { queries: { refetchOnWindowFocus: true } },
   });
   function onAuthError(err: unknown) {
-    if (err instanceof ApiError && err.status === 401)
+    if (err instanceof ApiError && (err.status === 401 || err.code === 'CONSENT_REQUIRED'))
       void client.invalidateQueries({ queryKey: meKey });
   }
   return client;

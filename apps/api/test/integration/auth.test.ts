@@ -32,6 +32,7 @@ describe('magic link', () => {
       id: SEED.schoolId,
       name: 'Colégio Demonstração',
       isDemo: false,
+      logo: null,
     });
   });
 

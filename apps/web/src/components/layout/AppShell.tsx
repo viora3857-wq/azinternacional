@@ -1,4 +1,4 @@
-import type { Me } from '@az/shared';
+import { isStaff, type Me } from '@az/shared';
 import {
   Award,
   CalendarRange,
@@ -18,6 +18,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { usePersistLocale, useSignOut } from '../../lib/session-hooks';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { Logo, Wordmark } from '../Logo';
+import { SchoolLogo } from '../SchoolLogo';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 import { DemoBanner } from './DemoBanner';
@@ -59,8 +60,15 @@ export function AppShell({ me }: { me: Me }) {
       label: t('nav.account'),
       links: [
         // Só para equipe da escola e dono; o servidor confere o papel em toda rota.
-        ...(me.role === 'admin' || me.role === 'owner'
-          ? [{ to: '/admin', label: t('nav.admin'), short: t('nav.adminShort'), icon: ShieldCheck }]
+        ...(isStaff(me.role)
+          ? [
+              {
+                to: '/admin',
+                label: me.role === 'teacher' ? t('admin.teacherTitle') : t('nav.admin'),
+                short: t('nav.adminShort'),
+                icon: ShieldCheck,
+              },
+            ]
           : []),
         {
           to: '/settings',
@@ -92,6 +100,7 @@ export function AppShell({ me }: { me: Me }) {
         <Link to="/dashboard" className="px-2">
           <Logo />
         </Link>
+        {me.school?.logo && <SchoolLogo school={me.school} className="mx-2 -mt-3" />}
         <nav aria-label={t('nav.main')} className="flex flex-col gap-6">
           {groups.map((g) => (
             <div key={g.label}>
@@ -140,6 +149,7 @@ export function AppShell({ me }: { me: Me }) {
           <Link to="/dashboard">
             <Wordmark className="h-4 w-auto" />
           </Link>
+          {me.school?.logo && <SchoolLogo school={me.school} small />}
           <div className="flex items-center gap-2">
             <LanguageSwitcher onPersist={persistLocale} />
             <button

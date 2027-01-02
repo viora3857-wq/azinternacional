@@ -49,7 +49,7 @@ describe('escola de demonstração', () => {
     expect(all.schools.find((s) => s.id === id)?.isDemo).toBe(true);
     expect(all.students.some((s) => s.schoolId === id)).toBe(false);
     const one = (await c.get(`/api/admin/overview?schoolId=${id}`).expect(200)).body as Overview;
-    expect(one.students).toHaveLength(13);
+    expect(one.students).toHaveLength(14);
     const subjects = (await c.get(`/api/admin/subjects?schoolId=${id}`).expect(200)).body;
     expect(subjects.items.length).toBeGreaterThan(5);
     const pending = (await c.get('/api/admin/verifications').expect(200)).body as {
@@ -74,7 +74,11 @@ describe('escola de demonstração', () => {
 
     const overview = (await c.get('/api/admin/overview').expect(200)).body as Overview;
     expect(overview.schools).toHaveLength(1);
-    expect(overview.students).toHaveLength(13);
+    expect(overview.students).toHaveLength(14);
+
+    await c.post('/api/demo/open', { as: 'teacher' }).expect(204);
+    const taught = (await c.get('/api/admin/overview').expect(200)).body as Overview;
+    expect(taught.students).toHaveLength(5);
 
     await c.post('/api/demo/open', { as: 'student' }).expect(204);
     expect((await c.get('/api/me').expect(200)).body.role).toBe('student');

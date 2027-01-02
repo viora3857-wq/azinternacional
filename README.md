@@ -75,6 +75,18 @@ Pré-requisitos: Node 22 e Postgres 15+ (local ou Docker). O Supabase só é nec
    Com `EMAIL_PROVIDER=dev` nenhum e-mail sai: os links (confirmação, nova senha, magic link) ficam em
    http://localhost:5173/api/dev/outbox (rota que **não existe** em produção).
 
+### Papéis
+
+| Papel     | Vê                                                                                |
+| --------- | --------------------------------------------------------------------------------- |
+| `student` | Os próprios dados                                                                 |
+| `teacher` | Números dos alunos das próprias turmas e relatório mensal; não altera nada        |
+| `admin`   | Painel da própria escola: acessos, turmas, professores, logo, diplomas, relatório |
+| `owner`   | Todas as escolas                                                                  |
+
+Ao mudar os termos ou a política, suba a versão em `packages/shared/src/consent.ts` e em
+`supabase/seed.sql`: todas as contas terão de aceitar de novo antes de continuar.
+
 ### Contas de demonstração (seed)
 
 As contas do seed **não têm senha**. Entre por "Receber link de acesso por e-mail" ou defina uma

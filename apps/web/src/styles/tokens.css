@@ -142,3 +142,36 @@
 :root:has(.az-owner) body {
   background: #050506;
 }
+
+/* Folha de relatório: sempre clara, na tela e no papel, com as cores das barras na impressão. */
+.az-paper {
+  color-scheme: light;
+  --az-bg: #ffffff;
+  --az-surface: #ffffff;
+  --az-surface-2: #eef0ef;
+  --az-ink: #16201c;
+  --az-ink-muted: #55605a;
+  --az-border: #dde1df;
+  --az-border-strong: #7f8884;
+  --az-primary: #1f4d3a;
+  --az-primary-hover: #183d2e;
+  --az-on-primary: #ffffff;
+  --az-success: #1f6b45;
+  --az-warning: #8a5a00;
+  --az-danger: #b42318;
+  --az-focus: #1f4d3a;
+  background: var(--az-bg);
+  color: var(--az-ink);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm 14mm;
+  }
+  :root:has(.az-paper),
+  :root:has(.az-paper) body {
+    background: #ffffff;
+  }
+}

@@ -25,10 +25,18 @@ export function usePersistLocale() {
   };
 }
 
+export const DEMO_VIEWS = ['admin', 'teacher', 'student'] as const;
+export type DemoView = (typeof DEMO_VIEWS)[number];
+export const DEMO_LABEL = {
+  admin: 'demo.asAdmin',
+  teacher: 'demo.asTeacher',
+  student: 'demo.asStudent',
+} as const;
+
 /** Abre a escola de demonstração. Recarrega a página: nada da conta anterior fica em memória. */
 export function useOpenDemo() {
   return useMutation({
-    mutationFn: (as: 'admin' | 'student') => api<void>('/demo/open', { body: { as } }),
-    onSuccess: (_data, as) => window.location.assign(as === 'admin' ? '/admin' : '/dashboard'),
+    mutationFn: (as: DemoView) => api<void>('/demo/open', { body: { as } }),
+    onSuccess: (_data, as) => window.location.assign(as === 'student' ? '/dashboard' : '/admin'),
   });
 }

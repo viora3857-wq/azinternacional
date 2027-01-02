@@ -4,14 +4,19 @@ import { canShutdown } from '../../src/modules/admin/admin.routes';
 
 describe('accountStatus', () => {
   it('pede onboarding até aceitar os termos; depois fica ativo', () => {
-    expect(accountStatus({ onboarded_at: null })).toBe('onboarding_required');
-    expect(accountStatus({ onboarded_at: new Date() })).toBe('active');
+    expect(accountStatus({ onboarded_at: null, legal_ok: false })).toBe('onboarding_required');
+    expect(accountStatus({ onboarded_at: new Date(), legal_ok: true })).toBe('active');
+  });
+  it('pede novo aceite quando os termos mudam', () => {
+    expect(accountStatus({ onboarded_at: new Date(), legal_ok: false })).toBe('consent_required');
   });
 });
 
 describe('canShutdown', () => {
   it.each([
     ['admin', 'student', true],
+    ['admin', 'teacher', true],
+    ['teacher', 'student', false],
     ['admin', 'admin', false],
     ['admin', 'owner', false],
     ['owner', 'student', true],

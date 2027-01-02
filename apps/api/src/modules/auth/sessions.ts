@@ -23,6 +23,7 @@ export async function createSession(
      returning expires_at`,
     [userId, hashToken(token), config.SESSION_TTL_HOURS],
   );
+  await c.query('update public.users set last_seen_at = now() where id = $1', [userId]);
   return { token, expiresAt: rows[0]!.expires_at };
 }
 

@@ -20,6 +20,7 @@ import { essaysRouter } from './modules/essays/essays.routes';
 import { accountRouter } from './modules/account/account.routes';
 import { AiService } from './modules/ai/ai.service';
 import { adminRouter } from './modules/admin/admin.routes';
+import { schoolLogoRouter } from './modules/admin/school-logo.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { demoRouter } from './modules/demo/demo.routes';
 import { devRouter } from './modules/dev/dev.routes';
@@ -81,6 +82,7 @@ export function createApp(deps: AppDeps): express.Express {
   );
   api.use('/auth', authRouter(deps));
   api.use('/admin', adminRouter(deps));
+  api.use('/schools', requireAuth, schoolLogoRouter(deps));
   api.use('/demo', demoRouter(deps));
   if (!config.isProduction && deps.email instanceof DevOutboxProvider) {
     api.use('/dev', devRouter(deps.email));

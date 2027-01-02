@@ -3,7 +3,7 @@ import { emailSchema } from './auth';
 import { localeSchema, type Locale } from './locales';
 import type { Role } from './roles';
 
-export const ACCOUNT_STATUSES = ['onboarding_required', 'active'] as const;
+export const ACCOUNT_STATUSES = ['onboarding_required', 'consent_required', 'active'] as const;
 export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 
 export interface Me {
@@ -16,7 +16,8 @@ export interface Me {
   mfaEnabled: boolean;
   hasPassword: boolean;
   /** isDemo: conta da escola de demonstração, com dados fictícios. */
-  school: { id: string; name: string; isDemo: boolean } | null;
+  /** logo: versão da imagem, ou null sem logo. */
+  school: { id: string; name: string; isDemo: boolean; logo: string | null } | null;
   createdAt: string;
 }
 
@@ -34,6 +35,8 @@ export const onboardingSchema = z.object({
   acceptTerms: z.literal(true),
   acceptPrivacy: z.literal(true),
 });
+/** Novo aceite quando os termos ou a política mudam. */
+export const consentSchema = onboardingSchema.pick({ acceptTerms: true, acceptPrivacy: true });
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
 
 export const updateProfileSchema = z

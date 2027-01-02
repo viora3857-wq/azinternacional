@@ -1,6 +1,5 @@
-import { randomBytes } from 'node:crypto';
 import type { DbClient } from '../../db/database';
-import { DEMO_LOGINS, DEMO_SCHOOL_NAME, DEMO_STUDENTS } from './demo-data';
+import { DEMO_LOGINS, DEMO_SCHOOL_NAME, DEMO_STUDENTS, DEMO_TEACHER_CLASS } from './demo-data';
 
 /** Apaga só a escola marcada como demonstração e as contas dela (o resto cai em cascata). */
 export async function removeDemo(c: DbClient): Promise<boolean> {
@@ -35,16 +34,18 @@ export async function createDemo(c: DbClient): Promise<string> {
   const ago = (param: string) => `now() - make_interval(days => ${param})`;
 
   await addUser(DEMO_LOGINS.admin, 'Coordenação', 'admin', null);
+  const teacher = await addUser(DEMO_LOGINS.teacher, 'Professor(a) do 3A', 'teacher', null);
+  await c.query('insert into private.teacher_classes (user_id, class_name) values ($1, $2)', [
+    teacher,
+    DEMO_TEACHER_CLASS,
+  ]);
 
   for (const s of DEMO_STUDENTS) {
     const id = await addUser(s.email, s.name, 'student', s.className);
-    // Registro de acesso já revogado, com código aleatório descartado: não serve para entrar.
-    await c.query(
-      `insert into private.sessions
-         (user_id, token_hash, created_at, last_seen_at, expires_at, revoked_at)
-       values ($1, $2, ${ago('$3')}, ${ago('$3')}, now() + interval '1 minute', now())`,
-      [id, randomBytes(32), s.lastSeenDaysAgo],
-    );
+    await c.query(`update public.users set last_seen_at = ${ago('$2')} where id = $1`, [
+      id,
+      s.lastSeenDaysAgo,
+    ]);
     if (s.aiTokens)
       await c.query(
         'insert into private.ai_usage (user_id, day, tokens) values ($1, current_date - 1, $2)',

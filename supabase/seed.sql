@@ -12,10 +12,11 @@ insert into public.users (id, email, display_name, role, school_id, locale, onbo
    '00000000-0000-4000-8000-000000000001', 'pt', now(), now())
 on conflict (id) do nothing;
 
+-- Versões iguais às de packages/shared/src/consent.ts (conferido em teste).
 insert into public.consents (user_id, kind, document_version, granted)
-select u.id, k.kind, '2026-11-18', true
+select u.id, k.kind, k.version, true
 from public.users u
-cross join (values ('terms'), ('privacy')) as k (kind)
+cross join (values ('terms', '2027-01-02'), ('privacy', '2027-01-03')) as k (kind, version)
 where u.id in (
   '00000000-0000-4000-8000-000000000010',
   '00000000-0000-4000-8000-000000000011',

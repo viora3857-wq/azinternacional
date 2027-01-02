@@ -74,6 +74,12 @@ apagados explicitamente. Na auditoria, `actor_id` vira `null` (o evento fica, se
 3. ~~Contas nunca concluídas~~: cadastro sem onboarding é apagado após 30 dias (mesma limpeza).
 4. Preencher controlador, CNPJ e encarregado na política; revisão jurídica dos textos.
 
+## Último acesso, professores e logo
+
+- `public.users.last_seen_at`: data do último acesso, para a escola acompanhar alunos parados. Fica até excluir a conta. Veem: próprio aluno, professor da turma, admin da escola e owner.
+- `private.teacher_classes`: turmas de cada professor. O professor vê nome, e-mail, turma, último acesso, contagens e médias só dos alunos dessas turmas. No banco, a única tabela de alunos liberada a ele é a lista de contas; notas, provas, redações, conversas e diplomas não são.
+- `public.schools.logo`: imagem da escola (não é dado pessoal).
+
 ## Escola de demonstração
 
 A escola com `schools.is_demo = true` só contém pessoas e notas fictícias, com e-mails em `@demo.example` (domínio reservado). O servidor recusa liberar e-mails reais nela, e ela não entra nos números gerais do owner.

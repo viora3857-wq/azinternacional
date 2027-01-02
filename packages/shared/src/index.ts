@@ -15,3 +15,4 @@ export * from './essays';
 export * from './schools';
 export * from './achievements';
 export * from './roster';
+export * from './report';

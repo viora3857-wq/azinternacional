@@ -182,6 +182,7 @@ describe('schema private', () => {
     'audit_logs',
     'ai_usage',
     'ai_cache',
+    'teacher_classes',
   ])('authenticated não acessa private.%s', async (table) => {
     expect(
       await as(SEED.ownerId, (c) => pgCode(c.query(`select 1 from private.${table} limit 1`))),

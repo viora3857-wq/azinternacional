@@ -1,7 +1,8 @@
 import { LEGAL_VERSIONS, type Locale, type Me, type OnboardingInput, type Role } from '@az/shared';
+import type { DbClient } from '../../db/database';
 import type { AppDeps } from '../../deps';
 import { AppError } from '../../lib/errors';
-import { accountStatus, type AuthContext } from '../../middleware/auth';
+import type { AuthContext } from '../../middleware/auth';
 import { audit } from '../audit/audit';
 import { isMfaEnabled } from '../auth/mfa.service';
 
@@ -16,13 +17,14 @@ interface MeRow {
   school_id: string | null;
   school_name: string | null;
   is_demo: boolean | null;
+  logo_updated_at: Date | null;
 }
 
 export async function getMe(deps: AppDeps, auth: AuthContext): Promise<Me> {
   // Leitura pelo caminho com RLS: o banco só devolve a linha do próprio usuário.
   const row = await deps.db.asUser(auth.userId, async (c) => {
     const { rows } = await c.query<MeRow>(
-      `select u.id, u.email, u.display_name, u.role, u.locale, u.onboarded_at, u.created_at, s.id as school_id, s.name as school_name, s.is_demo
+      `select u.id, u.email, u.display_name, u.role, u.locale, u.onboarded_at, u.created_at, s.id as school_id, s.name as school_name, s.is_demo, s.logo_updated_at
          from public.users u left join public.schools s on s.id = u.school_id
         where u.id = $1`,
       [auth.userId],
@@ -44,12 +46,17 @@ export async function getMe(deps: AppDeps, auth: AuthContext): Promise<Me> {
     displayName: row.display_name,
     role: row.role,
     locale: row.locale,
-    status: accountStatus(row),
+    status: auth.status,
     mfaEnabled,
     hasPassword,
     school:
       row.school_id && row.school_name
-        ? { id: row.school_id, name: row.school_name, isDemo: row.is_demo === true }
+        ? {
+            id: row.school_id,
+            name: row.school_name,
+            isDemo: row.is_demo === true,
+            logo: row.logo_updated_at?.toISOString() ?? null,
+          }
         : null,
     createdAt: row.created_at.toISOString(),
   };
@@ -75,18 +82,34 @@ export async function completeOnboarding(
       `update public.users set display_name = $2, locale = $3, onboarded_at = now() where id = $1`,
       [auth.userId, input.displayName, input.locale],
     );
-    await c.query(
-      `insert into public.consents (user_id, kind, document_version, granted, ip_hash)
-       values ($1, 'terms', $2, true, $4), ($1, 'privacy', $3, true, $4)`,
-      [auth.userId, LEGAL_VERSIONS.terms, LEGAL_VERSIONS.privacy, ipHash],
-    );
-    await audit(c, {
-      actorId: auth.userId,
-      action: 'consent.terms_accepted',
-      ipHash,
-      metadata: { terms: LEGAL_VERSIONS.terms, privacy: LEGAL_VERSIONS.privacy },
-    });
+    await recordConsent(c, auth.userId, ipHash);
   });
+}
+
+/** Registra o aceite da versão atual. O histórico dos aceites anteriores é mantido. */
+async function recordConsent(c: DbClient, userId: string, ipHash: string | null): Promise<void> {
+  await c.query(
+    `insert into public.consents (user_id, kind, document_version, granted, ip_hash)
+     values ($1, 'terms', $2, true, $4), ($1, 'privacy', $3, true, $4)`,
+    [userId, LEGAL_VERSIONS.terms, LEGAL_VERSIONS.privacy, ipHash],
+  );
+  await audit(c, {
+    actorId: userId,
+    action: 'consent.terms_accepted',
+    ipHash,
+    metadata: { terms: LEGAL_VERSIONS.terms, privacy: LEGAL_VERSIONS.privacy },
+  });
+}
+
+/** Novo aceite depois de uma mudança nos termos ou na política. */
+export async function renewConsent(
+  deps: AppDeps,
+  auth: AuthContext,
+  ipHash: string | null,
+): Promise<void> {
+  if (auth.status === 'onboarding_required') throw new AppError('ONBOARDING_REQUIRED');
+  if (auth.status === 'active') return;
+  await deps.db.system((c) => recordConsent(c, auth.userId, ipHash));
 }
 
 export async function updateProfile(

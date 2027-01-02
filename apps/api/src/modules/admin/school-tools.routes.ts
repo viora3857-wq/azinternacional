@@ -5,6 +5,7 @@ import {
   SCHOOL_ROSTER_MAX,
   subjectStats,
   type ReportCardSubject,
+  type Role,
   type SubjectSample,
 } from '@az/shared';
 import { Router } from 'express';
@@ -12,7 +13,9 @@ import { z } from 'zod';
 import type { AppDeps } from '../../deps';
 import { AppError, parseInput } from '../../lib/errors';
 import { authOf, type AuthContext } from '../../middleware/auth';
+import type { DbClient } from '../../db/database';
 import { audit } from '../audit/audit';
+import { revokeSessions } from '../auth/sessions';
 
 const idParam = z.object({ id: z.uuid() });
 
@@ -28,6 +31,39 @@ export function assertManagesSchool(actor: AuthContext, schoolId: string): void 
  */
 export const notDemo = `($1::uuid is not null or $2::text <> 'owner' or not exists (
   select 1 from public.schools d where d.id = u.school_id and d.is_demo))`;
+
+/** Médias por matéria dos alunos informados: boletim mais recente e provas corrigidas. */
+export async function subjectsOf(c: DbClient, ids: string[]) {
+  const cards = await c.query<{
+    user_id: string;
+    scale_max: string;
+    subjects: ReportCardSubject[];
+  }>(
+    `select distinct on (user_id) user_id, scale_max, subjects from public.report_cards
+      where user_id = any($1::uuid[]) order by user_id, created_at desc`,
+    [ids],
+  );
+  const exams = await c.query<{ user_id: string; subject: string; score: string }>(
+    `select user_id, request->>'subject' as subject, avg((result->>'score')::numeric) as score
+       from public.exams
+      where user_id = any($1::uuid[]) and status = 'graded' and request->>'subject' is not null
+      group by 1, 2`,
+    [ids],
+  );
+  const samples: SubjectSample[] = exams.rows.map((e) => ({
+    userId: e.user_id,
+    subject: e.subject,
+    score: Number(e.score),
+  }));
+  for (const card of cards.rows) {
+    const scaleMax = Number(card.scale_max);
+    for (const s of analyzeReportCard({ scaleMax, subjects: card.subjects }).subjects) {
+      if (s.average === null) continue;
+      samples.push({ userId: card.user_id, subject: s.name, score: (s.average / scaleMax) * 10 });
+    }
+  }
+  return subjectStats(samples);
+}
 
 /** Montado dentro do adminRouter, que já exige papel admin ou owner. */
 export function schoolToolsRouter(deps: AppDeps): Router {
@@ -141,43 +177,76 @@ export function schoolToolsRouter(deps: AppDeps): Router {
       z.object({ schoolId: z.uuid().optional(), className: classNameSchema.optional() }),
       req.query,
     );
-    const samples = await deps.db.asUser(actor.userId, async (c) => {
-      const scope = `u.role = 'student' and ($1::uuid is null or u.school_id = $1)
-                     and ($3::text is null or u.class_name = $3) and ${notDemo}`;
-      const args = [q.schoolId ?? null, actor.role, q.className ?? null];
-      // Vale o boletim mais recente de cada aluno.
-      const cards = await c.query<{
-        user_id: string;
-        scale_max: string;
-        subjects: ReportCardSubject[];
-      }>(
-        `select distinct on (r.user_id) r.user_id, r.scale_max, r.subjects
-           from public.report_cards r join public.users u on u.id = r.user_id
-          where ${scope} order by r.user_id, r.created_at desc`,
-        args,
+    // O RLS decide quais alunos entram na conta (professor: só os das próprias turmas).
+    const ids = await deps.db.asUser(actor.userId, async (c) =>
+      (
+        await c.query<{ id: string }>(
+          `select u.id from public.users u
+            where u.role = 'student' and ($1::uuid is null or u.school_id = $1)
+              and ($3::text is null or u.class_name = $3) and ${notDemo}`,
+          [q.schoolId ?? null, actor.role, q.className ?? null],
+        )
+      ).rows.map((x) => x.id),
+    );
+    res.json(await deps.db.system((c) => subjectsOf(c, ids)));
+  });
+
+  /** Define as turmas de um professor. Lista vazia devolve a conta ao papel de aluno. */
+  r.patch('/users/:id/teacher', async (req, res) => {
+    const actor = authOf(req);
+    const { id } = parseInput(idParam, req.params);
+    const { classes } = parseInput(
+      z.object({ classes: z.array(classNameSchema).max(30) }),
+      req.body,
+    );
+    const role: Role = classes.length ? 'teacher' : 'student';
+    // Visibilidade pelo RLS: admin só enxerga a própria escola. Admin e owner nunca são alvo.
+    const visible = await deps.db.asUser(
+      actor.userId,
+      async (c) =>
+        (
+          await c.query(
+            `select 1 from public.users
+              where id = $1 and school_id is not null and role in ('student', 'teacher')`,
+            [id],
+          )
+        ).rowCount,
+    );
+    if (!visible) throw new AppError('NOT_FOUND');
+    await deps.db.system(async (c) => {
+      const before = (
+        await c.query<{ role: Role }>(
+          `select role from public.users where id = $1 and role in ('student', 'teacher') for update`,
+          [id],
+        )
+      ).rows[0];
+      if (!before) throw new AppError('NOT_FOUND');
+      await c.query('delete from private.teacher_classes where user_id = $1', [id]);
+      await c.query(
+        `insert into private.teacher_classes (user_id, class_name)
+         select $1, x from unnest($2::text[]) as x on conflict do nothing`,
+        [id, classes],
       );
-      const exams = await c.query<{ user_id: string; subject: string; score: string }>(
-        `select e.user_id, e.request->>'subject' as subject, avg((e.result->>'score')::numeric) as score
-           from public.exams e join public.users u on u.id = e.user_id
-          where ${scope} and e.status = 'graded' and e.request->>'subject' is not null
-          group by 1, 2`,
-        args,
-      );
-      const out: SubjectSample[] = exams.rows.map((e) => ({
-        userId: e.user_id,
-        subject: e.subject,
-        score: Number(e.score),
-      }));
-      for (const card of cards.rows) {
-        const scaleMax = Number(card.scale_max);
-        for (const s of analyzeReportCard({ scaleMax, subjects: card.subjects }).subjects) {
-          if (s.average === null) continue;
-          out.push({ userId: card.user_id, subject: s.name, score: (s.average / scaleMax) * 10 });
-        }
+      if (before.role !== role) {
+        // Professor não pertence a uma turma; sessões antigas caem para valer o novo papel.
+        await c.query(
+          `update public.users set role = $2::public.user_role,
+                  class_name = case when $2 = 'teacher' then null else class_name end
+            where id = $1`,
+          [id, role],
+        );
+        await revokeSessions(c, id, 'admin_shutdown');
       }
-      return out;
+      await audit(c, {
+        actorId: actor.userId,
+        action: 'admin.teacher_changed',
+        targetType: 'user',
+        targetId: id,
+        ipHash: req.ipHash,
+        metadata: { role, classes: classes.length },
+      });
     });
-    res.json(subjectStats(samples));
+    res.status(204).end();
   });
 
   /** Diplomas que os alunos pediram para a escola conferir. */

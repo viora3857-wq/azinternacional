@@ -27,8 +27,10 @@ export const DEMO_SCHOOL_NAME = 'Colégio Demonstração';
 export const DEMO_DOMAIN = 'demo.example';
 export const DEMO_LOGINS = {
   admin: `coordenacao@${DEMO_DOMAIN}`,
+  teacher: `professor@${DEMO_DOMAIN}`,
   student: `marina.duarte@${DEMO_DOMAIN}`,
 } as const;
+export const DEMO_TEACHER_CLASS = '3A';
 
 export interface DemoExam {
   request: ExamRequest;

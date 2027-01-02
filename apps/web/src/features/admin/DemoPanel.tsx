@@ -5,7 +5,7 @@ import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { ErrorMessage } from '../../components/ui/States';
 import { api } from '../../lib/api';
-import { useOpenDemo } from '../../lib/session-hooks';
+import { DEMO_LABEL, DEMO_VIEWS, useOpenDemo } from '../../lib/session-hooks';
 
 export function DemoPanel({ exists }: { exists: boolean }) {
   const { t } = useTranslation();
@@ -28,12 +28,11 @@ export function DemoPanel({ exists }: { exists: boolean }) {
       {exists ? (
         <>
           <div className="flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={() => open.mutate('admin')}>
-              {t('demo.asAdmin')}
-            </Button>
-            <Button disabled={busy} onClick={() => open.mutate('student')}>
-              {t('demo.asStudent')}
-            </Button>
+            {DEMO_VIEWS.map((v) => (
+              <Button key={v} disabled={busy} onClick={() => open.mutate(v)}>
+                {t(DEMO_LABEL[v])}
+              </Button>
+            ))}
             <Button
               variant="secondary"
               disabled={busy}

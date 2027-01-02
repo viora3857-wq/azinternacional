@@ -88,7 +88,8 @@
     "AI_QUOTA_EXCEEDED": "Alcanzaste el límite diario de uso de la inteligencia artificial. Se renueva mañana.",
     "AI_BUSY": "El servicio de inteligencia artificial está saturado. Intenta de nuevo en un momento.",
     "AI_FAILED": "La inteligencia artificial no logró una respuesta válida tras 3 intentos. Intenta de nuevo.",
-    "UPLOAD_INVALID": "Sube una foto JPG, PNG o WEBP."
+    "UPLOAD_INVALID": "Sube una foto JPG, PNG o WEBP.",
+    "CONSENT_REQUIRED": "Actualizamos los términos. Acepta la nueva versión para continuar."
   },
   "validation": {
     "email": "Escribe un correo válido.",
@@ -231,7 +232,8 @@
     "roles": {
       "student": "Estudiante",
       "admin": "Administrador(a)",
-      "owner": "Owner"
+      "owner": "Owner",
+      "teacher": "Profesor(a)"
     },
     "appearance": {
       "title": "Apariencia"
@@ -302,7 +304,7 @@
           "body": [
             "Correo de la escuela o correo autorizado por ella, nombre visible, idioma preferido y el registro de aceptación de estos documentos (fecha y versión).",
             "Tu contraseña, guardada solo como hash irreversible (scrypt). Ni nuestro equipo puede leerla.",
-            "Datos técnicos de seguridad: sesiones de acceso, registros de auditoría (qué se hizo y cuándo, sin contenido) y la IP transformada en un código irreversible sin nuestra clave secreta.",
+            "Datos técnicos de seguridad: sesiones de acceso, fecha del último acceso, registros de auditoría (qué se hizo y cuándo, sin contenido) y la IP transformada en un código irreversible sin nuestra clave secreta.",
             "Datos académicos que informas: notas de boletines (la foto se usa solo en el análisis y se descarta, nunca se guarda), credenciales de exámenes (ENEM, TOEFL, IELTS, Cambridge, SAT: nota y fecha) y las universidades que sigues.",
             "Diplomas, certificados y resultados de exámenes que registras: título, institución, resultado, horas y fecha. La foto del documento se usa solo para la lectura y se descarta, nunca se guarda.",
             "Planes de estudio que generas (periodo, materias, horas, objetivo y observaciones) y las tareas que marcas como hechas.",
@@ -320,7 +322,7 @@
         {
           "title": "4. Con quién los compartimos",
           "body": [
-            "Tu escuela ve tu nombre, correo, grupo, último acceso, cantidades de actividades, uso de IA y promedio de exámenes, además de promedios por materia del grupo. Solo ve un diploma o certificado cuando pides la revisión.",
+            "Tu escuela ve tu nombre, correo, grupo, último acceso, cantidades de actividades, uso de IA y promedio de exámenes, además de promedios por materia del grupo. Solo ve un diploma o certificado cuando pides la revisión. Los profesores definidos por la escuela ven los mismos datos, solo de los estudiantes de sus grupos, y no ven documentos.",
             "La escuela puede informar tu correo y tu grupo para darte acceso. Ese registro permanece hasta que la escuela lo elimine, aunque borres tu cuenta.",
             "Solo con encargados necesarios para que el servicio funcione: Supabase (base de datos), Resend (envío de correos), Render (servidor de la API), Vercel (sitio web) y Cloudflare (protección de red).",
             "El contenido enviado para análisis por inteligencia artificial (foto del boletín o del diploma, texto de búsqueda de universidades, pedido de plan de estudios, temas para explicar, pedidos y respuestas abiertas de exámenes, redacciones y la conversación vocacional) pasa por la API de Google Gemini. No enviamos tu correo ni el nombre de tu cuenta.",
@@ -493,7 +495,8 @@
     "schoolItems": [
       "Da acceso a todo el grupo con una planilla Excel, por el dominio de la escuela o por una lista de correos.",
       "Mira las materias más débiles de cada grupo, quién está activo y el promedio en los exámenes.",
-      "Descarga el informe en Excel y revisa los diplomas que envíen los estudiantes.",
+      "Descarga el informe mensual en PDF, los datos en Excel y revisa los diplomas.",
+      "Cada profesor acompaña solo a sus grupos, y la escuela ve quién dejó de entrar.",
       "Las respuestas, redacciones y conversaciones no aparecen en el panel."
     ]
   },
@@ -886,7 +889,10 @@
     "errDiscount": "Descuento entre 1 y 100%.",
     "ofStudents": "{{n}}% de las cuentas",
     "ofLimit": "{{n}}% del límite del mes",
-    "legend": "Verde: bien. Amarillo: atención. Rojo: hay que actuar."
+    "legend": "Verde: bien. Amarillo: atención. Rojo: hay que actuar.",
+    "teacherTitle": "Mis grupos",
+    "roleTeacher": "profesor(a)",
+    "teacherPrivacy": "Por privacidad, solo ves cantidades y promedios."
   },
   "essays": {
     "intro": "Escribe tu redacción y recibe nota y comentarios por criterio. La corrección de la IA es una estimación: no sustituye a la del profesor.",
@@ -1030,6 +1036,61 @@
       "reject": "No coincide",
       "approveAria": "Coincide: {{title}}",
       "rejectAria": "No coincide: {{title}}"
+    },
+    "logo": {
+      "title": "Identidad de la escuela",
+      "hint": "El logo aparece en el menú de toda la escuela y en el informe. PNG, JPG o WebP.",
+      "choose": "Elegir logo",
+      "change": "Cambiar logo",
+      "remove": "Quitar logo",
+      "alt": "Logo: {{name}}",
+      "invalid": "No pudimos leer esta imagen. Usa PNG, JPG o WebP."
+    },
+    "inactive": {
+      "title": "Estudiantes sin actividad",
+      "hint": "Sin acceso desde hace más de {{days}} días.",
+      "none": "Nadie sin actividad. Todos entraron en los últimos {{days}} días.",
+      "line": "último acceso el {{date}}",
+      "never": "nunca entró",
+      "count": "{{n}} de {{total}} estudiantes"
+    },
+    "teacher": {
+      "edit": "Definir como profesor",
+      "editClasses": "Grupos del profesor",
+      "editAria": "Definir como profesor: {{name}}",
+      "editClassesAria": "Grupos del profesor: {{name}}",
+      "classes": "Grupos que acompaña",
+      "hint": "El profesor ve solo los números de los estudiantes de estos grupos. La persona tendrá que entrar de nuevo.",
+      "noClasses": "Define antes el grupo de los estudiantes. Después elige aquí cuáles acompaña el profesor.",
+      "save": "Guardar grupos",
+      "stop": "Volver a estudiante",
+      "teaches": "Grupos: {{list}}"
+    },
+    "report": {
+      "open": "Informe mensual",
+      "title": "Informe mensual",
+      "month": "Mes",
+      "print": "Imprimir o guardar en PDF",
+      "printHint": "En la ventana de impresión, elige \"Guardar como PDF\".",
+      "back": "Volver al panel",
+      "chooseSchool": "Elige una escuela para ver el informe.",
+      "used": "La usaron en el mes",
+      "inactive": "Sin actividad hace más de {{days}} días",
+      "students": "Estudiantes",
+      "exams": "Exámenes hechos",
+      "plans": "Planes creados",
+      "essays": "Redacciones corregidas",
+      "reportCards": "Boletines enviados",
+      "classes": "Por grupo",
+      "noClass": "Sin grupo",
+      "average": "Promedio de exámenes",
+      "averageNote": "El promedio aparece a partir de 3 estudiantes evaluados, para no identificar a nadie.",
+      "subjects": "Materias, de la más débil a la más fuerte",
+      "subjectsNote": "Situación actual: boletín más reciente y todos los exámenes hechos en la plataforma.",
+      "inactiveNote": "\"Sin actividad\" muestra la situación de hoy, no la del mes elegido.",
+      "generated": "Generado el {{date}}",
+      "private": "Solo números del grupo. Ningún estudiante es identificado.",
+      "empty": "Aún no hay estudiantes registrados."
     }
   },
   "demo": {
@@ -1043,6 +1104,12 @@
     "create": "Crear demostración",
     "reset": "Restaurar datos",
     "remove": "Borrar demostración",
-    "onlyExample": "En la demostración, usa solo correos terminados en .example. Ningún estudiante real puede entrar aquí."
+    "onlyExample": "En la demostración, usa solo correos terminados en .example. Ningún estudiante real puede entrar aquí.",
+    "asTeacher": "Ver como profesor"
+  },
+  "consent": {
+    "title": "Actualizamos nuestros documentos",
+    "subtitle": "Lee lo que cambió y acepta para seguir usando LOFY. Tus datos siguen guardados.",
+    "submit": "Aceptar y continuar"
   }
 }

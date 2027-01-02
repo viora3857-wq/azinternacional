@@ -1,9 +1,9 @@
-import { schoolCreateSchema, splitEmails, type SchoolCreate } from '@az/shared';
+import { isStaff, schoolCreateSchema, splitEmails, type SchoolCreate } from '@az/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Download, LogOut, Plus, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Download, FileText, LogOut, Plus, ShieldCheck } from 'lucide-react';
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useMeContext } from '../../app/me-context';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
@@ -17,16 +17,20 @@ import { api, ApiError } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { downloadWorkbook } from '../../lib/spreadsheet';
 import { ClassEditor, RosterManager, SubjectsPanel, VerificationsPanel } from './SchoolTools';
+import { InactiveStudents } from './InactiveStudents';
+import { LogoEditor } from './LogoEditor';
+import { TeacherEditor } from './TeacherEditor';
 import { DemoPanel } from './DemoPanel';
 import { useSubjects, type SubjectsData } from './useSubjects';
 
 interface Overview {
-  viewer: 'admin' | 'owner';
+  viewer: 'teacher' | 'admin' | 'owner';
   schools: {
     id: string;
     name: string;
     emailDomain: string | null;
     isDemo: boolean;
+    logo: string | null;
     students: number;
     allowedEmails: string[];
     discount?: { code: string; percent: number } | null;
@@ -35,9 +39,11 @@ interface Overview {
     id: string;
     name: string | null;
     email: string;
-    role: 'student' | 'admin';
+    role: 'student' | 'teacher' | 'admin';
     schoolId: string | null;
     className: string | null;
+    teaches: string[];
+    createdAt: string;
     active: boolean;
     lastSeenAt: string | null;
     reportCards: number;
@@ -291,6 +297,12 @@ function SchoolCard({ school }: { school: Overview['schools'][number] }) {
         </div>
       )}
       <details>
+        <summary className="cursor-pointer text-sm font-semibold">{t('school.logo.title')}</summary>
+        <div className="mt-3 flex flex-col gap-3">
+          <LogoEditor school={school} />
+        </div>
+      </details>
+      <details>
         <summary className="cursor-pointer text-sm font-semibold">{t('school.access')}</summary>
         <div className="mt-3">
           <RosterManager schoolId={school.id} emails={school.allowedEmails} />
@@ -303,9 +315,11 @@ function SchoolCard({ school }: { school: Overview['schools'][number] }) {
 function StudentActions({
   student,
   viewer,
+  classes,
 }: {
   student: Overview['students'][number];
   viewer: Overview['viewer'];
+  classes: string[];
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -320,7 +334,18 @@ function StudentActions({
   const who = student.name ?? student.email;
   return (
     <div className="flex flex-wrap items-end gap-2">
-      <ClassEditor userId={student.id} who={who} className={student.className} />
+      {student.role === 'student' && (
+        <ClassEditor userId={student.id} who={who} className={student.className} />
+      )}
+      {student.role !== 'admin' && (
+        <TeacherEditor
+          userId={student.id}
+          who={who}
+          teaches={student.teaches}
+          isTeacher={student.role === 'teacher'}
+          classes={classes}
+        />
+      )}
       <Button
         variant="ghost"
         loading={shutdown.isPending}
@@ -360,29 +385,34 @@ export function AdminPage() {
   const [schoolId, setSchoolId] = useState(ALL);
   const [classFilter, setClassFilter] = useState(ALL);
   const [filter, setFilter] = useState('');
-  const isStaff = me.role === 'admin' || me.role === 'owner';
+  const staff = isStaff(me.role);
   const overview = useQuery({
     queryKey: ['admin', schoolId],
-    enabled: isStaff,
+    enabled: staff,
     queryFn: () =>
       api<Overview>(
         `/admin/overview${schoolId ? `?schoolId=${encodeURIComponent(schoolId)}` : ''}`,
       ),
   });
-  const subjects = useSubjects(schoolId, classFilter, isStaff);
+  const subjects = useSubjects(schoolId, classFilter, staff);
   const rows = useMemo(() => {
     const f = filter.trim().toLowerCase();
     return (overview.data?.students ?? []).filter(
       (s) =>
-        (!classFilter || s.className === classFilter) &&
+        (!classFilter || s.className === classFilter || s.teaches.includes(classFilter)) &&
         (!f || `${s.name ?? ''} ${s.email}`.toLowerCase().includes(f)),
     );
   }, [overview.data, filter, classFilter]);
   const classes = useMemo(
     () =>
-      [...new Set((overview.data?.students ?? []).flatMap((s) => s.className ?? []))].sort((a, b) =>
-        a.localeCompare(b, undefined, { numeric: true }),
-      ),
+      [
+        ...new Set(
+          (overview.data?.students ?? []).flatMap((s) => [
+            ...s.teaches,
+            ...(s.className ? [s.className] : []),
+          ]),
+        ),
+      ].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
     [overview.data],
   );
   const download = useMutation({
@@ -390,7 +420,7 @@ export function AdminPage() {
       exportStudents(input.overview, input.subjects),
   });
 
-  if (!isStaff) return <Navigate to="/dashboard" replace />;
+  if (!staff) return <Navigate to="/dashboard" replace />;
   const d = overview.data;
   const realSchools = d?.schools.filter((s) => !s.isDemo) ?? [];
   const schoolName = new Map(d?.schools.map((s) => [s.id, s.name]));
@@ -492,7 +522,13 @@ export function AdminPage() {
   return (
     <>
       <PageTitle
-        text={owner ? t('admin.ownerTitle') : t('admin.title')}
+        text={
+          owner
+            ? t('admin.ownerTitle')
+            : me.role === 'teacher'
+              ? t('admin.teacherTitle')
+              : t('admin.title')
+        }
         subtitle={t('admin.subtitle')}
       />
       {overview.isPending && <Skeleton className="h-64 w-full" />}
@@ -501,6 +537,13 @@ export function AdminPage() {
       )}
       {d && (
         <div className="flex flex-col gap-4">
+          <Link
+            to={schoolId ? `/admin/report?schoolId=${schoolId}` : '/admin/report'}
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-[var(--radius-ctl)] border border-line-strong bg-surface px-4 py-2 text-[0.95rem] font-semibold hover:bg-surface-2"
+          >
+            <FileText className="size-4" aria-hidden />
+            {t('school.report.open')}
+          </Link>
           <Section id="summary" title={t('admin.summary')}>
             <dl
               className={`grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-ctl)] border border-line !bg-line sm:grid-cols-4`}
@@ -564,9 +607,17 @@ export function AdminPage() {
             </Section>
           )}
 
-          <Section id="verify" title={t('school.verify.title')}>
-            <VerificationsPanel />
-          </Section>
+          {d.viewer === 'admin' && d.schools[0] && (
+            <Section id="logo" title={t('school.logo.title')}>
+              <LogoEditor school={d.schools[0]} />
+            </Section>
+          )}
+
+          {d.viewer !== 'teacher' && (
+            <Section id="verify" title={t('school.verify.title')}>
+              <VerificationsPanel />
+            </Section>
+          )}
 
           {(classes.length > 0 || d.viewer === 'owner') && (
             <div className="flex flex-wrap gap-3">
@@ -612,6 +663,13 @@ export function AdminPage() {
             <SubjectsPanel query={subjects} />
           </Section>
 
+          <Section id="inactive" title={t('school.inactive.title')}>
+            <InactiveStudents
+              students={rows.filter((s) => s.role === 'student' && s.active)}
+              showSchool={d.viewer === 'owner' ? schoolName : null}
+            />
+          </Section>
+
           <Section id="students" title={t('admin.students')}>
             <div className="flex flex-wrap items-end gap-3">
               <TextField
@@ -633,7 +691,9 @@ export function AdminPage() {
               </Button>
             </div>
             {download.error && <Alert tone="danger">{t('school.downloadError')}</Alert>}
-            <p className="text-sm text-ink-muted">{t('admin.privacyNote')}</p>
+            <p className="text-sm text-ink-muted">
+              {d.viewer === 'teacher' ? t('admin.teacherPrivacy') : t('admin.privacyNote')}
+            </p>
             {rows.length === 0 ? (
               <p className="text-ink-muted">{t('admin.none')}</p>
             ) : (
@@ -648,6 +708,12 @@ export function AdminPage() {
                       <span className="text-sm text-ink-muted">{s.email}</span>
                       {s.className && <Tag>{s.className}</Tag>}
                       {s.role === 'admin' && <Tag tone="primary">{t('admin.roleAdmin')}</Tag>}
+                      {s.role === 'teacher' && <Tag tone="primary">{t('admin.roleTeacher')}</Tag>}
+                      {s.teaches.length > 0 && (
+                        <span className="text-sm text-ink-muted">
+                          {t('school.teacher.teaches', { list: s.teaches.join(', ') })}
+                        </span>
+                      )}
                       {!s.active && <Tag tone="warning">{t('admin.pending')}</Tag>}
                       {d.viewer === 'owner' && s.schoolId && (
                         <Tag>{schoolName.get(s.schoolId) ?? '—'}</Tag>
@@ -686,7 +752,9 @@ export function AdminPage() {
                         </div>
                       ))}
                     </dl>
-                    <StudentActions student={s} viewer={d.viewer} />
+                    {d.viewer !== 'teacher' && (
+                      <StudentActions student={s} viewer={d.viewer} classes={classes} />
+                    )}
                   </li>
                 ))}
               </ul>

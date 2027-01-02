@@ -14,5 +14,6 @@ export function useMe() {
 }
 
 export function homeFor(status: AccountStatus): string {
-  return status === 'onboarding_required' ? '/onboarding' : '/dashboard';
+  if (status === 'onboarding_required') return '/onboarding';
+  return status === 'consent_required' ? '/consent' : '/dashboard';
 }

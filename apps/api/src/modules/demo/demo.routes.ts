@@ -38,13 +38,13 @@ export function demoRouter(deps: AppDeps): Router {
   });
 
   /**
-   * Abre a demonstração como coordenação ou aluno, sem senha. Vale para o owner e para quem já
+   * Abre a demonstração como coordenação, professor ou aluno, sem senha. Vale para o owner e para quem já
    * está dentro dela. A sessão atual é encerrada: da demonstração não há caminho de volta ao
    * owner sem login, então a tela pode ficar com o cliente.
    */
   r.post('/open', requireAuth, async (req, res) => {
     const actor = authOf(req);
-    const { as } = parseInput(z.object({ as: z.enum(['admin', 'student']) }), req.body);
+    const { as } = parseInput(z.object({ as: z.enum(['admin', 'teacher', 'student']) }), req.body);
     const session = await deps.db.system(async (c) => {
       const school = (await c.query<{ id: string }>('select id from public.schools where is_demo'))
         .rows[0];

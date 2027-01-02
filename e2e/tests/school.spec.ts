@@ -4,7 +4,9 @@ import { readSheet } from 'read-excel-file/node';
 import {
   expectAccessible,
   linkFromOutbox,
+  loginWithPassword,
   onboard,
+  PASSWORD,
   registerAndConfirm,
   requestLogin,
   uniqueEmail,
@@ -40,7 +42,7 @@ test('escola importa planilha, confere diploma e baixa o Excel', async ({ browse
   expect((await readSheet(await readFile(await template.path())))[0]).toEqual(['E-mail', 'Turma']);
 
   const fresh = `nova.${Date.now()}@gmail.com`;
-  const input = page.locator('input[type=file]');
+  const input = page.locator('input[type=file][accept*=csv]');
   await input.setInputFiles({
     name: 'alunos.csv',
     mimeType: 'text/csv',
@@ -79,4 +81,31 @@ test('escola importa planilha, confere diploma e baixa o Excel', async ({ browse
 
   await student.reload();
   await expect(student.getByText('Verificado pela escola')).toBeVisible();
+
+  // Logo: reduzido no navegador e mostrado a todos da escola.
+  const logo = page.getByRole('img', { name: 'Logo: Colégio Demonstração' });
+  await page.getByLabel('Escolher logo').setInputFiles({
+    name: 'logo.png',
+    mimeType: 'image/png',
+    buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 900, height: 300 } }),
+  });
+  await expect(logo.first()).toBeVisible();
+  expect(await logo.first().evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(480);
+  await student.reload();
+  await expect(student.getByRole('img', { name: /^Logo:/ }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Remover logo' }).click();
+  await expect(logo).toHaveCount(0);
+
+  // Quem vira professor sai da conta e volta vendo só as turmas dele.
+  await page.getByRole('button', { name: 'Definir como professor: Nina Rocha' }).click();
+  await page.getByRole('checkbox', { name: '3A' }).check();
+  await expectAccessible(page);
+  await page.screenshot({ path: 'test-results/teacher-editor.png', fullPage: true });
+  await page.getByRole('button', { name: 'Salvar turmas' }).click();
+  await expect(page.getByText('Turmas: 3A')).toBeVisible();
+  await student.goto('/admin');
+  await expect(student).toHaveURL(/login/);
+  await loginWithPassword(student, email, PASSWORD);
+  await student.getByRole('link', { name: 'Minhas turmas' }).first().click();
+  await expect(student.getByRole('heading', { name: 'Minhas turmas', level: 1 })).toBeVisible();
 });

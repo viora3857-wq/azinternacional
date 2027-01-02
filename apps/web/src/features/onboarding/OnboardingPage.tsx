@@ -1,11 +1,9 @@
 import { LOCALES, onboardingSchema, type Locale, type Me } from '@az/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState, type FormEvent } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
-import { Checkbox } from '../../components/ui/Checkbox';
 import { PageTitle } from '../../components/ui/PageTitle';
 import { ErrorMessage } from '../../components/ui/States';
 import { TextField } from '../../components/ui/TextField';
@@ -13,6 +11,7 @@ import { currentLocale, isLocale } from '../../i18n';
 import { api } from '../../lib/api';
 import { meKey } from '../../lib/queries';
 import { focusFirstInvalid, validate, type FieldErrors } from '../../lib/validation';
+import { LegalCheckboxes } from './LegalCheckboxes';
 
 export function OnboardingPage({ me }: { me: Me }) {
   const { t, i18n } = useTranslation();
@@ -44,24 +43,6 @@ export function OnboardingPage({ me }: { me: Me }) {
     if (!data) return focusFirstInvalid(formRef.current);
     submit.mutate(data);
   }
-
-  // Tag <doc> no texto traduzido (não <link>: é elemento HTML vazio e o i18next descartaria o conteúdo).
-  const termsLink = (
-    <Link
-      to="/terms"
-      target="_blank"
-      rel="noopener"
-      className="font-semibold text-primary underline underline-offset-4"
-    />
-  );
-  const privacyLink = (
-    <Link
-      to="/privacy"
-      target="_blank"
-      rel="noopener"
-      className="font-semibold text-primary underline underline-offset-4"
-    />
-  );
 
   return (
     <section>
@@ -106,22 +87,13 @@ export function OnboardingPage({ me }: { me: Me }) {
           </select>
         </div>
 
-        <div className="flex flex-col gap-3">
-          <Checkbox
-            name="acceptTerms"
-            checked={acceptTerms}
-            onChange={(e) => setAcceptTerms(e.target.checked)}
-            error={errors.acceptTerms && t(errors.acceptTerms)}
-            label={<Trans i18nKey="onboarding.acceptTerms" components={{ doc: termsLink }} />}
-          />
-          <Checkbox
-            name="acceptPrivacy"
-            checked={acceptPrivacy}
-            onChange={(e) => setAcceptPrivacy(e.target.checked)}
-            error={errors.acceptPrivacy && t(errors.acceptPrivacy)}
-            label={<Trans i18nKey="onboarding.acceptPrivacy" components={{ doc: privacyLink }} />}
-          />
-        </div>
+        <LegalCheckboxes
+          terms={acceptTerms}
+          privacy={acceptPrivacy}
+          onTerms={setAcceptTerms}
+          onPrivacy={setAcceptPrivacy}
+          errors={errors}
+        />
 
         <Button type="submit" block loading={submit.isPending}>
           {t('onboarding.submit')}
