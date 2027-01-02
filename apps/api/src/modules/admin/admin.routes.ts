@@ -7,7 +7,7 @@ import { AppError, parseInput } from '../../lib/errors';
 import { authOf, requireRole } from '../../middleware/auth';
 import type { DbClient } from '../../db/database';
 import { audit } from '../audit/audit';
-import { assertManagesSchool, schoolToolsRouter } from './school-tools.routes';
+import { assertManagesSchool, notDemo, schoolToolsRouter } from './school-tools.routes';
 import { revokeSessions } from '../auth/sessions';
 
 const paramsSchema = z.object({ id: z.uuid() });
@@ -66,9 +66,9 @@ export function adminRouter(deps: AppDeps): Router {
       // RLS: admin enxerga só a própria escola; owner, todas.
       const schools = (
         await c.query<SchoolRow>(
-          `select s.id, s.name, s.email_domain, s.created_at,
+          `select s.id, s.name, s.email_domain, s.is_demo, s.created_at,
                   (select count(*) from public.users u where u.school_id = s.id and u.role = 'student')::int as students
-           from public.schools s order by s.name`,
+           from public.schools s order by s.is_demo, s.name`,
         )
       ).rows;
       const students = (
@@ -81,10 +81,10 @@ export function adminRouter(deps: AppDeps): Router {
                     where x.user_id = u.id and x.status = 'graded') as avg_score,
                   (select count(*) from public.vocational_sessions x where x.user_id = u.id and x.status = 'done')::int as vocational
            from public.users u
-           where u.role <> 'owner' and ($1::uuid is null or u.school_id = $1)
+           where u.role <> 'owner' and ($1::uuid is null or u.school_id = $1) and ${notDemo}
            order by u.display_name nulls last, u.email
            limit 1000`,
-          [schoolId ?? null],
+          [schoolId ?? null, actor.role],
         )
       ).rows;
       return { schools, students };
@@ -156,6 +156,7 @@ export function adminRouter(deps: AppDeps): Router {
         id: s.id,
         name: s.name,
         emailDomain: s.email_domain,
+        isDemo: s.is_demo,
         students: s.students,
         allowedEmails: extras.emails.get(s.id) ?? [],
         ...(isOwner && {
@@ -272,6 +273,7 @@ interface SchoolRow {
   id: string;
   name: string;
   email_domain: string | null;
+  is_demo: boolean;
   created_at: Date;
   students: number;
 }

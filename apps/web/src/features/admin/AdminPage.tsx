@@ -17,6 +17,7 @@ import { api, ApiError } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { downloadWorkbook } from '../../lib/spreadsheet';
 import { ClassEditor, RosterManager, SubjectsPanel, VerificationsPanel } from './SchoolTools';
+import { DemoPanel } from './DemoPanel';
 import { useSubjects, type SubjectsData } from './useSubjects';
 
 interface Overview {
@@ -25,6 +26,7 @@ interface Overview {
     id: string;
     name: string;
     emailDomain: string | null;
+    isDemo: boolean;
     students: number;
     allowedEmails: string[];
     discount?: { code: string; percent: number } | null;
@@ -390,6 +392,7 @@ export function AdminPage() {
 
   if (!isStaff) return <Navigate to="/dashboard" replace />;
   const d = overview.data;
+  const realSchools = d?.schools.filter((s) => !s.isDemo) ?? [];
   const schoolName = new Map(d?.schools.map((s) => [s.id, s.name]));
 
   /** Números do resumo. Tokens, custo e cores são só do owner; a escola vê atividade. */
@@ -534,9 +537,9 @@ export function AdminPage() {
 
           {d.viewer === 'owner' && (
             <Section id="schools" title={t('admin.schools')}>
-              {d.schools.length > 0 && (
+              {realSchools.length > 0 && (
                 <ul className="m-0 flex list-none flex-col gap-3 p-0">
-                  {d.schools.map((s) => (
+                  {realSchools.map((s) => (
                     <SchoolCard key={s.id} school={s} />
                   ))}
                 </ul>
@@ -545,9 +548,19 @@ export function AdminPage() {
             </Section>
           )}
 
+          {d.viewer === 'owner' && (
+            <Section id="demo" title={t('demo.title')}>
+              <DemoPanel exists={d.schools.some((s) => s.isDemo)} />
+            </Section>
+          )}
+
           {d.viewer === 'admin' && d.schools[0] && (
             <Section id="access" title={t('school.access')}>
-              <RosterManager schoolId={d.schools[0].id} emails={d.schools[0].allowedEmails} />
+              <RosterManager
+                schoolId={d.schools[0].id}
+                emails={d.schools[0].allowedEmails}
+                demo={d.schools[0].isDemo}
+              />
             </Section>
           )}
 
@@ -571,7 +584,7 @@ export function AdminPage() {
                     <option value={ALL}>{t('admin.allSchools')}</option>
                     {d.schools.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name}
+                        {s.isDemo ? `${s.name} (${t('demo.tag')})` : s.name}
                       </option>
                     ))}
                   </select>

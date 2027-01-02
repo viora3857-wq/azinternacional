@@ -24,3 +24,11 @@ export function usePersistLocale() {
       .catch(() => undefined); // o idioma já mudou na tela; falha só não sincroniza com a conta
   };
 }
+
+/** Abre a escola de demonstração. Recarrega a página: nada da conta anterior fica em memória. */
+export function useOpenDemo() {
+  return useMutation({
+    mutationFn: (as: 'admin' | 'student') => api<void>('/demo/open', { body: { as } }),
+    onSuccess: (_data, as) => window.location.assign(as === 'admin' ? '/admin' : '/dashboard'),
+  });
+}

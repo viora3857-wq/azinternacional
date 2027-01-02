@@ -28,7 +28,11 @@ describe('magic link', () => {
       status: 'onboarding_required',
       mfaEnabled: false,
     });
-    expect(me.body.school).toEqual({ id: SEED.schoolId, name: 'Colégio Demonstração' });
+    expect(me.body.school).toEqual({
+      id: SEED.schoolId,
+      name: 'Colégio Demonstração',
+      isDemo: false,
+    });
   });
 
   it('guarda só o hash do token e expira em 15 minutos', async () => {

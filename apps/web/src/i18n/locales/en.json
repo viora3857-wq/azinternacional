@@ -1031,5 +1031,18 @@
       "approveAria": "Matches: {{title}}",
       "rejectAria": "Does not match: {{title}}"
     }
+  },
+  "demo": {
+    "banner": "Demo with fictional data",
+    "asAdmin": "View as coordinator",
+    "asStudent": "View as student",
+    "tag": "Demo",
+    "title": "Demo school",
+    "body": "A fictional school with 12 students, grades, exams and diplomas, to present LOFY. It is not counted in your numbers.",
+    "openNote": "Opening it ends your owner session in this browser. To come back, sign out and sign in again.",
+    "create": "Create demo",
+    "reset": "Restore data",
+    "remove": "Delete demo",
+    "onlyExample": "In the demo, use only emails ending in .example. No real student can be added here."
   }
 }

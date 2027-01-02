@@ -15,7 +15,8 @@ export interface Me {
   status: AccountStatus;
   mfaEnabled: boolean;
   hasPassword: boolean;
-  school: { id: string; name: string } | null;
+  /** isDemo: conta da escola de demonstração, com dados fictícios. */
+  school: { id: string; name: string; isDemo: boolean } | null;
   createdAt: string;
 }
 

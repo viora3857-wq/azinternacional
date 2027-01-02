@@ -20,6 +20,7 @@ import { LanguageSwitcher } from '../LanguageSwitcher';
 import { Logo, Wordmark } from '../Logo';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
+import { DemoBanner } from './DemoBanner';
 import { LegalFooter } from './LegalFooter';
 import { SkipLink } from './SkipLink';
 
@@ -153,6 +154,7 @@ export function AppShell({ me }: { me: Me }) {
           </div>
         </header>
 
+        {me.school?.isDemo && <DemoBanner />}
         <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8 sm:py-12">
           <Outlet />
         </main>

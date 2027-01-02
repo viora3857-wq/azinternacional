@@ -24,6 +24,7 @@ import type { useSubjects } from './useSubjects';
 import { downloadWorkbook, MAX_SHEET_BYTES, readRoster } from '../../lib/spreadsheet';
 
 const EMAILS_PLACEHOLDER = 'aluno1@gmail.com\naluno2@hotmail.com';
+const DEMO_EMAIL = 'novo.aluno@demo.example';
 const num = (n: number) => new Intl.NumberFormat(currentLocale()).format(n);
 
 interface RosterResult {
@@ -46,7 +47,16 @@ async function sendRoster(schoolId: string, rows: RosterRow[]): Promise<RosterRe
 }
 
 /** Libera alunos por planilha ou por lista colada, e mostra quem já está liberado. */
-export function RosterManager({ schoolId, emails }: { schoolId: string; emails: string[] }) {
+export function RosterManager({
+  schoolId,
+  emails,
+  demo = false,
+}: {
+  schoolId: string;
+  emails: string[];
+  /** Escola de demonstração: exemplos com endereço reservado, o único aceito nela. */
+  demo?: boolean;
+}) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const fileId = useId();
@@ -96,6 +106,7 @@ export function RosterManager({ schoolId, emails }: { schoolId: string; emails: 
   }
 
   const limit = send.error instanceof ApiError && send.error.fields.includes('limit');
+  const demoOnly = send.error instanceof ApiError && send.error.fields.includes('demo');
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
@@ -125,7 +136,7 @@ export function RosterManager({ schoolId, emails }: { schoolId: string; emails: 
                 {
                   name: t('admin.students'),
                   header: [t('school.sheet.email'), t('school.className')],
-                  rows: [['aluno1@gmail.com', '3A']],
+                  rows: [[demo ? DEMO_EMAIL : 'aluno1@gmail.com', '3A']],
                   widths: [34, 14],
                 },
               ])
@@ -145,7 +156,7 @@ export function RosterManager({ schoolId, emails }: { schoolId: string; emails: 
           id={textId}
           rows={2}
           value={text}
-          placeholder={EMAILS_PLACEHOLDER}
+          placeholder={demo ? DEMO_EMAIL : EMAILS_PLACEHOLDER}
           onChange={(e) => setText(e.target.value)}
           className="rounded-[var(--radius-ctl)] border border-line-strong bg-surface px-3 py-2 text-base text-ink"
         />
@@ -208,6 +219,8 @@ export function RosterManager({ schoolId, emails }: { schoolId: string; emails: 
           <Alert tone="danger">
             {limit ? (
               t('school.import.tooMany', { max: num(SCHOOL_ROSTER_MAX) })
+            ) : demoOnly ? (
+              t('demo.onlyExample')
             ) : (
               <ErrorMessage error={send.error ?? remove.error} />
             )}

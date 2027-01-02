@@ -1031,5 +1031,18 @@
       "approveAria": "Coincide: {{title}}",
       "rejectAria": "No coincide: {{title}}"
     }
+  },
+  "demo": {
+    "banner": "Demostración con datos ficticios",
+    "asAdmin": "Ver como coordinación",
+    "asStudent": "Ver como estudiante",
+    "tag": "Demostración",
+    "title": "Escuela de demostración",
+    "body": "Un colegio ficticio con 12 estudiantes, notas, exámenes y diplomas, para presentar LOFY. No entra en tus números.",
+    "openNote": "Al abrirla, tu sesión de owner se cierra en este navegador. Para volver, sal y entra de nuevo.",
+    "create": "Crear demostración",
+    "reset": "Restaurar datos",
+    "remove": "Borrar demostración",
+    "onlyExample": "En la demostración, usa solo correos terminados en .example. Ningún estudiante real puede entrar aquí."
   }
 }

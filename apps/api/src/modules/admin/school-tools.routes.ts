@@ -22,6 +22,13 @@ export function assertManagesSchool(actor: AuthContext, schoolId: string): void 
   if (actor.role !== 'admin' || actor.schoolId !== schoolId) throw new AppError('FORBIDDEN');
 }
 
+/**
+ * Na visão geral do owner (sem escola escolhida), a demonstração não se mistura às escolas reais.
+ * Espera $1 = escola ou null e $2 = papel de quem consulta.
+ */
+export const notDemo = `($1::uuid is not null or $2::text <> 'owner' or not exists (
+  select 1 from public.schools d where d.id = u.school_id and d.is_demo))`;
+
 /** Montado dentro do adminRouter, que já exige papel admin ou owner. */
 export function schoolToolsRouter(deps: AppDeps): Router {
   const r = Router();
@@ -35,8 +42,14 @@ export function schoolToolsRouter(deps: AppDeps): Router {
     const byEmail = new Map(rows.map((x) => [x.email, x.className]));
     const result = await deps.db.system(async (c) => {
       // Trava a escola: dois envios ao mesmo tempo não furam o limite.
-      const school = await c.query('select 1 from public.schools where id = $1 for update', [id]);
-      if (!school.rowCount) throw new AppError('NOT_FOUND');
+      const school = await c.query<{ is_demo: boolean }>(
+        'select is_demo from public.schools where id = $1 for update',
+        [id],
+      );
+      if (!school.rows[0]) throw new AppError('NOT_FOUND');
+      // Pessoa real nunca entra na demonstração: lá só valem endereços reservados.
+      if (school.rows[0].is_demo && [...byEmail.keys()].some((e) => !e.endsWith('.example')))
+        throw new AppError('VALIDATION_FAILED', { fields: ['demo'] });
       const taken = await c.query<{ email: string }>(
         `select e.email from unnest($1::text[]) as e(email)
           where exists (select 1 from public.school_allowed_emails a
@@ -130,8 +143,8 @@ export function schoolToolsRouter(deps: AppDeps): Router {
     );
     const samples = await deps.db.asUser(actor.userId, async (c) => {
       const scope = `u.role = 'student' and ($1::uuid is null or u.school_id = $1)
-                     and ($2::text is null or u.class_name = $2)`;
-      const args = [q.schoolId ?? null, q.className ?? null];
+                     and ($3::text is null or u.class_name = $3) and ${notDemo}`;
+      const args = [q.schoolId ?? null, actor.role, q.className ?? null];
       // Vale o boletim mais recente de cada aluno.
       const cards = await c.query<{
         user_id: string;
@@ -179,9 +192,9 @@ export function schoolToolsRouter(deps: AppDeps): Router {
                     to_char(a.issued_on, 'YYYY-MM-DD') as "issuedOn",
                     u.display_name as "studentName", u.email as "studentEmail", u.class_name as "className"
                from public.achievements a join public.users u on u.id = a.user_id
-              where a.verification = 'requested' and a.user_id <> $1
+              where a.verification = 'requested' and a.user_id <> $3 and ${notDemo}
               order by a.created_at limit 200`,
-            [actor.userId],
+            [null, actor.role, actor.userId],
           )
         ).rows,
     );

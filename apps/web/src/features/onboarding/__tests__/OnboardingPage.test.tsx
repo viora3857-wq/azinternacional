@@ -16,7 +16,7 @@ const me: Me = {
   status: 'onboarding_required',
   mfaEnabled: false,
   hasPassword: true,
-  school: { id: 's', name: 'Escola' },
+  school: { id: 's', name: 'Escola', isDemo: false },
   createdAt: new Date().toISOString(),
 };
 

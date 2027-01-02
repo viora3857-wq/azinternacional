@@ -15,13 +15,14 @@ interface MeRow {
   created_at: Date;
   school_id: string | null;
   school_name: string | null;
+  is_demo: boolean | null;
 }
 
 export async function getMe(deps: AppDeps, auth: AuthContext): Promise<Me> {
   // Leitura pelo caminho com RLS: o banco só devolve a linha do próprio usuário.
   const row = await deps.db.asUser(auth.userId, async (c) => {
     const { rows } = await c.query<MeRow>(
-      `select u.id, u.email, u.display_name, u.role, u.locale, u.onboarded_at, u.created_at, s.id as school_id, s.name as school_name
+      `select u.id, u.email, u.display_name, u.role, u.locale, u.onboarded_at, u.created_at, s.id as school_id, s.name as school_name, s.is_demo
          from public.users u left join public.schools s on s.id = u.school_id
         where u.id = $1`,
       [auth.userId],
@@ -46,7 +47,10 @@ export async function getMe(deps: AppDeps, auth: AuthContext): Promise<Me> {
     status: accountStatus(row),
     mfaEnabled,
     hasPassword,
-    school: row.school_id && row.school_name ? { id: row.school_id, name: row.school_name } : null,
+    school:
+      row.school_id && row.school_name
+        ? { id: row.school_id, name: row.school_name, isDemo: row.is_demo === true }
+        : null,
     createdAt: row.created_at.toISOString(),
   };
 }
