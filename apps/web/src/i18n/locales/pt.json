@@ -300,12 +300,13 @@
         {
           "title": "2. Quais dados coletamos",
           "body": [
-            "E-mail institucional da escola, nome de exibição, idioma preferido e o registro de aceite destes documentos (data e versão).",
+            "E-mail da escola ou e-mail liberado por ela, nome de exibição, idioma preferido e o registro de aceite destes documentos (data e versão).",
             "Sua senha, guardada apenas como hash irreversível (scrypt). Nem nossa equipe consegue lê-la.",
             "Dados técnicos de segurança: sessões de acesso, registros de auditoria (o que foi feito e quando, sem conteúdo) e o IP transformado em código irreversível sem nossa chave secreta.",
             "Dados acadêmicos que você informa: notas de boletins (a foto é usada só na análise e descartada, nunca guardada), credenciais de exames (ENEM, TOEFL, IELTS, Cambridge, SAT: nota e data) e as faculdades que você acompanha.",
             "Diplomas, certificados e resultados de provas que você cadastra: título, instituição, resultado, carga horária e data. A foto do documento é usada só na leitura e descartada, nunca guardada.",
             "Planos de estudo que você gera (período, matérias, horas, objetivo e observações) e as tarefas que você marca como concluídas.",
+            "Provas que você gera (pedido, questões, respostas, notas e comentários), redações (tema, texto, notas e comentários) e a conversa de orientação vocacional com o resultado. Sua escola não tem acesso às respostas, aos textos nem às conversas pelo painel.",
             "Não coletamos CPF, RG, endereço, telefone nem data de nascimento."
           ]
         },
@@ -322,7 +323,7 @@
             "Sua escola vê seu nome, e-mail, turma, último acesso, quantidades de atividades, uso de IA e média das provas, além de médias por matéria do grupo. Ela só vê um diploma ou certificado quando você pede a conferência.",
             "A escola pode informar seu e-mail e sua turma para liberar o acesso. Esse registro fica até a escola removê-lo, mesmo que você exclua a conta.",
             "Somente com operadores necessários para o serviço funcionar: Supabase (banco de dados), Resend (envio de e-mails), Render (servidor da API), Vercel (site) e Cloudflare (proteção de rede).",
-            "O conteúdo enviado para análise por inteligência artificial (foto do boletim ou do diploma, texto da busca de faculdades, pedido de plano de estudos e tópicos para explicação) passa pela API do Google Gemini. Não enviamos seu e-mail nem o nome da sua conta.",
+            "O conteúdo enviado para análise por inteligência artificial (foto do boletim ou do diploma, texto da busca de faculdades, pedido de plano de estudos, tópicos para explicação, pedidos e respostas dissertativas de provas, redações e a conversa vocacional) passa pela API do Google Gemini. Não enviamos seu e-mail nem o nome da sua conta.",
             "Alguns desses operadores processam dados fora do Brasil (transferência internacional, art. 33 da LGPD), com cláusulas contratuais de proteção.",
             "Não vendemos dados e não os usamos para publicidade."
           ]
@@ -332,7 +333,7 @@
           "body": [
             "Links de acesso valem 15 minutos; links de confirmação de e-mail, 24 horas; links de nova senha, 30 minutos. Os registros desses links são apagados em até 30 dias. Sessões duram até 7 dias.",
             "Dados da conta e registros de consentimento: enquanto a conta existir. Ao excluir a conta, tudo é apagado imediatamente; registros de auditoria ficam por até 12 meses sem vínculo com você.",
-            "Fotos de boletim são descartadas logo após a análise; guardamos só as notas que você confirma. Boletins, credenciais, faculdades acompanhadas e planos de estudo ficam até você apagá-los ou excluir a conta."
+            "Fotos de boletim e de diplomas são descartadas logo após a análise; guardamos só as notas que você confirma. Boletins, credenciais, diplomas, faculdades acompanhadas, planos de estudo, provas, redações e conversas vocacionais ficam até você apagá-los ou excluir a conta."
           ]
         },
         {
@@ -374,7 +375,7 @@
         {
           "title": "2. Sua conta",
           "body": [
-            "O acesso é feito com o e-mail institucional da escola. A conta é pessoal: não compartilhe sua senha, links de acesso nem códigos de verificação."
+            "O acesso é feito com o e-mail institucional ou com um e-mail liberado pela escola. A conta é pessoal: não compartilhe sua senha, links de acesso nem códigos de verificação."
           ]
         },
         {
@@ -490,9 +491,10 @@
     "schoolTitle": "Para a escola",
     "schoolBody": "A coordenação acompanha o uso sem invadir a privacidade do aluno.",
     "schoolItems": [
-      "Veja quem está ativo, quantos planos e provas cada aluno fez e a média nas provas.",
-      "Libere o acesso pelo domínio da escola ou por uma lista de e-mails.",
-      "Notas do boletim, respostas e conversas do aluno não aparecem no painel."
+      "Libere a turma inteira com uma planilha Excel, pelo domínio da escola ou por lista de e-mails.",
+      "Veja as matérias mais fracas de cada turma, quem está ativo e a média nas provas.",
+      "Baixe o relatório em Excel e confira os diplomas que os alunos enviarem.",
+      "Respostas, redações e conversas do aluno não aparecem no painel."
     ]
   },
   "ai": {

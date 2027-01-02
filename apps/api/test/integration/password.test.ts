@@ -268,3 +268,14 @@ describe('troca de senha logado', () => {
     expect((await c.get('/api/me')).body.hasPassword).toBe(true);
   });
 });
+
+describe('cadastro com o e-mail de outra pessoa', () => {
+  it('senha criada antes da confirmação deixa de valer quando o dono entra pelo link', async () => {
+    const email = uniqueStudentEmail();
+    const password = 'senha de quem nao e dono';
+    await client(ctx.app).post('/api/auth/register', { email, password, locale: 'pt' }).expect(202);
+    await login(ctx, email);
+    const res = await client(ctx.app).post('/api/auth/login', { email, password }).expect(401);
+    expect(res.body.error.code).toBe('INVALID_CREDENTIALS');
+  });
+});

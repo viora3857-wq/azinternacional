@@ -43,10 +43,23 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || !inputs.only_migrations
     runs-on: ubuntu-24.04
     environment: production
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
     steps:
+      # Sem o segredo, o deploy é manual no painel: avisa em vez de falhar sempre.
+      - name: Confere se o deploy automático está configurado
+        id: check
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$HOOK" ]; then echo "configured=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "configured=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::RENDER_DEPLOY_HOOK_URL não configurado: faça o deploy manual no Render e na Vercel."
       - name: Dispara o deploy do commit testado
+        if: steps.check.outputs.configured == 'true'
         run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}&ref=${{ github.event.workflow_run.head_sha || github.sha }}" > /dev/null
       - name: Espera a nova versão responder (até 15 min)
+        if: steps.check.outputs.configured == 'true'
         env:
           API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
           SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -62,6 +75,7 @@ jobs:
   web:
     name: Front (Vercel)
     needs: api
+    if: needs.api.outputs.configured == 'true'
     runs-on: ubuntu-24.04
     environment: production
     env:

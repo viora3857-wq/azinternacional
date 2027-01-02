@@ -12,7 +12,8 @@ const strings = {
     verifySubject: 'Confirme seu e-mail na LOFY',
     verifyIntro: 'Falta só confirmar que este e-mail é seu. O link vale por 24 horas.',
     verifyButton: 'Confirmar e-mail',
-    verifyIgnore: 'Se você não criou uma conta, ignore este e-mail.',
+    verifyIgnore:
+      'Se você não criou uma conta, não clique: alguém pode ter usado seu e-mail por engano.',
     resetSubject: 'Redefinir sua senha da LOFY',
     resetIntro:
       'Recebemos um pedido para redefinir sua senha. O link vale por 30 minutos e só funciona uma vez.',
@@ -30,7 +31,8 @@ const strings = {
     verifySubject: 'Confirm your email for LOFY',
     verifyIntro: 'One last step: confirm this email is yours. The link is valid for 24 hours.',
     verifyButton: 'Confirm email',
-    verifyIgnore: 'If you did not create an account, ignore this email.',
+    verifyIgnore:
+      'If you did not create an account, do not click: someone may have used your email by mistake.',
     resetSubject: 'Reset your LOFY password',
     resetIntro:
       'We received a request to reset your password. The link is valid for 30 minutes and works only once.',
@@ -48,7 +50,7 @@ const strings = {
     verifySubject: 'Confirma tu correo en LOFY',
     verifyIntro: 'Solo falta confirmar que este correo es tuyo. El enlace vale 24 horas.',
     verifyButton: 'Confirmar correo',
-    verifyIgnore: 'Si no creaste una cuenta, ignora este correo.',
+    verifyIgnore: 'Si no creaste una cuenta, no hagas clic: alguien pudo usar tu correo por error.',
     resetSubject: 'Restablece tu contraseña de LOFY',
     resetIntro:
       'Recibimos una solicitud para restablecer tu contraseña. El enlace vale 30 minutos y funciona una sola vez.',

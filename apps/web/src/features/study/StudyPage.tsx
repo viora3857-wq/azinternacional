@@ -177,7 +177,7 @@ function PlanForm({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
         />
       </div>
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset className="flex min-w-0 flex-col gap-3">
         <legend className="text-sm font-semibold">{t('study.form.subjects')}</legend>
         <p className="text-sm text-ink-muted">{t('study.form.subjectsHint')}</p>
         {cards.isPending && subjects === null ? (
@@ -219,7 +219,7 @@ function PlanForm({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
         )}
         <div className="flex max-w-md items-end gap-2">
           <TextField
-            className="flex-1"
+            className="min-w-0 flex-1"
             label={t('study.form.addSubject')}
             value={newSubject}
             maxLength={80}

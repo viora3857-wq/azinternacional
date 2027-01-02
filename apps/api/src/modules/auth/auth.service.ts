@@ -114,6 +114,13 @@ export async function verifyMagicLink(
     }
 
     if (user.disabled_at) throw new AppError('MAGIC_LINK_INVALID');
+    // Senha criada antes de o e-mail ser confirmado pode ser de outra pessoa que digitou este
+    // endereço no cadastro: é descartada. O dono cria a própria em Configurações.
+    await c.query(
+      `delete from private.user_credentials cr using public.users u
+        where cr.user_id = u.id and u.id = $1 and u.email_verified_at is null`,
+      [user.id],
+    );
     // Abrir o link prova acesso à caixa de e-mail.
     await c.query(
       'update public.users set email_verified_at = coalesce(email_verified_at, now()) where id = $1',

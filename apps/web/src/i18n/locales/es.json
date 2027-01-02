@@ -300,12 +300,13 @@
         {
           "title": "2. Qué datos recopilamos",
           "body": [
-            "Correo institucional de la escuela, nombre visible, idioma preferido y el registro de aceptación de estos documentos (fecha y versión).",
+            "Correo de la escuela o correo autorizado por ella, nombre visible, idioma preferido y el registro de aceptación de estos documentos (fecha y versión).",
             "Tu contraseña, guardada solo como hash irreversible (scrypt). Ni nuestro equipo puede leerla.",
             "Datos técnicos de seguridad: sesiones de acceso, registros de auditoría (qué se hizo y cuándo, sin contenido) y la IP transformada en un código irreversible sin nuestra clave secreta.",
             "Datos académicos que informas: notas de boletines (la foto se usa solo en el análisis y se descarta, nunca se guarda), credenciales de exámenes (ENEM, TOEFL, IELTS, Cambridge, SAT: nota y fecha) y las universidades que sigues.",
             "Diplomas, certificados y resultados de exámenes que registras: título, institución, resultado, horas y fecha. La foto del documento se usa solo para la lectura y se descarta, nunca se guarda.",
             "Planes de estudio que generas (periodo, materias, horas, objetivo y observaciones) y las tareas que marcas como hechas.",
+            "Exámenes que generas (pedido, preguntas, respuestas, notas y comentarios), redacciones (tema, texto, notas y comentarios) y la conversación de orientación vocacional con su resultado. Tu escuela no accede a las respuestas, los textos ni las conversaciones desde su panel.",
             "No recopilamos documentos de identidad (CPF, RG), dirección, teléfono ni fecha de nacimiento."
           ]
         },
@@ -322,7 +323,7 @@
             "Tu escuela ve tu nombre, correo, grupo, último acceso, cantidades de actividades, uso de IA y promedio de exámenes, además de promedios por materia del grupo. Solo ve un diploma o certificado cuando pides la revisión.",
             "La escuela puede informar tu correo y tu grupo para darte acceso. Ese registro permanece hasta que la escuela lo elimine, aunque borres tu cuenta.",
             "Solo con encargados necesarios para que el servicio funcione: Supabase (base de datos), Resend (envío de correos), Render (servidor de la API), Vercel (sitio web) y Cloudflare (protección de red).",
-            "El contenido enviado para análisis por inteligencia artificial (foto del boletín o del diploma, texto de búsqueda de universidades, pedido de plan de estudios y temas para explicar) pasa por la API de Google Gemini. No enviamos tu correo ni el nombre de tu cuenta.",
+            "El contenido enviado para análisis por inteligencia artificial (foto del boletín o del diploma, texto de búsqueda de universidades, pedido de plan de estudios, temas para explicar, pedidos y respuestas abiertas de exámenes, redacciones y la conversación vocacional) pasa por la API de Google Gemini. No enviamos tu correo ni el nombre de tu cuenta.",
             "Algunos de estos encargados procesan datos fuera de Brasil (transferencia internacional, art. 33 de la LGPD), con cláusulas contractuales de protección.",
             "No vendemos datos ni los usamos para publicidad."
           ]
@@ -332,7 +333,7 @@
           "body": [
             "Los enlaces de acceso valen 15 minutos; los de confirmación de correo, 24 horas; los de nueva contraseña, 30 minutos. Sus registros se borran en hasta 30 días. Las sesiones duran hasta 7 días.",
             "Datos de la cuenta y registros de consentimiento: mientras exista la cuenta. Al eliminar la cuenta, todo se borra de inmediato; los registros de auditoría quedan hasta 12 meses sin vínculo contigo.",
-            "Las fotos del boletín se descartan justo después del análisis; guardamos solo las notas que confirmas. Boletines, credenciales, universidades seguidas y planes de estudio se guardan hasta que los borres o elimines tu cuenta."
+            "Las fotos del boletín y de los diplomas se descartan justo después del análisis; guardamos solo las notas que confirmas. Boletines, credenciales, diplomas, universidades seguidas, planes de estudio, exámenes, redacciones y conversaciones vocacionales se guardan hasta que los borres o elimines tu cuenta."
           ]
         },
         {
@@ -374,7 +375,7 @@
         {
           "title": "2. Tu cuenta",
           "body": [
-            "El acceso se hace con el correo institucional de la escuela. La cuenta es personal: no compartas tu contraseña, enlaces de acceso ni códigos de verificación."
+            "El acceso se hace con el correo institucional o con un correo autorizado por la escuela. La cuenta es personal: no compartas tu contraseña, enlaces de acceso ni códigos de verificación."
           ]
         },
         {
@@ -490,9 +491,10 @@
     "schoolTitle": "Para la escuela",
     "schoolBody": "La coordinación acompaña el uso sin invadir la privacidad del estudiante.",
     "schoolItems": [
-      "Mira quién está activo, cuántos planes y exámenes hizo cada estudiante y su promedio en los exámenes.",
-      "Habilita el acceso por el dominio de la escuela o por una lista de correos.",
-      "Las notas del boletín, las respuestas y las conversaciones no aparecen en el panel."
+      "Da acceso a todo el grupo con una planilla Excel, por el dominio de la escuela o por una lista de correos.",
+      "Mira las materias más débiles de cada grupo, quién está activo y el promedio en los exámenes.",
+      "Descarga el informe en Excel y revisa los diplomas que envíen los estudiantes.",
+      "Las respuestas, redacciones y conversaciones no aparecen en el panel."
     ]
   },
   "ai": {

@@ -2,8 +2,9 @@
 
 Portal educacional para alunos do ensino médio que querem entrar em faculdades no Brasil e no exterior.
 
-**Estado atual: Fase 1** — estrutura, autenticação (senha + confirmação de e-mail + recuperação, magic link e 2FA), banco com RLS, LGPD, CI e deploy (Render + Vercel).
-Boletim, faculdades, IA, provas e painéis de admin/owner ainda **não** existem (fases 2 a 6).
+**Estado atual:** autenticação (senha, link por e-mail e 2FA), boletim e diplomas por foto, faculdades,
+plano de estudos, provas e redações corrigidas por IA, orientação vocacional, painel da escola e painel
+do owner. Pagamento ainda **não** existe: o código de desconto por escola fica só registrado.
 
 ## Stack
 
